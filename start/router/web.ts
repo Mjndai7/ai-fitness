@@ -1,0 +1,57 @@
+import router from '@adonisjs/core/services/router'
+import { middleware } from '#start/kernel'
+import AutoSwagger from 'adonis-autoswagger'
+import swagger from '#config/swagger'
+import env from '#start/env'
+
+// returns swagger in YAML
+router.get('/swagger', async () => {
+  return AutoSwagger.default.docs(router.toJSON(), swagger)
+})
+
+// Renders Swagger-UI and passes YAML-output of /swagger
+router.get('/docs', async () => {
+  return env.get('NODE_ENV') === 'production'
+    ? AutoSwagger.default.ui('/swagger', swagger)
+    : AutoSwagger.default.scalar('/swagger')
+})
+
+router
+  .group(() => {
+    router
+      .group(() => {
+        router.any('', '#controllers/login_controller.index')
+        router.on('otp').renderInertia('auth/otp')
+        router.any('verify', '#controllers/login_controller.store')
+      })
+      .prefix('login')
+
+    router
+      .group(() => {
+        router.any('', '#controllers/register_controller.index')
+        // router.post('', '#controllers/register_controller.store')
+      })
+      .prefix('register')
+  })
+  .use(middleware.guest())
+
+router
+  .group(() => {
+    router.get('/', '#controllers/home_controller.index')
+    router.get('settings', '#controllers/settings_controller.index')
+    router.get('settings/:page', '#controllers/settings_controller.show')
+
+    router.on('calendar').renderInertia('calendar')
+    router.on('messages').renderInertia('messages')
+    router.on('weight').renderInertia('weight')
+
+    router
+      .post('logout', async ({ auth, response }) => {
+        await auth.use('web').logout()
+        return response.redirect('/login')
+      })
+      .use(middleware.auth())
+  })
+  .use(middleware.auth())
+
+router.on('*').renderInertia('errors/not_found')
