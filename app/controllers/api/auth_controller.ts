@@ -2,6 +2,7 @@ import User from '#models/user'
 import { HttpContext } from '@adonisjs/core/http'
 import { randomInt } from 'node:crypto'
 import axios from 'axios'
+import env from '#start/env'
 
 export default class AuthController {
   /**
@@ -37,16 +38,30 @@ export default class AuthController {
     // Generate random 6 digit OTP with crypto
     const otp = randomInt(100000, 999999).toString()
 
-    console.log('otp', otp)
-
     await user.merge({ otp }).save()
 
     // Send the OTP to the user's WhatsApp number
-    axios.post('https://rest.nexmo.com/sms/json', {
-      from: '+919999999999',
-      to: phone,
-      text: `Your OTP is ${otp}`,
-    })
+    axios.post(
+      'https://partner.elloe.ai/api/subscriber/send-whatsapp-template',
+      {
+        user_ns: 'f23754u90591743',
+        content: {
+          namespace: '7458b518_f05f_4647_87de_23c3571badc0',
+          name: 'mybuddy_otp',
+          lang: 'en',
+          params: {
+            'BODY_{{1}}': otp,
+          },
+        },
+      },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Authorization': 'Bearer ' + env.get('ELLOE_API_KEY'),
+        },
+      }
+    )
 
     return response.json({ message: 'OTP sent to your WhatsApp number' })
   }
