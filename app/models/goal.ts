@@ -1,7 +1,11 @@
 import { DateTime } from 'luxon'
 import { BaseModel, column } from '@adonisjs/lucid/orm'
+import { compose } from '@adonisjs/core/helpers'
+import { Filterable } from 'adonis-lucid-filter'
+import GoalFilter from './filters/goal_filter.js'
 
-export default class Goal extends BaseModel {
+export default class Goal extends compose(BaseModel, Filterable) {
+  static $filter = () => GoalFilter
   @column({ isPrimary: true })
   declare id: number
 

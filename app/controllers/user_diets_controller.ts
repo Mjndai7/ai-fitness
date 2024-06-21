@@ -14,7 +14,7 @@ export default class UserDietsController {
   }
 
   async store({ request, response, params }: HttpContext) {
-    const { dietIds, alleryIds } = request.all()
+    const { dietIds } = request.all()
 
     const user = await User.findOrFail(params.user_id)
 

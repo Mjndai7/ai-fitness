@@ -10,10 +10,10 @@ export default class ActivitiesController {
    *
    * @paramQuery page {number} - Page number
    * @paramQuery per {number} - Number of activities per page
-   * @paramQuery sort {string} - Sort by createdAt or updatedAt
-   * @paramQuery order {string} - Order by asc or desc
+   * @paramQuery sort - Sort by createdAt or updatedAt
+   * @paramQuery order - Order by asc or desc
    *
-   * @responseBody 200 <Activity>.paginated()
+   * @responseBody 200 - <Activity>.paginated()
    **/
   async index({ request, inertia }: HttpContext) {
     const { page = 1, per = 10, sort = 'createdAt', order = 'desc', ...filters } = request.qs()
@@ -32,7 +32,7 @@ export default class ActivitiesController {
    * @description Create a new activity for the user
    *
    * @requestBody {"userId": "", "category": "", "details": "", "meta": {}}
-   * @responseBody 200 <Activity>
+   * @responseBody 200 - <Activity>
    */
   async create({ inertia }: HttpContext) {
     return inertia.render('')
@@ -45,7 +45,7 @@ export default class ActivitiesController {
    * @description Create a new activity for the user
    *
    * @requestBody {"userId": "", "category": "", "details": "", "meta": {}}
-   * @responseBody 200 <Activity>
+   * @responseBody 200 - <Activity>
    */
   async store({ request, response }: HttpContext) {
     const { userId, category, details, meta } = request.only([
@@ -66,9 +66,9 @@ export default class ActivitiesController {
    * @summary Get activity
    * @description Get a single activity for the user
    *
-   * @param {number} id - Activity id
+   * @paramPath id - Activity id
    *
-   * @responseBody 200 <Activity>
+   * @responseBody 200 - <Activity>
    */
   async show({ params, inertia }: HttpContext) {
     const activity = await Activity.findOrFail(params.id)
@@ -82,10 +82,10 @@ export default class ActivitiesController {
    * @summary Edit activity
    * @description Edit an existing activity for the user
    *
-   * @param {number} id - Activity id
+   * @paramPath id - Activity id
    *
    * @requestBody {"userId": "", "category": "", "details": "", "meta": {}}
-   * @responseBody 200 <Activity>
+   * @responseBody 200 - <Activity>
    */
   async edit({ inertia, params }: HttpContext) {
     const activity = await Activity.findOrFail(params.id)
@@ -99,10 +99,10 @@ export default class ActivitiesController {
    * @summary Update activity
    * @description Update an existing activity for the user
    *
-   * @param {number} id - Activity id
+   * @paramPath id - Activity id
    *
    * @requestBody {"userId": "", "category": "", "details": "", "meta": {}}
-   * @responseBody 200 <Activity>
+   * @responseBody 200 - <Activity>
    */
   async update({ request, response, params }: HttpContext) {
     const { userId, category, details, meta } = request.only([
@@ -125,9 +125,9 @@ export default class ActivitiesController {
    * @summary Delete activity
    * @description Delete an existing activity for the user
    *
-   * @param {number} id - Activity id
+   * @paramPath id - Activity id
    *
-   * @responseBody 200 <Activity>
+   * @responseBody 200 - <Activity>
    */
   async destroy({ params, response }: HttpContext) {
     const activity = await Activity.findOrFail(params.id)

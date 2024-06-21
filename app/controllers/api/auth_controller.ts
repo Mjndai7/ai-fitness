@@ -11,7 +11,7 @@ export default class AuthController {
    * @summary Register
    * @description Registers a new user with the provided credentials
    *
-   * @requestBody {"name": "", "Email_Address": "", "phone": "", "primary_goal": "", "gender": "", "Age": "22", "Current_Weight": "", "target_weight": "66", "height": "150cm", "activity_level": "sitting most of the time", "nutrition_challenge": "Lactose ", "dietary_preference": "Balanced diet", "food_allergies_Intolerances": "Nuts", "MyBuddy_Refer": "Facebook"}
+   * @requestBody {"name": "", "Email_Address": "", "phone": "", "user_ns": "", "primary_goal": "", "gender": "", "Age": "22", "Current_Weight": "", "target_weight": "66", "height": "150cm", "activity_level": "sitting most of the time", "nutrition_challenge": "Lactose ", "dietary_preference": "Balanced diet", "food_allergies_Intolerances": "Nuts", "MyBuddy_Refer": "Facebook"}
    * @response 200 {"message": "User registered successfully"}
    */
   async register({ request, response }: HttpContext) {
