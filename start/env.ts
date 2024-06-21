@@ -36,4 +36,6 @@ export default await Env.create(new URL('../', import.meta.url), {
   DB_PASSWORD: Env.schema.string.optional(),
   DB_DATABASE: Env.schema.string(),
   DB_DEBUG: Env.schema.boolean(),
+
+  ELLOE_API_KEY: Env.schema.string(),
 })

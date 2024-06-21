@@ -177,7 +177,7 @@ export default function Home(props: {
                 </div>
               </div>
             </div>
-            
+
             <div className="col-span-8 border rounded-3xl">
               <h1 className="text-3xl my-4">Daily Calories</h1>
 

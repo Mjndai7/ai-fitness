@@ -10,7 +10,7 @@ router.get('/swagger', async () => {
 })
 
 // Renders Swagger-UI and passes YAML-output of /swagger
-router.get('/docs', async () => {
+router.get('/api-docs', async () => {
   return env.get('NODE_ENV') === 'production'
     ? AutoSwagger.default.ui('/swagger', swagger)
     : AutoSwagger.default.scalar('/swagger')
@@ -38,19 +38,25 @@ router
 router
   .group(() => {
     router.get('/', '#controllers/home_controller.index')
-    router.get('settings', '#controllers/settings_controller.index')
-    router.get('settings/:page', '#controllers/settings_controller.show')
+
+    router
+      .group(() => {
+        router.get('', '#controllers/settings_controller.index').as('settings.index')
+        router.get(':page', '#controllers/settings_controller.show').as('settings.show')
+      })
+      .prefix('settings')
+      .as('settings')
+
+    router.resource('activity', '#controllers/activities_controller')
 
     router.on('calendar').renderInertia('calendar')
     router.on('messages').renderInertia('messages')
     router.on('weight').renderInertia('weight')
 
-    router
-      .post('logout', async ({ auth, response }) => {
-        await auth.use('web').logout()
-        return response.redirect('/login')
-      })
-      .use(middleware.auth())
+    router.post('logout', async ({ auth, response }) => {
+      await auth.use('web').logout()
+      return response.redirect('/login')
+    })
   })
   .use(middleware.auth())
 
