@@ -1,8 +1,8 @@
-import factory from '@adonisjs/lucid/factories'
-import Setting from '#models/setting'
+// import factory from '@adonisjs/lucid/factories'
+// import Setting from '#models/setting'
 
-export const SettingFactory = factory
-  .define(Setting, async ({ faker }) => {
-    return {}
-  })
-  .build()
+// export const SettingFactory = factory
+//   .define(Setting, async ({ faker }) => {
+//     return {}
+//   })
+//   .build()
