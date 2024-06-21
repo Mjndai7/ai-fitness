@@ -14,8 +14,8 @@ export default function Home(props: {
     <AuthLayout>
       <Head title="Home" />
 
-      <div className="flex justify-between items-center my-8">
-        <div className="space-y-2">
+      <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center my-8">
+        <div className="space-y-2 ">
           <h1 className="text-5xl font-semibold">Hello {props.user.firstName},</h1>
           <h3 className="text-xl">
             You can use this page to display information about your application.
@@ -64,9 +64,9 @@ export default function Home(props: {
         </div>
       </div>
 
-      <div className="grid grid-cols-12 gap-4 my-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 my-8">
         <div className="col-span-9 border rounded-3xl">
-          <div className="grid grid-cols-8 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-8 gap-4">
             <div className="col-span-5 bg-white rounded-3xl h-[360px] bg-opacity-90 bg-[url('https://www.mdanderson.org/content/mda/en/cancerwise/2023/10/healthy-foods-to-eat-during-cancer-treatment/jcr:content/blog/adaptiveimage.resize.1296.0.high.jpg/1696015121644.jpg')] bg-cover">
               <div className="h-[264px] w-full rounded-3xl flex justify-end items-end pb-8 pr-8">
                 <h1 className="bottom-2 text-white shadow-lg font-bold text-5xl">
@@ -104,7 +104,7 @@ export default function Home(props: {
             <LineChart className="col-span-3 bg-gray-700 text-white py-8 rounded-3xl h-[360px]" />
           </div>
 
-          <div className="grid grid-cols-12 gap-4 my-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 my-8">
             <div className="col-span-4 border rounded-3xl">
               <h1 className="text-3xl my-4">Daily Recap</h1>
               <div className="bg-white p-4 rounded-3xl space-y-6">
@@ -177,6 +177,7 @@ export default function Home(props: {
                 </div>
               </div>
             </div>
+            
             <div className="col-span-8 border rounded-3xl">
               <h1 className="text-3xl my-4">Daily Calories</h1>
 

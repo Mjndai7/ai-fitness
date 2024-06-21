@@ -7,12 +7,12 @@ export default function AuthLayout({ children }: PropsWithChildren) {
   return (
     <div className="h-full min-h-screen flex py-4">
       <div className="bg-gradient-to-b from-green-500 via-lime-300 to-yellow-300 p-2 pl-0 rounded-r-3xl fixed left-0 top-10 bottom-10 z-50">
-        <div className="h-full w-28 bg-gray-800 flex flex-col items-center py-6 rounded-r-2xl">
+        <div className="h-full hidden lg:w-28 bg-gray-800 lg:flex flex-col items-center py-6 rounded-r-2xl">
           <Link href="/" className="px-4">
             <img src="/images/elloe.jpeg" className="rounded-full" />
           </Link>
 
-          <ul className="mt-12 flex flex-col gap-10 text-white">
+          <ul className="mt-52 flex flex-col gap-10 text-white">
             <li id="home" className={url === '/' ? 'text-primary-500' : 'text-white'}>
               <Link href="/">
                 <svg
@@ -35,6 +35,51 @@ export default function AuthLayout({ children }: PropsWithChildren) {
                     strokeWidth="1.5"
                     strokeLinecap="round"
                   />
+                </svg>
+              </Link>
+            </li>
+
+            <li id="activity" className={url === '/activity' ? 'text-primary-500' : 'text-white'}>
+              <Link href="/activity">
+                <svg
+                  width="800px"
+                  height="800px"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  stroke="currentColor"
+                  className="w-11 h-11"
+                >
+                  <g id="Iconly/Curved/Activity">
+                    <g id="Activity">
+                      <path
+                        id="Stroke 1"
+                        d="M6.91699 14.854L9.90999 10.965L13.324 13.645L16.253 9.86499"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        id="Stroke 2"
+                        fill-rule="evenodd"
+                        clip-rule="evenodd"
+                        d="M19.6671 2.3501C20.7291 2.3501 21.5891 3.2101 21.5891 4.2721C21.5891 5.3331 20.7291 6.1941 19.6671 6.1941C18.6051 6.1941 17.7451 5.3331 17.7451 4.2721C17.7451 3.2101 18.6051 2.3501 19.6671 2.3501Z"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        id="Stroke 4"
+                        d="M20.7555 9.26898C20.8885 10.164 20.9495 11.172 20.9495 12.303C20.9495 19.241 18.6375 21.553 11.6995 21.553C4.76246 21.553 2.44946 19.241 2.44946 12.303C2.44946 5.36598 4.76246 3.05298 11.6995 3.05298C12.8095 3.05298 13.8005 3.11198 14.6825 3.23998"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </g>
+                  </g>
                 </svg>
               </Link>
             </li>
@@ -101,7 +146,7 @@ export default function AuthLayout({ children }: PropsWithChildren) {
               </Link>
             </li>
 
-            <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
+            {/* <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
               <Link href="/weight">
                 <svg
                   width="800px"
@@ -120,9 +165,9 @@ export default function AuthLayout({ children }: PropsWithChildren) {
                   />
                 </svg>
               </Link>
-            </li>
+            </li> */}
 
-            <li id="messages" className={url === '/messages' ? 'text-primary-500' : 'text-white'}>
+            {/* <li id="messages" className={url === '/messages' ? 'text-primary-500' : 'text-white'}>
               <Link href="/messages">
                 <svg
                   width="800px"
@@ -171,54 +216,9 @@ export default function AuthLayout({ children }: PropsWithChildren) {
                   />
                 </svg>
               </Link>
-            </li>
+            </li> */}
 
-            <li id="activity" className={url === '/activity' ? 'text-primary-500' : 'text-white'}>
-              <Link href="/activity">
-                <svg
-                  width="800px"
-                  height="800px"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  stroke="currentColor"
-                  className="w-11 h-11"
-                >
-                  <g id="Iconly/Curved/Activity">
-                    <g id="Activity">
-                      <path
-                        id="Stroke 1"
-                        d="M6.91699 14.854L9.90999 10.965L13.324 13.645L16.253 9.86499"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                      <path
-                        id="Stroke 2"
-                        fill-rule="evenodd"
-                        clip-rule="evenodd"
-                        d="M19.6671 2.3501C20.7291 2.3501 21.5891 3.2101 21.5891 4.2721C21.5891 5.3331 20.7291 6.1941 19.6671 6.1941C18.6051 6.1941 17.7451 5.3331 17.7451 4.2721C17.7451 3.2101 18.6051 2.3501 19.6671 2.3501Z"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                      <path
-                        id="Stroke 4"
-                        d="M20.7555 9.26898C20.8885 10.164 20.9495 11.172 20.9495 12.303C20.9495 19.241 18.6375 21.553 11.6995 21.553C4.76246 21.553 2.44946 19.241 2.44946 12.303C2.44946 5.36598 4.76246 3.05298 11.6995 3.05298C12.8095 3.05298 13.8005 3.11198 14.6825 3.23998"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                    </g>
-                  </g>
-                </svg>
-              </Link>
-            </li>
-
-            <li
+            {/* <li
               id="settings"
               className={url.startsWith('/settings') ? 'text-primary-500' : 'text-white'}
             >
@@ -238,9 +238,9 @@ export default function AuthLayout({ children }: PropsWithChildren) {
                   </g>
                 </svg>
               </Link>
-            </li>
+            </li> */}
 
-            <li
+            {/* <li
               id="subscriptions"
               className={url === '/subscriptions' ? 'text-primary-500' : 'text-white'}
             >
@@ -264,7 +264,7 @@ export default function AuthLayout({ children }: PropsWithChildren) {
                   </g>
                 </svg>
               </Link>
-            </li>
+            </li> */}
           </ul>
 
           <Link
@@ -308,7 +308,7 @@ export default function AuthLayout({ children }: PropsWithChildren) {
         </div>
       </div>
 
-      <div className="flex-1 p-4 overflow-y-scroll pl-36">{children}</div>
+      <div className="flex-1 p-4 overflow-y-scroll lg:pl-36">{children}</div>
     </div>
   )
 }
