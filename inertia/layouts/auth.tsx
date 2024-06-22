@@ -1,18 +1,21 @@
 import { Link, usePage } from '@inertiajs/react'
-import { PropsWithChildren } from 'react'
+import { PropsWithChildren, useState } from 'react'
 
 export default function AuthLayout({ children }: PropsWithChildren) {
   const { url } = usePage()
+  const [openMenu, setOpenMenu] = useState(false)
 
   return (
     <div className="h-full min-h-screen flex py-4">
       <div className="bg-gradient-to-b from-green-500 via-lime-300 to-yellow-300 p-2 pl-0 rounded-r-3xl fixed left-0 top-10 bottom-10 z-50">
-        <div className="h-full hidden lg:w-28 bg-gray-800 lg:flex flex-col items-center py-6 rounded-r-2xl">
+        <div
+          className={`h-full w-16 lg:w-28 bg-gray-800 lg:flex flex-col items-center py-6 rounded-r-2xl ${openMenu ? 'block' : 'hidden'}`}
+        >
           <Link href="/" className="px-4">
-            <img src="/images/elloe.jpeg" className="rounded-full" />
+            <img src="/images/elloe.jpeg" className={`rounded-full size-14 lg:size-20`} />
           </Link>
 
-          <ul className="mt-52 flex flex-col gap-10 text-white">
+          <ul className="mt-52 flex flex-col items-center gap-10 text-white">
             <li id="home" className={url === '/' ? 'text-primary-500' : 'text-white'}>
               <Link href="/">
                 <svg
@@ -267,48 +270,85 @@ export default function AuthLayout({ children }: PropsWithChildren) {
             </li> */}
           </ul>
 
-          <Link
-            href="logout"
-            as="button"
-            method="post"
-            className="text-xl font-bold absolute bottom-12 text-white"
-          >
-            <svg
-              width="800px"
-              height="800px"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              stroke="currentColor"
-              className="w-11 h-11"
+          <ul className="flex flex-col items-center gap-2">
+            <Link
+              href="logout"
+              as="button"
+              method="post"
+              className="text-xl font-bold absolute bottom-12 text-red-500"
             >
-              <path
-                d="M8.90002 7.55999C9.21002 3.95999 11.06 2.48999 15.11 2.48999H15.24C19.71 2.48999 21.5 4.27999 21.5 8.74999V15.27C21.5 19.74 19.71 21.53 15.24 21.53H15.11C11.09 21.53 9.24002 20.08 8.91002 16.54"
+              <svg
+                width="800px"
+                height="800px"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
                 stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M15 12H3.62"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M5.85 8.6499L2.5 11.9999L5.85 15.3499"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </Link>
+                className="size-11"
+              >
+                <path
+                  d="M8.90002 7.55999C9.21002 3.95999 11.06 2.48999 15.11 2.48999H15.24C19.71 2.48999 21.5 4.27999 21.5 8.74999V15.27C21.5 19.74 19.71 21.53 15.24 21.53H15.11C11.09 21.53 9.24002 20.08 8.91002 16.54"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M15 12H3.62"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M5.85 8.6499L2.5 11.9999L5.85 15.3499"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </Link>
+          </ul>
         </div>
       </div>
 
-      <div className="flex-1 p-4 overflow-y-scroll lg:pl-36">{children}</div>
+      <div className="flex-1 p-4 overflow-y-scroll lg:pl-36">
+        <button
+          className="lg:hidden fixed right-3 text-black font-bold size-12 rounded-xl flex items-center justify-center"
+          onClick={() => setOpenMenu(!openMenu)}
+        >
+          {openMenu ? (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={1.5}
+              stroke="currentColor"
+              className="size-11 text-red-500"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+            </svg>
+          ) : (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={1.5}
+              stroke="currentColor"
+              className="size-10"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z"
+              />
+            </svg>
+          )}
+        </button>
+
+        {children}
+      </div>
     </div>
   )
 }

@@ -6,16 +6,16 @@ export default {
   title: 'Foo', // use info instead
   version: '1.0.0', // use info instead
   description: '', // use info instead
-  tagIndex: 2,
+  tagIndex: 3,
   info: {
     title: 'API docs',
     version: '1.0.0',
-    description: '',
+    description: 'Elloe MyBuddy API documentation',
   },
   snakeCase: true,
 
   debug: false, // set to true, to get some useful debug output
-  ignore: ['/swagger', '/docs', '/login', '/register', '/calendar', '/messages', '/weight'],
+  ignore: ['/swagger', '/api-docs', '/calendar', '/messages', '/weight'],
   preferredPutPatch: 'PUT', // if PUT/PATCH are provided for the same route, prefer PUT
   common: {
     parameters: {}, // OpenAPI conform parameters that are commonly used
