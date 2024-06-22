@@ -1,4 +1,4 @@
-import { Link, useForm } from '@inertiajs/react'
+import { Head, Link, useForm } from '@inertiajs/react'
 import GuestLayout from '~/layouts/guest'
 
 export default function login() {
@@ -20,6 +20,8 @@ export default function login() {
 
   return (
     <GuestLayout>
+      <Head title="Create account" />
+
       <form className="space-y-4 px-8 py-20" onSubmit={registerUser} method="post">
         <div className="flex items-center justify-between">
           <h1 className="text-5xl font-bold">Sign up</h1>

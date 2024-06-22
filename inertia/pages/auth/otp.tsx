@@ -1,4 +1,4 @@
-import { Link, useForm } from '@inertiajs/react'
+import { Head, Link, useForm } from '@inertiajs/react'
 import GuestLayout from '~/layouts/guest'
 import OtpInput from 'react-otp-input'
 
@@ -20,8 +20,10 @@ export default function otp(props: {
 
   return (
     <GuestLayout>
-      <form className="space-y-8 px-8 py-20" method="post">
-        <div className="flex items-center justify-between">
+      <Head title="Verify OTP" />
+
+      <form className="space-y-8 px-4 lg:px-8 py-8 lg:py-20" method="post">
+        <div className="flex flex-col lg:flex-row gap-3 lg:items-center justify-between">
           <h1 className="text-5xl font-bold">Verify OTP</h1>
 
           <Link href="/login">
@@ -37,10 +39,12 @@ export default function otp(props: {
             value={otpForm.data.otp}
             onChange={(e) => otpForm.setData('otp', e)}
             numInputs={6}
-            renderSeparator={<span className="h-5 w-5 rounded-full bg-primary-500 mx-auto" />}
+            renderSeparator={
+              <span className="size-0 lg:size-5 rounded-full bg-primary-500 mx-auto" />
+            }
             renderInput={(otpProps) => <input {...otpProps} />}
             containerStyle="w-full inline-flex justify-between items-center"
-            inputStyle="w-16 h-16 rounded-lg border-2 border-gray-300 text-center"
+            inputStyle="size-12 lg:size-16 rounded-lg border-2 border-gray-300 text-center"
             skipDefaultStyles
             placeholder="*"
           />

@@ -1,8 +1,8 @@
 import User from '#models/user'
 import { HttpContext } from '@adonisjs/core/http'
 import { randomInt } from 'node:crypto'
-import axios from 'axios'
-import env from '#start/env'
+import Elloe from '#services/elloe'
+import { registerUserValidator } from '#validators/user'
 
 export default class AuthController {
   /**
@@ -11,11 +11,11 @@ export default class AuthController {
    * @summary Register
    * @description Registers a new user with the provided credentials
    *
-   * @requestBody {"name": "", "Email_Address": "", "phone": "", "user_ns": "", "primary_goal": "", "gender": "", "Age": "22", "Current_Weight": "", "target_weight": "66", "height": "150cm", "activity_level": "sitting most of the time", "nutrition_challenge": "Lactose ", "dietary_preference": "Balanced diet", "food_allergies_Intolerances": "Nuts", "MyBuddy_Refer": "Facebook"}
-   * @response 200 {"message": "User registered successfully"}
+   * @requestBody {"name": "", "email": "", "phone": "", "userNs": "", "primaryGoal": "", "gender": "", "age": "", "currentWeight": "", "targetWeight": "", "height": "", "activityLevel": "", "nutritionChallenge": "", "dietaryPreference": "", "foodAllergiesIntolerances": "", "myBuddyRefer": ""}
+   * @responseBody 200 - {"message": "User registered successfully"}
    */
   async register({ request, response }: HttpContext) {
-    const { phone } = request.only(['phone', 'password'])
+    const { phone } = await request.validateUsing(registerUserValidator)
 
     const user = await User.create({ phone })
 
@@ -29,7 +29,7 @@ export default class AuthController {
    * @description Sends an OTP to the user's WhatsApp number
    *
    * @requestBody {"phone": ""}
-   * @response 200 {"message": "OTP sent to your WhatsApp number"}
+   * @responseBody 200 - {"message": "OTP sent to your WhatsApp number"}
    */
   async otp({ request, response }: HttpContext) {
     const { phone } = request.only(['phone'])
@@ -41,47 +41,9 @@ export default class AuthController {
     await user.merge({ otp }).save()
 
     // Send the OTP to the user's WhatsApp number
-    axios.post(
-      'https://partner.elloe.ai/api/subscriber/send-whatsapp-template',
-      {
-        user_ns: 'f23754u90591743',
-        content: {
-          namespace: '7458b518_f05f_4647_87de_23c3571badc0',
-          name: 'mybuddy_otp',
-          lang: 'en',
-          params: {
-            'BODY_{{1}}': otp,
-          },
-        },
-      },
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Authorization': 'Bearer ' + env.get('ELLOE_API_KEY'),
-        },
-      }
-    )
+    await Elloe.sendOTP(otp)
 
     return response.json({ message: 'OTP sent to your WhatsApp number' })
-  }
-
-  /**
-   * @otp
-   *
-   * @summary Send OTP
-   * @description Sends an OTP to the user's WhatsApp number
-   *
-   * @requestBody {"phone": "", "otp", ""}
-   * @response 200 {"message": "OTP sent to your WhatsApp number"}
-   */
-  async saveOtp({ request, response }: HttpContext) {
-    const { phone, otp } = request.only(['phone', 'otp'])
-    const user = await User.findByOrFail('whatsapp', phone)
-
-    await user.merge({ otp }).save()
-
-    return response.json({ success: true, message: 'OTP sent to your WhatsApp number' })
   }
 
   /**
@@ -91,9 +53,13 @@ export default class AuthController {
    * @description Logins the user with the provided credentials
    *
    * @requestBody {"phone": "", "otp": ""}
-   * @response 200 {"message": "You are logged in"}
+   * @responseBody 200 - {"message": "You are logged in"}
    */
   async store({ request, auth, response }: HttpContext) {
+    if (auth.isAuthenticated) {
+      return response.json({ message: 'You are already logged in' })
+    }
+
     /**
      * Step 1: Get credentials from the request body
      */
@@ -107,11 +73,11 @@ export default class AuthController {
     /**
      * Step 3: Login user
      */
-    await auth.use('web').login(user)
+    const token = await User.accessTokens.create(user)
 
     /**
      * Step 4: Send them to a protected route
      */
-    return response.redirect('/')
+    return response.json({ token, user })
   }
 }

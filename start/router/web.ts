@@ -11,7 +11,7 @@ router.get('/swagger', async () => {
 
 // Renders Swagger-UI and passes YAML-output of /swagger
 router.get('/api-docs', async () => {
-  return env.get('NODE_ENV') === 'production'
+  return env.get('NODE_ENV') !== 'production'
     ? AutoSwagger.default.ui('/swagger', swagger)
     : AutoSwagger.default.scalar('/swagger')
 })
