@@ -800,7 +800,7 @@ export default function messages() {
                   </div>
                 </div>
                 <div className="ml-auto text-xs text-muted-foreground">
-                  Oct 22, 2023, 9:00:00 AM
+                  June 22, 2024, 9:00:00 AM
                 </div>
               </div>
               <div

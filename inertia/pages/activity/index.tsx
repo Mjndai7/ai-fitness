@@ -87,7 +87,7 @@ export default function index({ activities }: { activities: PaginatedData<Activi
                 </td>
                 <td>120</td>
                 <td>180</td>
-                <td>2023-01-01</td>
+                <td>2024-06-22</td>
               </tr>
             ))}
           </tbody>

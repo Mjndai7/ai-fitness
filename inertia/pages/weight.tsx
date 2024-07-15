@@ -30,15 +30,15 @@ export default function weight() {
                   <input type="checkbox" className="w-5 h-5 rounded accent-primary-500" />
                 </div>
               </td>
-              <td>John Doe</td>
+              <td>Michael Ndai</td>
               <td>120</td>
               <td>180</td>
-              <td>2023-01-01</td>
+              <td>2024-06-22 </td>
             </tr>
           ))}
         </tbody>
       </table>
-
+ 
       <div className="flex justify-between items-center mt-3">
         <span className="text-sm text-gray-700 dark:text-gray-400">
           Showing <span className="font-semibold text-gray-900 dark:text-white">1</span> to{' '}

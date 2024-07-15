@@ -1,225 +1,91 @@
 import { Link, usePage } from '@inertiajs/react'
 import { PropsWithChildren, useState } from 'react'
+import { BiHomeAlt2 } from "react-icons/bi";
+import { MdOutlineTrackChanges } from "react-icons/md";
+import { BiDumbbell } from "react-icons/bi";
+import { SlCalender } from "react-icons/sl";
+import { PiCrownSimpleDuotone } from "react-icons/pi";
+import { FaHeartbeat } from "react-icons/fa";
+import { RxCountdownTimer } from "react-icons/rx";
+import { CiLogout } from "react-icons/ci";
+import { AiOutlineMessage } from "react-icons/ai";
+import { CiSearch } from "react-icons/ci";
+import { IoSettingsOutline } from "react-icons/io5";
 
 export default function AuthLayout({ children }: PropsWithChildren) {
   const { url } = usePage()
   const [openMenu, setOpenMenu] = useState(false)
 
   return (
-    <div className="h-full min-h-screen flex py-4">
-      <div className="bg-gradient-to-b from-green-500 via-lime-300 to-yellow-300 p-2 pl-0 rounded-r-3xl fixed left-0 top-10 bottom-10 z-50">
+    <div className="h-full min-h-screen flex py-4 ml-">
+      <div className="bg-black p-2 pl-0 rounded-r-3xl fixed  top-10 bottom-10 z-50">
         <div
-          className={`h-full w-16 lg:w-28 bg-gray-800 lg:flex flex-col items-center py-6 rounded-r-2xl ${openMenu ? 'block' : 'hidden'}`}
+          className={`h-full w-16 lg:w-18 bg-black lg:flex flex-col items-center py-6 rounded ${openMenu ? 'block' : 'hidden'}`}
         >
-          <Link href="/" className="px-4">
-            <img src="/images/elloe.jpeg" className={`rounded-full size-14 lg:size-20`} />
+          <Link href="/" className="px-5">
+            <img src="/images/elloe.jpeg" className="rounded-full w-30 sm:w-10" alt="Elloe" />
           </Link>
 
-          <ul className="mt-52 flex flex-col items-center gap-10 text-white">
+          <ul className="mt-10 flex flex-col items-center gap-10 text-white">
             <li id="home" className={url === '/' ? 'text-primary-500' : 'text-white'}>
-              <Link href="/">
-                <svg
-                  width="800px"
-                  height="800px"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="w-11 h-11"
-                >
-                  <path
-                    d="M22 12.2039V13.725C22 17.6258 22 19.5763 20.8284 20.7881C19.6569 22 17.7712 22 14 22H10C6.22876 22 4.34315 22 3.17157 20.7881C2 19.5763 2 17.6258 2 13.725V12.2039C2 9.91549 2 8.77128 2.5192 7.82274C3.0384 6.87421 3.98695 6.28551 5.88403 5.10813L7.88403 3.86687C9.88939 2.62229 10.8921 2 12 2C13.1079 2 14.1106 2.62229 16.116 3.86687L18.116 5.10812C20.0131 6.28551 20.9616 6.87421 21.4808 7.82274"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M15 18H9"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                  />
-                </svg>
+              <Link href="/" >
+                <BiHomeAlt2 />
               </Link>
             </li>
 
             <li id="activity" className={url === '/activity' ? 'text-primary-500' : 'text-white'}>
               <Link href="/activity">
-                <svg
-                  width="800px"
-                  height="800px"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  stroke="currentColor"
-                  className="w-11 h-11"
-                >
-                  <g id="Iconly/Curved/Activity">
-                    <g id="Activity">
-                      <path
-                        id="Stroke 1"
-                        d="M6.91699 14.854L9.90999 10.965L13.324 13.645L16.253 9.86499"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                      <path
-                        id="Stroke 2"
-                        fill-rule="evenodd"
-                        clip-rule="evenodd"
-                        d="M19.6671 2.3501C20.7291 2.3501 21.5891 3.2101 21.5891 4.2721C21.5891 5.3331 20.7291 6.1941 19.6671 6.1941C18.6051 6.1941 17.7451 5.3331 17.7451 4.2721C17.7451 3.2101 18.6051 2.3501 19.6671 2.3501Z"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                      <path
-                        id="Stroke 4"
-                        d="M20.7555 9.26898C20.8885 10.164 20.9495 11.172 20.9495 12.303C20.9495 19.241 18.6375 21.553 11.6995 21.553C4.76246 21.553 2.44946 19.241 2.44946 12.303C2.44946 5.36598 4.76246 3.05298 11.6995 3.05298C12.8095 3.05298 13.8005 3.11198 14.6825 3.23998"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                    </g>
-                  </g>
-                </svg>
+                <MdOutlineTrackChanges />
               </Link>
             </li>
 
             <li id="calendar" className={url === '/calendar' ? 'text-primary-500' : 'text-white'}>
               <Link href="/calendar">
-                <svg
-                  width="800px"
-                  height="800px"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  stroke="currentColor"
-                  className="w-11 h-11"
-                >
-                  <path
-                    d="M2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C22 6.34315 22 8.22876 22 12V14C22 17.7712 22 19.6569 20.8284 20.8284C19.6569 22 17.7712 22 14 22H10C6.22876 22 4.34315 22 3.17157 20.8284C2 19.6569 2 17.7712 2 14V12Z"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                  />
-                  <path
-                    d="M7 4V2.5"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                  />
-                  <path
-                    d="M17 4V2.5"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                  />
-                  <path
-                    d="M2.5 9H21.5"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                  />
-                  <path
-                    d="M18 17C18 17.5523 17.5523 18 17 18C16.4477 18 16 17.5523 16 17C16 16.4477 16.4477 16 17 16C17.5523 16 18 16.4477 18 17Z"
-                    fill="currentColor"
-                  />
-                  <path
-                    d="M18 13C18 13.5523 17.5523 14 17 14C16.4477 14 16 13.5523 16 13C16 12.4477 16.4477 12 17 12C17.5523 12 18 12.4477 18 13Z"
-                    fill="currentColor"
-                  />
-                  <path
-                    d="M13 17C13 17.5523 12.5523 18 12 18C11.4477 18 11 17.5523 11 17C11 16.4477 11.4477 16 12 16C12.5523 16 13 16.4477 13 17Z"
-                    fill="currentColor"
-                  />
-                  <path
-                    d="M13 13C13 13.5523 12.5523 14 12 14C11.4477 14 11 13.5523 11 13C11 12.4477 11.4477 12 12 12C12.5523 12 13 12.4477 13 13Z"
-                    fill="currentColor"
-                  />
-                  <path
-                    d="M8 17C8 17.5523 7.55228 18 7 18C6.44772 18 6 17.5523 6 17C6 16.4477 6.44772 16 7 16C7.55228 16 8 16.4477 8 17Z"
-                    fill="currentColor"
-                  />
-                  <path
-                    d="M8 13C8 13.5523 7.55228 14 7 14C6.44772 14 6 13.5523 6 13C6 12.4477 6.44772 12 7 12C7.55228 12 8 12.4477 8 13Z"
-                    fill="currentColor"
-                  />
-                </svg>
+                <SlCalender />
               </Link>
             </li>
 
-            {/* <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
+            <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
               <Link href="/weight">
-                <svg
-                  width="800px"
-                  height="800px"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  stroke="currentColor"
-                  className="w-11 h-11"
-                >
-                  <path
-                    fill-rule="evenodd"
-                    clip-rule="evenodd"
-                    d="M17.4161 6.25006C17.4438 6.25009 17.4718 6.25012 17.5 6.25012C17.5282 6.25012 17.5562 6.25009 17.5839 6.25006C17.9647 6.24965 18.2932 6.24931 18.5823 6.32678C19.3588 6.53483 19.9653 7.14132 20.1733 7.91777L19.4714 8.10585L20.1733 7.91777C20.2508 8.20692 20.2505 8.53545 20.2501 8.91624C20.25 8.94392 20.25 8.97188 20.25 9.00012V9.26133C21.6516 9.38764 22.75 10.5656 22.75 12.0001C22.75 13.4346 21.6516 14.6126 20.25 14.7389V15.0001C20.25 15.0284 20.25 15.0563 20.2501 15.084C20.2505 15.4648 20.2508 15.7933 20.1733 16.0825C19.9653 16.8589 19.3588 17.4654 18.5823 17.6735C18.2932 17.7509 17.9647 17.7506 17.5839 17.7502C17.5562 17.7501 17.5282 17.7501 17.5 17.7501C17.4718 17.7501 17.4438 17.7501 17.4161 17.7502C17.0353 17.7506 16.7068 17.7509 16.4177 17.6735C15.6412 17.4654 15.0347 16.8589 14.8267 16.0825C14.7492 15.7933 14.7495 15.4648 14.7499 15.084C14.75 15.0563 14.75 15.0284 14.75 15.0001V12.7501H9.25V15.0001C9.25 15.0284 9.25003 15.0563 9.25006 15.084C9.25046 15.4648 9.25081 15.7933 9.17333 16.0825C8.96528 16.8589 8.3588 17.4654 7.58234 17.6735C7.2932 17.7509 6.96467 17.7506 6.58388 17.7502C6.5562 17.7501 6.52824 17.7501 6.5 17.7501C6.47176 17.7501 6.4438 17.7501 6.41612 17.7502C6.03533 17.7506 5.7068 17.7509 5.41766 17.6735C4.6412 17.4654 4.03472 16.8589 3.82667 16.0825C3.74919 15.7933 3.74954 15.4648 3.74994 15.084C3.74997 15.0563 3.75 15.0284 3.75 15.0001V14.7389C2.34837 14.6126 1.25 13.4346 1.25 12.0001C1.25 10.5656 2.34837 9.38764 3.75 9.26133V9.00012C3.75 8.97188 3.74997 8.94392 3.74994 8.91623C3.74954 8.53544 3.74919 8.20692 3.82667 7.91777C4.03472 7.14132 4.6412 6.53483 5.41766 6.32678C5.7068 6.24931 6.03533 6.24966 6.41612 6.25006C6.4438 6.25009 6.47176 6.25012 6.5 6.25012C6.52824 6.25012 6.5562 6.25009 6.58388 6.25006C6.96467 6.24966 7.2932 6.24931 7.58234 6.32678C8.3588 6.53483 8.96528 7.14132 9.17333 7.91777C9.25081 8.20692 9.25046 8.53544 9.25006 8.91623C9.25003 8.94392 9.25 8.97188 9.25 9.00012V11.2501H14.75V9.00012C14.75 8.97188 14.75 8.94392 14.7499 8.91623C14.7495 8.53544 14.7492 8.20692 14.8267 7.91777C15.0347 7.14132 15.6412 6.53483 16.4177 6.32678C16.7068 6.24931 17.0353 6.24965 17.4161 6.25006ZM3.75 10.7751C3.17944 10.8909 2.75 11.3954 2.75 12.0001C2.75 12.6049 3.17944 13.1093 3.75 13.2251V10.7751ZM20.25 13.2251C20.8206 13.1093 21.25 12.6049 21.25 12.0001C21.25 11.3954 20.8206 10.8909 20.25 10.7751V13.2251ZM17.5 7.75012C16.9867 7.75012 16.8772 7.75656 16.8059 7.77567C16.5471 7.84502 16.3449 8.04718 16.2756 8.306L15.5511 8.11189L16.2756 8.306C16.2564 8.37734 16.25 8.48684 16.25 9.00012V15.0001C16.25 15.5134 16.2564 15.6229 16.2756 15.6942C16.3449 15.9531 16.5471 16.1552 16.8059 16.2246C16.8772 16.2437 16.9867 16.2501 17.5 16.2501C18.0133 16.2501 18.1228 16.2437 18.1941 16.2246C18.4529 16.1552 18.6551 15.9531 18.7244 15.6942C18.7436 15.6229 18.75 15.5134 18.75 15.0001V9.00012C18.75 8.48684 18.7436 8.37734 18.7244 8.306C18.6551 8.04718 18.4529 7.84502 18.1941 7.77567C18.1228 7.75656 18.0133 7.75012 17.5 7.75012ZM6.5 7.75012C5.98673 7.75012 5.87722 7.75656 5.80589 7.77567C5.54707 7.84502 5.34491 8.04718 5.27556 8.306L5.27556 8.306C5.25644 8.37734 5.25 8.48684 5.25 9.00012L5.25 15.0001C5.25 15.5134 5.25644 15.6229 5.27556 15.6942C5.34491 15.9531 5.54707 16.1552 5.80589 16.2246L5.61177 16.949L5.80589 16.2246C5.87722 16.2437 5.98673 16.2501 6.5 16.2501C7.01327 16.2501 7.12278 16.2437 7.19411 16.2246L7.38823 16.949L7.19411 16.2246C7.45293 16.1552 7.65509 15.9531 7.72444 15.6942C7.74356 15.6229 7.75 15.5134 7.75 15.0001V9.00012C7.75 8.48685 7.74356 8.37734 7.72444 8.306C7.65509 8.04718 7.45293 7.84502 7.19411 7.77567C7.12278 7.75656 7.01327 7.75012 6.5 7.75012Z"
-                    fill="currentColor"
-                  />
-                </svg>
+                <BiDumbbell />                                                                                              
               </Link>
-            </li> */}
+            </li> 
 
-            {/* <li id="messages" className={url === '/messages' ? 'text-primary-500' : 'text-white'}>
-              <Link href="/messages">
-                <svg
-                  width="800px"
-                  height="800px"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  stroke="currentColor"
-                  className="w-11 h-11"
-                >
-                  <path
-                    d="M22 10V13C22 17 20 19 16 19H15.5C15.19 19 14.89 19.15 14.7 19.4L13.2 21.4C12.54 22.28 11.46 22.28 10.8 21.4L9.3 19.4C9.14 19.18 8.77 19 8.5 19H8C4 19 2 18 2 13V8C2 4 4 2 8 2H14"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-miterlimit="10"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                  <path
-                    d="M19.5 7C20.8807 7 22 5.88071 22 4.5C22 3.11929 20.8807 2 19.5 2C18.1193 2 17 3.11929 17 4.5C17 5.88071 18.1193 7 19.5 7Z"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                  <path
-                    d="M15.9965 11H16.0054"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                  <path
-                    d="M11.9955 11H12.0045"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                  <path
-                    d="M7.99451 11H8.00349"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
+            <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
+              <Link href="/weight">
+                <PiCrownSimpleDuotone />
               </Link>
-            </li> */}
+            </li> 
+
+            <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
+            <Link href="/weight">
+              <FaHeartbeat />
+            </Link>
+            </li> 
+
+            <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
+              <Link href="/weight">
+              <RxCountdownTimer />
+              </Link>
+            </li> 
+
+            <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
+            <Link href="/messages">
+              <AiOutlineMessage />
+            </Link>
+            </li> 
+
+            <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
+            <Link href="/weight">
+              <CiSearch />
+            </Link>
+            </li> 
+
+            <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
+              <Link href="/settings">
+                <IoSettingsOutline />
+              </Link>
+            </li> 
 
             {/* <li
               id="settings"
@@ -277,37 +143,7 @@ export default function AuthLayout({ children }: PropsWithChildren) {
               method="post"
               className="text-xl font-bold absolute bottom-12 text-red-500"
             >
-              <svg
-                width="800px"
-                height="800px"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                stroke="currentColor"
-                className="size-11"
-              >
-                <path
-                  d="M8.90002 7.55999C9.21002 3.95999 11.06 2.48999 15.11 2.48999H15.24C19.71 2.48999 21.5 4.27999 21.5 8.74999V15.27C21.5 19.74 19.71 21.53 15.24 21.53H15.11C11.09 21.53 9.24002 20.08 8.91002 16.54"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-                <path
-                  d="M15 12H3.62"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-                <path
-                  d="M5.85 8.6499L2.5 11.9999L5.85 15.3499"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
+              <CiLogout />
             </Link>
           </ul>
         </div>

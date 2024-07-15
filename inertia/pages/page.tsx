@@ -1,25 +1,30 @@
-import { Head, Link } from '@inertiajs/react'
-import AuthLayout from '~/layouts/auth'
-import { Datepicker } from 'flowbite-react'
-import LineChart from '~/components/line_chart'
-import RadialChart from '~/components/radial_chart'
+import { Head, Link } from '@inertiajs/react';
+import AuthLayout from '~/layouts/auth';
+import { Datepicker } from 'flowbite-react';
+import RadialChart from '~/components/radial_chart';
+import { LiaFireAltSolid } from "react-icons/lia";
+import { LiaWalkingSolid } from "react-icons/lia";
+import { useState, useEffect } from 'react';
+import RadialChart2 from '~/components/radial_chart2';
 
-export default function Home(props: {
-  user: {
-    id: number
-    firstName: string
-  }
-}) {
+export default function Home(props: { user: { id: number; firstName: string } }) {
+  const [currentDate, setCurrentDate] = useState('');
+
+  useEffect(() => {
+    const date = new Date();
+    const options = { day: 'numeric', month: 'long' };
+    const formattedDate = date.toLocaleDateString(undefined, options);
+    setCurrentDate(formattedDate);
+  }, []);
+
+ {
   return (
     <AuthLayout>
       <Head title="Home" />
 
       <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center my-8">
         <div className="space-y-2 mb-4 lg:mb-0">
-          <h1 className="text-5xl font-semibold">Hello {props.user.firstName},</h1>
-          <h3 className="text-xl">
-            You can use this page to display information about your application.
-          </h3>
+          <h1 className="text-3xl font-semibold">👋 Hello {props.user.firstName},</h1>
         </div>
 
         <div className="flex items-center space-x-3">
@@ -64,46 +69,87 @@ export default function Home(props: {
         </div>
       </div>
 
-      <div className="lg:grid lg:grid-cols-12 gap-4 my-8">
-        <div className="col-span-9 border rounded-3xl">
-          <div className="lg:grid grid-cols-1 lg:grid-cols-8 gap-4 space-y-4 lg:space-y-0">
-            <div className="col-span-5 bg-white rounded-3xl h-[360px] bg-opacity-90 bg-[url('https://www.mdanderson.org/content/mda/en/cancerwise/2023/10/healthy-foods-to-eat-during-cancer-treatment/jcr:content/blog/adaptiveimage.resize.1296.0.high.jpg/1696015121644.jpg')] bg-cover">
-              <div className="h-[264px] w-full rounded-3xl flex justify-end items-end pb-8 pr-8">
-                <h1 className="bottom-2 text-white shadow-lg font-bold text-5xl">
-                  The 5 a day <br /> challenge
-                </h1>
+      <div className="lg:grid lg:grid-cols-12 gap-4">
+          <div className="col-span-9 border rounded-3xl">
+            <div className="lg:grid grid-cols-3 gap-4">
+              <div className="col-span-1 bg-white rounded-3xl h-[360px] bg-opacity-70 lg:grid-cols-">
+                <div className="grid place-items-center h-[264px] rounded-3xl">
+                  <div className="flex flex-col items-center mr-4">
+                    <LiaFireAltSolid className="text-7xl mt-10" />
+                    <h1 className="bottom-2 text-black font-400 text-5xl mt-10">
+                      324 calories
+                    </h1>
+                    <div className="mt-8 w-full">
+                    {/* Snake-shaped SVG path */}
+                    <svg width="100%" height="50">
+                      <path d="M20,25 Q40,0 60,25 T100,25 T140,25 T180,25 T220,25 T260,25 T300,25 T340,25 T380,25" stroke="#9867ff" strokeWidth="2" fill="none" />
+                      {/* Second curve */}
+                      {/* Dot at the end of the second curve */}
+                      <circle cx="20" cy="25" r="6" fill="#9867ff" />
+                    </svg>
+                  </div>
+                  </div>
+                </div>
               </div>
-              <div className="flex h-24">
-                <div className="flex-1"></div>
-                <div className="w-24 h-24 bg-white rounded-3xl rounded-tr-none rounded-bl-none flex items-center justify-center">
-                  <div className="bg-gradient-to-b from-cyan-500 to-yellow-500 rounded-full w-20 h-20 flex items-center justify-center">
-                    <Link
-                      href="/page"
-                      className="text-black rounded-full bg-white h-16 w-16 flex items-center justify-center"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        strokeWidth={1.5}
-                        stroke="currentColor"
-                        className="w-8 h-8"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"
-                        />
-                      </svg>
-                    </Link>
+              <div className="col-span-1 bg-white rounded-3xl h-[360px] bg-opacity-70" style={{backgroundColor: "#9867ff"}}>
+                <div className="grid place-items-center h-[264px] w-full rounded-3xl">
+                  <div className="flex flex-col items-center">
+                    <LiaWalkingSolid className="text-7xl mt-10 color-white"/>
+                    <h1 className="bottom-2 text-white font-400 text-5xl mt-10">
+                     6, 458 steps
+                    </h1>
+                    <div className="mt-8 w-full flex justify-center">
+                    {/* Snake-shaped SVG path */}
+                    <svg width="100%" height="50">
+                      {/* Main curve */}
+                      <path d="M20,25 Q60,0 100,25 T200,25 T300,25 T400,25" stroke="white" strokeWidth="2" fill="none" />
+                      {/* Dot at the end of the main curve */}
+                      <circle cx="400" cy="25" r="6" fill="white" />
+                    </svg>
+                  </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="col-span-1 bg-white rounded-3xl h-[560px] bg-opacity-70" style={{ backgroundColor: "white" }}>
+              <div className="grid place-items-center h-[264px] w-full rounded-3xl">
+                <div className="flex flex-col items-center">
+                  <div className="bg-white text-black p-8 rounded-3xl h-80 flex flex-col justify-between">
+                    <div className="flex justify-between items-center">
+                      <h1 className="text-3xl font-bold">Today</h1>
+                      <h1 className="text-3xl">{currentDate}</h1>
+                    </div>
+                    <RadialChart2/>
+
+                    {/* Trackers */}
+                    <div className="flex justify-between mt-40">
+                      <div className="flex flex-col items-center">
+                      <span className="text-lg font-bold text-gray-600">F <span className="text-sm text-gray-400">-9/11g</span></span>
+                          <div className="h-3 w-20 rounded-full bg-gray-300 overflow-hidden" >
+                          <div className="h-full bg-green" style={{ width: '75%', backgroundColor: "#AOFD98" }}></div>
+                        </div>
+                      </div>
+                      <div className="flex flex-col items-center">
+                      <span className="text-lg font-bold text-gray-600">P <span className="text-sm text-gray-400">-15/17g</span></span>
+                        <div className="h-3 w-20 rounded-full bg-gray-300 overflow-hidden" >
+                          <div className="h-full bg-green" style={{ width: '55%', backgroundColor: "#AOFD98" }}></div>
+                        </div>
+                      </div>
+                      <div className="flex flex-col items-center">
+                      <span className="text-lg font-bold text-gray-600">C <span className="text-sm text-gray-400">-6/7g</span></span>
+                        <div className="h-3 w-20 rounded-full bg-gray-300 overflow-hidden" >
+                          <div className="h-full bg-green" style={{ width: '85%', backgroundColor: "light-green" }}></div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <LineChart className="w-full col-span-3 bg-gray-700 text-white py-8 rounded-3xl h-[360px]" />
-          </div>
-
+            </div>
+            
+          
           <div className="lg:grid grid-cols-1 lg:grid-cols-12 gap-4 my-8">
             <div className="col-span-4 border rounded-3xl">
               <h1 className="text-3xl my-4">Daily Recap</h1>
@@ -268,7 +314,7 @@ export default function Home(props: {
             </div>
           </div>
         </div>
-
+    
         <div className="w-full col-span-3 space-y-4">
           <Datepicker
             inline
@@ -315,4 +361,5 @@ export default function Home(props: {
       </div>
     </AuthLayout>
   )
+}
 }
