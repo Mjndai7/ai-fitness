@@ -76,6 +76,12 @@ export default function AuthLayout({ children }: PropsWithChildren) {
             </li> 
 
             <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
+              <Link href="/settings">
+                <IoSettingsOutline />
+              </Link>
+            </li> 
+
+            <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
             <Link href="/weight">
               <CiSearch />
             </Link>

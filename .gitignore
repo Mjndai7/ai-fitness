@@ -3,8 +3,7 @@ node_modules
 build
 tmp
 
-# Secrets
-.env
+# Sec
 .venv
 .env.local
 .env.production.local
