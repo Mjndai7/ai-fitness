@@ -18,7 +18,7 @@ export default function login() {
 
       <form className="space-y-8 px-3 lg:px-8 py-6 lg:py-20" method="post">
         <div className="flex items-center justify-between">
-          <h1 className="text-5xl font-bold">Sign in</h1>
+          <h1 className="text-5xl font-bold">Sign in My Buddy</h1>
         </div>
 
         <div className="space-y-3">

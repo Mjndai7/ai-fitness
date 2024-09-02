@@ -1,23 +1,24 @@
 import { Link, usePage } from '@inertiajs/react'
 import { PropsWithChildren, useState } from 'react'
-import { BiHomeAlt2 } from "react-icons/bi";
-import { MdOutlineTrackChanges } from "react-icons/md";
-import { BiDumbbell } from "react-icons/bi";
-import { SlCalender } from "react-icons/sl";
-import { PiCrownSimpleDuotone } from "react-icons/pi";
-import { FaHeartbeat } from "react-icons/fa";
-import { RxCountdownTimer } from "react-icons/rx";
-import { CiLogout } from "react-icons/ci";
-import { AiOutlineMessage } from "react-icons/ai";
-import { CiSearch } from "react-icons/ci";
-import { IoSettingsOutline } from "react-icons/io5";
+import { BiHomeAlt2 } from 'react-icons/bi'
+import { MdOutlineTrackChanges } from 'react-icons/md'
+import { BiDumbbell } from 'react-icons/bi'
+import { SlCalender } from 'react-icons/sl'
+import { PiCrownSimpleDuotone } from 'react-icons/pi'
+import { FaHeartbeat } from 'react-icons/fa'
+import { RxCountdownTimer } from 'react-icons/rx'
+import { CiLogout } from 'react-icons/ci'
+import { AiOutlineMessage } from 'react-icons/ai'
+import { CiSearch } from 'react-icons/ci'
+import { IoSettingsOutline } from 'react-icons/io5'
+import 'bootstrap/dist/css/bootstrap.min.css'
 
 export default function AuthLayout({ children }: PropsWithChildren) {
   const { url } = usePage()
   const [openMenu, setOpenMenu] = useState(false)
 
   return (
-    <div className="h-full min-h-screen flex py-4 ml-">
+    <div className="h-full bg-[#FAFAFA] min-h-screen flex">
       <div className="bg-black p-2 pl-0 rounded-r-3xl fixed  top-10 bottom-10 z-50">
         <div
           className={`h-full w-16 lg:w-18 bg-black lg:flex flex-col items-center py-6 rounded ${openMenu ? 'block' : 'hidden'}`}
@@ -28,7 +29,7 @@ export default function AuthLayout({ children }: PropsWithChildren) {
 
           <ul className="mt-10 flex flex-col items-center gap-10 text-white">
             <li id="home" className={url === '/' ? 'text-primary-500' : 'text-white'}>
-              <Link href="/" >
+              <Link href="/">
                 <BiHomeAlt2 />
               </Link>
             </li>
@@ -47,51 +48,51 @@ export default function AuthLayout({ children }: PropsWithChildren) {
 
             <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
               <Link href="/weight">
-                <BiDumbbell />                                                                                              
+                <BiDumbbell />
               </Link>
-            </li> 
+            </li>
 
             <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
               <Link href="/weight">
                 <PiCrownSimpleDuotone />
               </Link>
-            </li> 
-
-            <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
-            <Link href="/weight">
-              <FaHeartbeat />
-            </Link>
-            </li> 
+            </li>
 
             <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
               <Link href="/weight">
-              <RxCountdownTimer />
+                <FaHeartbeat />
               </Link>
-            </li> 
+            </li>
 
             <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
-            <Link href="/messages">
-              <AiOutlineMessage />
-            </Link>
-            </li> 
+              <Link href="/weight">
+                <RxCountdownTimer />
+              </Link>
+            </li>
+
+            <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
+              <Link href="/messages">
+                <AiOutlineMessage />
+              </Link>
+            </li>
 
             <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
               <Link href="/settings">
                 <IoSettingsOutline />
               </Link>
-            </li> 
+            </li>
 
             <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
-            <Link href="/weight">
-              <CiSearch />
-            </Link>
-            </li> 
+              <Link href="/weight">
+                <CiSearch />
+              </Link>
+            </li>
 
             <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
               <Link href="/settings">
                 <IoSettingsOutline />
               </Link>
-            </li> 
+            </li>
 
             {/* <li
               id="settings"

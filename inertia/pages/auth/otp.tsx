@@ -46,7 +46,7 @@ export default function otp(props: {
             containerStyle="w-full inline-flex justify-between items-center"
             inputStyle="size-12 lg:size-16 rounded-lg border-2 border-gray-300 text-center"
             skipDefaultStyles
-            placeholder="*"
+            placeholder="******"
           />
         </div>
 

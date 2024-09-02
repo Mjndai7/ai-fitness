@@ -6,6 +6,9 @@ export default {
     './resources/**/*.{js,ts,jsx,tsx}',
     './inertia/**/*.{js,ts,jsx,tsx}',
     './node_modules/flowbite/**/*.js',
+    './resources/js/**/*.jsx',
+    './resources/js/**/*.tsx',
+    './node_modules/shadcn-ui/**/*.js', // Add Shadcn components path here
   ],
   theme: {
     extend: {
@@ -29,5 +32,14 @@ export default {
       sans: ['Quicksand', 'sans-serif'],
     },
   },
-  plugins: ['flowbite/plugin'],
+  plugins: [
+    'flowbite/plugin',
+    // No additional plugins needed for Shadcn unless specified in its documentation
+  ],
+  compilerOptions: {
+    paths: {
+      //other paths can go here
+      '@/*': ['./inertia/lib/*'],
+    },
+  },
 }
