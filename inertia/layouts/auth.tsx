@@ -16,12 +16,13 @@ import 'bootstrap/dist/css/bootstrap.min.css'
 export default function AuthLayout({ children }: PropsWithChildren) {
   const { url } = usePage()
   const [openMenu, setOpenMenu] = useState(false)
+  console.log(url)
 
   return (
     <div className="h-full bg-[#FAFAFA] min-h-screen flex">
-      <div className="bg-black p-2 pl-0 rounded-r-3xl fixed  top-10 bottom-10 z-50">
+      <div className="sticky left-0 top-0 flex h-screen w-fit flex-col  justify-between border-r border-gray-200  bg-gray-300 pt-8 text-white max-md:hidden sm:p-4 ">
         <div
-          className={`h-full w-16 lg:w-18 bg-black lg:flex flex-col items-center py-6 rounded ${openMenu ? 'block' : 'hidden'}`}
+          className={`h-full w-16 lg:w-18 bg-gray-300 lg:flex flex-col items-center py-6 rounded ${openMenu ? 'block' : 'hidden'}`}
         >
           <Link href="/" className="px-5">
             <img src="/images/elloe.jpeg" className="rounded-full w-30 sm:w-10" alt="Elloe" />
@@ -34,8 +35,8 @@ export default function AuthLayout({ children }: PropsWithChildren) {
               </Link>
             </li>
 
-            <li id="activity" className={url === '/activity' ? 'text-primary-500' : 'text-white'}>
-              <Link href="/activity">
+            <li id="Diet" className={url === '/diet' ? 'text-primary-500' : 'text-white'}>
+              <Link href="/diet">
                 <MdOutlineTrackChanges />
               </Link>
             </li>

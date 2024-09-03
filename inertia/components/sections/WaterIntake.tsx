@@ -1,14 +1,24 @@
 /* eslint-disable unicorn/filename-case */
-const WaterIntake = () => {
+import { CircularProgressbar, buildStyles } from 'react-circular-progressbar'
+const WaterIntake = ({ percentage }) => {
   return (
-    <div>
-      <div className="p-10 pb-6 flex col gap-3">
+    <div className="w-full">
+      <div className=" p-10 pb-6 flex col gap-3">
         <img src="icons/droplet.svg" className="h-[50px] w-[40px]" />
         <h1 className="text-white text[24px] font-semibold font-">Water</h1>
       </div>
-      <div className="w-full flex col span gap-2 ">
-        <h1 className="text-white text-5xl font-bold">2500</h1>
-        <p className="text-white text-2xl font-bold pt-2">Steps</p>
+      <div className="w-full flex justify-center items-center">
+        <div style={{ width: '150px', height: '150px' }}>
+          <CircularProgressbar
+            value={percentage}
+            text="1.5 Litres"
+            styles={buildStyles({
+              pathColor: '#FFFFFF', // Color of the progress bar
+              textColor: '#FFFFFF', // Color of the percentage text
+              trailColor: '#d6d6d6',
+            })}
+          />
+        </div>
       </div>
     </div>
   )

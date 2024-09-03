@@ -1,0 +1,45 @@
+import React from 'react';
+
+// Define the type for each data item
+interface DataItem {
+  activity: string;
+  hours: string;
+}
+
+// Define the component
+const FitnessTable: React.FC = () => {
+  // Sample data array with the type defined
+  const data: DataItem[] = [
+    { activity: 'Cardio', hours: '30hrs' },
+    { activity: 'Stretching', hours: '40hrs' },
+    { activity: 'Treadmill', hours: '30hrs' },
+    { activity: 'Strength', hours: '20hrs' },
+  ];
+
+  return (
+    <div style={{ padding: '20px', maxWidth: '600px', margin: '0 auto' }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <thead>
+          <tr>
+            <th style={{ textAlign: 'left', padding: '12px', fontSize: '18px', borderBottom: '2px solid #ddd' }}>
+              Activity
+            </th>
+            <th style={{ textAlign: 'left', padding: '12px', fontSize: '18px', borderBottom: '2px solid #ddd' }}>
+              Hours
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.map((item, index) => (
+            <tr key={index} style={{ borderBottom: '1px solid #ddd' }}>
+              <td style={{ padding: '12px', fontSize: '16px' }}>{item.activity}</td>
+              <td style={{ padding: '12px', fontSize: '16px' }}>{item.hours}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+export default FitnessTable;

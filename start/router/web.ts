@@ -52,7 +52,9 @@ router
     router.on('calendar').renderInertia('calendar')
     router.on('messages').renderInertia('messages')
     router.on('weight').renderInertia('weight')
-
+    router.on('diet').renderInertia('diet')
+    router.on('exercise').renderInertia('exercise')
+    router.on('allergies').renderInertia('allergies')
     router.post('logout', async ({ auth, response }) => {
       await auth.use('web').logout()
       return response.redirect('/login')
