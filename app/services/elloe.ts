@@ -5,7 +5,7 @@ export default class Elloe {
   static async sendOTP(otp: string) {
     axios
       .post(
-        'https://partner.elloe.ai/api/subscriber/send-whatsapp-template',
+        'https://partner.elloe.ai/api/iwh/f62c6e5e271ca22fcf36c89ff6324fd2',
         {
           user_ns: 'f23754u90591743',
           content: {
