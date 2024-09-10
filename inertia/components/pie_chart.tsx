@@ -20,7 +20,7 @@ const DoughnutChart = () => {
     <Doughnut
       data={data}
       options={{
-        cutout: '65%',
+        cutout: '60%',
         plugins: {
           legend: {
             display: false,
