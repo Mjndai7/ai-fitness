@@ -4,7 +4,6 @@ import { compose } from '@adonisjs/core/helpers'
 import { BaseModel, column, hasOne, manyToMany } from '@adonisjs/lucid/orm'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import { withAuthorizable } from 'adonis-lucid-permission'
-
 import { DbRememberMeTokensProvider } from '@adonisjs/auth/session'
 import { DbAccessTokensProvider } from '@adonisjs/auth/access_tokens'
 import Profile from './profile.js'
@@ -60,7 +59,6 @@ export default class User extends compose(BaseModel, AuthFinder, Filterable, Has
   declare gender: 'male' | 'female' | 'other'
 
   @column()
-  // enum(instagram, facebook, twitter, youtube, linkedin, pinterest, snapchat, tiktok, reddit, whatsapp, telegram, discord, referral, other)
   declare origin:
     | 'instagram'
     | 'facebook'
@@ -88,6 +86,9 @@ export default class User extends compose(BaseModel, AuthFinder, Filterable, Has
 
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
+
+  @column.dateTime({ serializeAs: 'otp_generated_at' }) // Add this line
+  declare otp_generated_at: DateTime | null // Declare the new field
 
   @hasOne(() => Profile)
   declare profile: HasOne<typeof Profile>

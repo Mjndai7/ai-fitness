@@ -1,35 +1,71 @@
-import User from '#models/user'
-import { HttpContext } from '@adonisjs/core/http'
-import { randomInt } from 'node:crypto'
-import env from '#start/env'
-import Elloe from '#services/elloe'
+import { DateTime } from 'luxon';
+import User from '#models/user';
+import { HttpContext } from '@adonisjs/core/http';
+import { randomInt } from 'crypto';
+import Elloe from '#services/elloe';
+import nodemailer from 'nodemailer';
+import env from '#start/env';
 
-export default class LoginController {
-  /**
-   * @index
-   *
-   * @summary Send OTP to the user's WhatsApp number
-   */
+class LoginController {
   async index({ request, response, inertia }: HttpContext) {
     if (request.method() === 'POST') {
-      const { phone } = request.only(['phone'])
-      const user = await User.findByOrFail('phone', phone)
+      const { phone } = request.only(['phone']);
+      const user = await User.findByOrFail('phone', phone);
 
-      // Generate random 6 digit OTP with crypto
-      const otp = randomInt(100000, 999999).toString()
+      // Generate random 6-digit OTP
+      const otp = randomInt(100000, 999999).toString();
 
-      await user.merge({ otp }).save()
+      // Save plain OTP and the current time in the User model
+      await user.merge({ otp, otp_generated_at: DateTime.local() }).save();
 
-      if (env.get('NODE_ENV') === 'development') {
-        console.log('otp', otp)
-      } else {
-        // Send the OTP to the user's WhatsApp number
-        await Elloe.sendOTP(otp)
+      // Prepare email configurations
+      const emailHost = env.get('EMAIL_HOST');
+      const emailPort = env.get('EMAIL_PORT');
+      const emailUser = env.get('EMAIL_USER');
+      const emailPass = env.get('EMAIL_PASS');
+      const emailUseSSL = env.get('EMAIL_USE_SSL');
+      const emailFrom = env.get('EMAIL_FROM');
+
+      if (!emailHost || !emailPort || !emailUser || !emailPass || !emailFrom) {
+        throw new Error('Missing email configuration in environment variables');
       }
 
-      return response.redirect(`/login/otp?phone=${phone}`)
+      const transporter = nodemailer.createTransport({
+        host: emailHost,
+        port: parseInt(emailPort, 10),
+        secure: emailUseSSL === 'true',
+        auth: {
+          user: emailUser,
+          pass: emailPass,
+        },
+        tls: {
+          rejectUnauthorized: false,
+          ciphers: 'SSLv3',
+        },
+      });
+
+      const mailOptions = {
+        from: emailFrom,
+        to: user.email,
+        subject: 'Your OTP Code',
+        text: `Your OTP code is ${otp}. It is valid for 5 minutes.`,
+      };
+
+      try {
+        // Send the OTP to the user's email address
+        await transporter.sendMail(mailOptions);
+        console.log('Email sent:', `OTP sent to ${user.email}`);
+
+        // Send the OTP to the user's phone number
+        await Elloe.sendOTP(phone, otp, user.firstName);
+      } catch (error) {
+        console.error('Error sending OTP:', error);
+        return response.badRequest('Unable to send OTP. Please try again.');
+      }
+
+      return response.redirect(`/login/otp?phone=${phone}`);
     } else {
-      return inertia.render('auth/login')
+      return inertia.render('auth/login');
     }
   }
 
@@ -37,21 +73,32 @@ export default class LoginController {
     /**
      * Step 1: Get credentials from the request body
      */
-    const { phone, otp } = request.only(['phone', 'otp'])
+    const { phone, otp } = request.only(['phone', 'otp']);
 
     /**
      * Step 2: Verify credentials
      */
-    const user = await User.verifyCredentials(phone, otp)
+    const user = await User.verifyCredentials(phone, otp);
+
+    // Check if OTP is still valid
+    const otpGeneratedAt: DateTime | null = user.otp_generated_at; // Use otp_generated_at for expiry check
+    const otpExpiryTime = 5; // Set expiration time in minutes
+    const currentTime = DateTime.local();
+
+    if (otpGeneratedAt === null || currentTime.diff(otpGeneratedAt, 'minutes').minutes > otpExpiryTime) {
+      return response.status(400).send('OTP has expired');
+    }
 
     /**
      * Step 3: Login user
      */
-    await auth.use('web').login(user)
+    await auth.use('web').login(user);
 
     /**
      * Step 4: Send them to a protected route
      */
-    return response.redirect('/')
+    return response.redirect('/');
   }
 }
+
+export default LoginController;

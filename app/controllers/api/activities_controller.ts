@@ -82,6 +82,7 @@ export default class ActivitiesController {
       'meta',
     ])
 
+    
     const activity = await Activity.findOrFail(params.id)
 
     await activity.merge({ userId, category, details, meta }).save()

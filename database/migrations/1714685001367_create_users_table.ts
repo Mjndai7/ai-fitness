@@ -14,6 +14,7 @@ export default class extends BaseSchema {
       table.string('whatsapp', 20).nullable()
 
       table.string('otp').nullable()
+      table.timestamp('otp_generated_at').nullable() // Add this line
 
       table.enum('gender', ['male', 'female', 'other']).nullable()
       table
