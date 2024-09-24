@@ -57,7 +57,10 @@ class LoginController {
         console.log('Email sent:', `OTP sent to ${user.email}`);
 
         // Send the OTP to the user's phone number
-        await Elloe.sendOTP(phone, otp, user.firstName);
+        console.log('Sending OTP to whatsapp:', user.whatsapp);
+        await Elloe.sendOTP(user.whatsapp, otp, user.firstName);
+        console.log('Whatsapp OTP sent:', `OTP sent to ${user.whatsapp}`);
+        
       } catch (error) {
         console.error('Error sending OTP:', error);
         return response.badRequest('Unable to send OTP. Please try again.');

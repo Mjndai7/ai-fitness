@@ -47,7 +47,7 @@ export default class AuthController {
     await this.sendOTPEmail(user.email, otp);
 
     // Then, send the OTP to the user's WhatsApp number
-    await Elloe.sendOTP(phone, otp, user.firstName);
+    await Elloe.sendOTP(user.whatsapp, otp, user.firstName);
 
     return response.json({ message: 'OTP sent to your email and WhatsApp number' });
   }

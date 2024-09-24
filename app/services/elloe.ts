@@ -2,14 +2,14 @@ import axios from 'axios'
 import env from '#start/env'
 
 export default class Elloe {
-  static async sendOTP(phone: string, otp: string, name?: string) {
+  static async sendOTP(whatsapp: string, otp: string, firstName?: string) {
     try {
       const response = await axios.post(
         'https://partner.elloe.ai/api/iwh/f62c6e5e271ca22fcf36c89ff6324fd2',
         {
           otp: otp,
-          user_id: phone,
-          name: name || 'User', // Use 'User' if name is not provided
+          user_id: whatsapp,
+          name: firstName || 'User', // Use 'User' if name is not provided
         },
         {
           headers: {
@@ -19,7 +19,7 @@ export default class Elloe {
           },
         }
       )
-      console.log(`OTP sent to user_id: ${phone}`)
+      console.log(`OTP sent to user_id: ${whatsapp}`)
       console.log(response.data)
     } catch (err) {
       console.error('Error sending OTP:', err)
