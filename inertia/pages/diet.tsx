@@ -7,7 +7,6 @@ import RightSidebar from '~/components/sections/RightSidebar'
 import CaloryIntake from '~/components/sections/CaloryIntake'
 import WaterIntake from '~/components/sections/WaterIntake'
 import DietMenu from '~/components/sections/DietMenu'
-import { Button } from '@mui/material'
 
 export default function Diet(props: { user: { id: number; firstName: string } }) {
   const [currentDate, setCurrentDate] = useState('')
