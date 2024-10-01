@@ -21,6 +21,9 @@ interface Profile {
 }
 
 interface Activity {
+  date: ReactNode;
+  height: ReactNode;
+  weight: ReactNode;
   id: number
   userId: number
   category: string

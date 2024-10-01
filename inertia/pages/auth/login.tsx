@@ -1,4 +1,4 @@
-import { Head, useForm } from '@inertiajs/react'
+import { Head, Link, useForm } from '@inertiajs/react'
 import GuestLayout from '~/layouts/guest'
 
 export default function login() {
@@ -22,7 +22,7 @@ export default function login() {
         </div>
 
         <div className="space-y-3">
-          <label htmlFor="phone">WhatsApp phone number</label>
+          <label htmlFor="phone">enter your email</label>
           <input
             type="tel"
             name="phone"
@@ -37,12 +37,15 @@ export default function login() {
 
         <div>
           <button
-            className="bg-primary-500 text-white font-bold w-full py-4 px-5 rounded-lg"
+            className="bg-primary-500 text-white font-bold w-full py-4 px-5 rounded-lg mb-4"
             onClick={getOtp}
           >
             <span className="text-white">Get OTP</span>
           </button>
         </div>
+        <Link href="/register">
+          Don't have an account? <span className="text-primary-500">Sign up</span>
+        </Link>
       </form>
     </GuestLayout>
   )

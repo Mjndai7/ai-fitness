@@ -1,4 +1,6 @@
-import React from 'react'
+/* eslint-disable unicorn/filename-case */
+/* eslint-disable @typescript-eslint/naming-convention */
+
 import { CircularProgressbar, buildStyles } from 'react-circular-progressbar'
 import 'react-circular-progressbar/dist/styles.css'
 

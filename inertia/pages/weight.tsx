@@ -1,28 +1,63 @@
-import { useEffect, useState } from 'react'
-import Articles from '~/components/diets/Articles'
-import DietMealOfTheDay from '~/components/diets/DietMealOfTheDay'
-import DietTypes from '~/components/diets/DietTypes'
-import MealScheduler from '~/components/diets/MealScheduler'
-import RightSidebar from '~/components/sections/RightSidebar'
-import AuthLayout from '~/layouts/auth'
+import { Head } from '@inertiajs/react'
+import { useState, useEffect } from 'react'
+import { DailyActivityCards } from '~/components/Exercise/02/components-daily-activity-cards'
+import { FitnessGoals } from '~/components/Exercise/02/components-fitness-goals'
 
-export default function weight() {
+import { WeeklySummary } from '~/components/Exercise/02/components-weekly-summary'
+import ExerciseSchedule from '~/components/Exercise/ExerciseSchedule'
+import MetricsAside from '~/components/Exercise/MetricsAside'
+import AuthLayout from '~/layouts/auth'
+import Activity from './activity'
+
+export default function Exercise({ user }: { user: { id: number; firstName: string } }) {
   const [currentDate, setCurrentDate] = useState('')
 
   useEffect(() => {
     const date = new Date()
-    const options = { day: 'numeric', month: 'long' }
+    const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' }
     const formattedDate = date.toLocaleDateString(undefined, options)
     setCurrentDate(formattedDate)
   }, [])
 
   return (
     <AuthLayout>
-      <section className="h-screen w-full flex flex-col gap-5 p-4">
-        <div className="grid h-full w-full grid-cols-4 grid-rows-3 gap-6 item-center"></div>
+      <Head title="Exercise" />
 
-        <RightSidebar />
-      </section>
+      <main className="  ">
+        <header className="mb-6 lg:mb-8">
+          <div className="space-y-2">
+            <h1 className="text-2xl lg:text-3xl font-semibold ">
+              💪 Welcome to Your Exercise Dashboard, {user.firstName}!
+            </h1>
+            <p className="text-base lg:text-lg text-white">Today is {currentDate}</p>
+          </div>
+        </header>
+
+        <div className="flex flex-col gap-6">
+          <div className="w-full  mx-auto p-4">
+            <div className="max-w-8xl mx-auto flex flex-col lg:flex-row gap-8">
+              <div className=" w-full max-w-8xl ">
+                <div className="mb-4">
+                  <DailyActivityCards />
+                </div>
+                <div className="md:flex col gap-4 md:mb-4">
+                  <FitnessGoals />
+                  <div className="w-full  ">
+                    <ExerciseSchedule />
+                  </div>
+                </div>
+                <div className="lg:col-span-3 space-y-6">
+                  <Activity activities="Weight" />
+                </div>
+              </div>
+              <div className="lg:w-[350px] xl:w-[450px] lg:col-span-1 space-y-6">
+                <MetricsAside />
+                <WeeklySummary />
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
     </AuthLayout>
   )
 }

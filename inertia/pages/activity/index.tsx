@@ -1,60 +1,64 @@
+import { useState } from 'react' // Import useState to manage form state
 import { Head, Link } from '@inertiajs/react'
 import AuthLayout from '~/layouts/auth'
 
 export default function index({ activities }: { activities: PaginatedData<Activity> }) {
+  const [name, setName] = useState('')
+  const [weight, setWeight] = useState('')
+  const [height, setHeight] = useState('')
+  const [date, setDate] = useState('')
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+
+    // Add your logic to submit the form data to the backend
+    // For example:
+    // Inertia.post('/activities', { name, weight, height, date });
+  }
+
   return (
     <AuthLayout>
       <Head title="Activity" />
 
-      <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center my-8">
-        <div className="flex flex-col gap-2 mb-4 lg:mb-0">
-          <h1 className="text-5xl font-semibold">My activity</h1>
-          <h3 className="text-xl">
-            You can use this page to display information about your application.
-          </h3>
-        </div>
-
-        <div className="flex items-center space-x-3">
-          <div className="flex items-center border-2 rounded-xl p-3 bg-white space-x-2 w-[360px]">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-              stroke="currentColor"
-              className="w-7 h-7"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
-              />
-            </svg>
-
-            <input
-              className="w-full focus:ring-0 focus:border-0 outline-none"
-              placeholder="Search"
-            />
-          </div>
-
-          <button className="bg-black text-white font-bold w-12 h-12 rounded-xl flex items-center justify-center">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-              stroke="currentColor"
-              className="size-8"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-              />
-            </svg>
+      {/* Form for adding new activity */}
+      <form onSubmit={handleSubmit} className="mb-5">
+        <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center mb-4">
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Activity Name"
+            required
+            className="p-2 border rounded"
+          />
+          <input
+            type="number"
+            value={weight}
+            onChange={(e) => setWeight(e.target.value)}
+            placeholder="Weight"
+            required
+            className="p-2 border rounded"
+          />
+          <input
+            type="number"
+            value={height}
+            onChange={(e) => setHeight(e.target.value)}
+            placeholder="Height"
+            required
+            className="p-2 border rounded"
+          />
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            required
+            className="p-2 border rounded"
+          />
+          <button type="submit" className="bg-blue-500 text-white p-2 rounded">
+            Add Activity
           </button>
         </div>
-      </div>
+      </form>
 
       <div className="h-full">
         <table className="w-full border border-separate border-spacing-y-3">
@@ -83,11 +87,11 @@ export default function index({ activities }: { activities: PaginatedData<Activi
                   </div>
                 </td>
                 <td>
-                  <Link href={`/activity/${activity.id}`}>John Doe</Link>
+                  <Link href={`/activity/${activity.id}`}>{activity.name}</Link>
                 </td>
-                <td>120</td>
-                <td>180</td>
-                <td>2024-06-22</td>
+                <td>{activity.weight}</td>
+                <td>{activity.height}</td>
+                <td>{activity.date}</td>
               </tr>
             ))}
           </tbody>
