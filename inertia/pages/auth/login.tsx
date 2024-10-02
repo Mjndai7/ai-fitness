@@ -3,7 +3,7 @@ import GuestLayout from '~/layouts/guest'
 
 export default function login() {
   const authForm = useForm({
-    phone: '',
+    email: '',
   })
 
   const getOtp = async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -22,15 +22,15 @@ export default function login() {
         </div>
 
         <div className="space-y-3">
-          <label htmlFor="phone">enter your email</label>
+          <label htmlFor="email">enter your email</label>
           <input
             type="tel"
-            name="phone"
-            id="phone"
-            autoComplete="phone"
-            value={authForm.data.phone}
-            placeholder="+91 999 999 9999"
-            onChange={(e) => authForm.setData('phone', e.target.value)}
+            name="email"
+            id="email"
+            autoComplete="email"
+            value={authForm.data.email}
+            placeholder=""
+            onChange={(e) => authForm.setData('email', e.target.value)}
             className="w-full py-4 px-5 rounded-lg border border-primary-300 focus:border-primary-500 focus:ring-primary-500 focus:ring-2 focus:ring-opacity-75"
           />
         </div>

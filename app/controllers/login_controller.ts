@@ -9,8 +9,8 @@ import env from '#start/env';
 class LoginController {
   async index({ request, response, inertia }: HttpContext) {
     if (request.method() === 'POST') {
-      const { phone } = request.only(['phone']);
-      const user = await User.findByOrFail('phone', phone);
+      const { email } = request.only(['email']);
+      const user = await User.findByOrFail('email', email);
 
       // Generate random 6-digit OTP
       const otp = randomInt(100000, 999999).toString();
@@ -66,7 +66,7 @@ class LoginController {
         return response.badRequest('Unable to send OTP. Please try again.');
       }
 
-      return response.redirect(`/login/otp?phone=${phone}`);
+      return response.redirect(`/login/otp?email=${email}`);
     } else {
       return inertia.render('auth/login');
     }
@@ -76,12 +76,12 @@ class LoginController {
     /**
      * Step 1: Get credentials from the request body
      */
-    const { phone, otp } = request.only(['phone', 'otp']);
+    const { email, otp } = request.only(['email', 'otp']);
 
     /**
      * Step 2: Verify credentials
      */
-    const user = await User.verifyCredentials(phone, otp);
+    const user = await User.verifyCredentials(email, otp);
 
     // Check if OTP is still valid
     const otpGeneratedAt: DateTime | null = user.otp_generated_at; // Use otp_generated_at for expiry check

@@ -4,11 +4,11 @@ import OtpInput from 'react-otp-input'
 
 export default function otp(props: {
   query: {
-    phone: string
+    email: string
   }
 }) {
   const otpForm = useForm({
-    phone: props?.query?.phone,
+    email: props?.query?.email,
     otp: '',
   })
 
@@ -33,7 +33,7 @@ export default function otp(props: {
 
         {/* otp input */}
         <div className="space-y-3">
-          <label htmlFor="otp">Enter the 6 digit code sent to {props?.query?.phone}</label>
+          <label htmlFor="otp">Enter the 6 digit code sent to {props?.query?.email}</label>
 
           <OtpInput
             value={otpForm.data.otp}

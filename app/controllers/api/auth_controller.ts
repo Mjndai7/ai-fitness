@@ -17,9 +17,9 @@ export default class AuthController {
    * @responseBody 200 - {"message": "User registered successfully"}
    */
   async register({ request, response }: HttpContext) {
-    const { phone } = await request.validateUsing(registerUserValidator);
+    const { email } = await request.validateUsing(registerUserValidator);
 
-    const user = await User.create({ phone });
+    const user = await User.create({ email });
 
     return response.json({ message: 'User registered successfully', user });
   }
@@ -30,12 +30,12 @@ export default class AuthController {
    * @summary Send OTP
    * @description Sends an OTP to the user's email address and WhatsApp number
    *
-   * @requestBody {"phone": ""}
+   * @requestBody {"email": ""}
    * @responseBody 200 - {"message": "OTP sent to your email and WhatsApp number"}
    */
   async otp({ request, response }: HttpContext) {
-    const { phone } = request.only(['phone']);
-    const user = await User.findByOrFail('phone', phone);
+    const { email } = request.only(['email']);
+    const user = await User.findByOrFail('email', email);
 
     // Generate random 6-digit OTP with crypto
     const otp = randomInt(100000, 999999).toString();
@@ -111,7 +111,7 @@ export default class AuthController {
    * @summary Login
    * @description Logins the user with the provided credentials
    *
-   * @requestBody {"phone": "", "otp": ""}
+   * @requestBody {"email": "", "otp": ""}
    * @responseBody 200 - {"message": "You are logged in"}
    */
   async store({ request, auth, response }: HttpContext) {
@@ -122,12 +122,12 @@ export default class AuthController {
     /**
      * Step 1: Get credentials from the request body
      */
-    const { phone, otp } = request.only(['phone', 'otp']);
+    const { email, otp } = request.only(['email', 'otp']);
 
     /**
      * Step 2: Verify credentials
      */
-    const user = await User.verifyCredentials(phone, otp);
+    const user = await User.verifyCredentials(email, otp);
 
     /**
      * Step 3: Login user
