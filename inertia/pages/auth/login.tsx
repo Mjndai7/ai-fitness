@@ -16,9 +16,9 @@ export default function login() {
     <GuestLayout>
       <Head title="Login" />
 
-      <form className="space-y-8 px-3 lg:px-8 py-6 lg:py-20" method="post">
+      <form className=" space-y-8 px-3 lg:px-8 py-6 lg:py-10"  method="post">
         <div className="flex items-center justify-between">
-          <h1 className="text-5xl font-bold">Sign in My Buddy</h1>
+          <h1 className="text-4xl font-bold">Sign in My Buddy</h1>
         </div>
 
         <div className="space-y-3">
