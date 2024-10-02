@@ -24,12 +24,12 @@ export default function login() {
         <div className="space-y-3">
           <label htmlFor="email">enter your email</label>
           <input
-            type="tel"
+            type="email"
             name="email"
             id="email"
             autoComplete="email"
             value={authForm.data.email}
-            placeholder=""
+            placeholder="johndoe@mail.com"
             onChange={(e) => authForm.setData('email', e.target.value)}
             className="w-full py-4 px-5 rounded-lg border border-primary-300 focus:border-primary-500 focus:ring-primary-500 focus:ring-2 focus:ring-opacity-75"
           />
