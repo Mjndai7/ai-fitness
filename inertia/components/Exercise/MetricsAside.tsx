@@ -43,10 +43,10 @@ const metrics: Metric[] = [
 
 export default function MetricsAside() {
   return (
-    <div className="bg-invincible  rounded-lg  w-full pb-4 h-auto">
+    <div className="bg-invincible  max-w-[330px] rounded-xl  w-full pb-4 h-auto">
       <div className="grid  lg: ">
         {metrics.map((metric, index) => (
-          <Card key={index} className="overflow-hidden border-none mb-2 duration-300 rounded-0 ">
+          <Card key={index} className="overflow-hidden border-none mb-2 rounded-xl duration-300 ">
             <CardContent className="p-4 border-1 border-gray-100">
               <div className="flex items-center space-x-4 ">
                 <div className={`p-2 rounded-full ${getTrendColor(metric.trend, true)}`}>

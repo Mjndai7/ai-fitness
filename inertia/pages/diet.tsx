@@ -66,12 +66,13 @@ export default function Diet(props: { user: { id: number; firstName: string } })
               <CreateMealPlan meals={meals} setMeals={setMeals} />
             </div>
 
-            <NutritionalTip />
+            
           </main>
 
           <aside className="lg:w-1/4 space-y-4">
             <BMIScale bmi={bmi} bmiCategory={bmiCategory} />
             <RecentMeals recentMeals={recentMeals} />
+            <NutritionalTip />
           </aside>
         </div>
       </section>

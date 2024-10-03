@@ -31,11 +31,11 @@ export default function ExerciseSchedule() {
   }
 
   return (
-    <div className=" p-2 rounded-2xl md:h-[300px] text-white  bg-white overflow-y-auto">
+    <div className=" p-2 rounded-2xl md:h-[300px] text-white shadow-2xl  bg-white overflow-y-auto">
       <div className="flex justify-between items-center mb-4 p-2 bg-[#f4f5f5ff]  rounded-xl">
         <div className="flex items-center">
           <Calendar className=" text-[#988afeff] w-8 h-8 mr-2" />
-          <h2 className="text-xl font-bold text-[#988afeff]">Weekly Schedule</h2>
+          <h2 className="text-xl font-bold text-gray-500">Weekly Schedule</h2>
         </div>
         <Dialog>
           <DialogTrigger asChild>

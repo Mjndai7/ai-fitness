@@ -53,7 +53,8 @@ export default function AuthLayout({ children }: PropsWithChildren) {
               </Link>
             </li>
 
-            <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
+           {/*
+           <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
               <Link href="/weight">
                 <PiCrownSimpleDuotone />
               </Link>
@@ -88,6 +89,7 @@ export default function AuthLayout({ children }: PropsWithChildren) {
                 <CiSearch />
               </Link>
             </li>
+           */} 
 
             <li id="weight" className={url === '/weight' ? 'text-primary-500' : 'text-white'}>
               <Link href="/settings">

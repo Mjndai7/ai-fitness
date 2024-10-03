@@ -8,6 +8,8 @@ import ExerciseSchedule from '~/components/Exercise/ExerciseSchedule'
 import MetricsAside from '~/components/Exercise/MetricsAside'
 import AuthLayout from '~/layouts/auth'
 import Activity from './activity'
+import WeeklyStepCount from '~/components/Exercise/02/components-weekly-step-count'
+
 
 export default function Exercise({ user }: { user: { id: number; firstName: string } }) {
   const [currentDate, setCurrentDate] = useState('')
@@ -47,10 +49,10 @@ export default function Exercise({ user }: { user: { id: number; firstName: stri
                   </div>
                 </div>
                 <div className="lg:col-span-3 space-y-6">
-                  <Activity activities="Weight" />
+                 <WeeklyStepCount />
                 </div>
               </div>
-              <div className="lg:w-[350px] xl:w-[450px] lg:col-span-1 space-y-6">
+              <div className="lg:w-[200px] xl:w-[450px] lg:col-span-1 space-y-6">
                 <MetricsAside />
                 <WeeklySummary />
               </div>

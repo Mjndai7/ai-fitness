@@ -11,7 +11,7 @@ export function FitnessGoals() {
   return (
     <Card className="w-full">
       <CardHeader>
-        <CardTitle className="text-2xl font-bold">Fitness Goals</CardTitle>
+        <CardTitle className="text-2xl bg-[#f4f5f5ff] p-3 rounded-xl font-bold text-gray-500">Fitness Goals</CardTitle>
       </CardHeader>
       <CardContent className="flex justify-around">
         {goals.map((goal, index) => (

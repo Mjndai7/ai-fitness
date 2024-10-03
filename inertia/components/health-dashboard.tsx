@@ -6,6 +6,8 @@ import { HeaderCard } from './main/HeaderCard'
 import { PremiumMembershipCard } from './main/PremiumMembershipCard'
 import { Schedule } from './main/Schedule'
 import Goals from './sections/Goals'
+import Goals_2 from './sections/Goals_2'
+import { Goals_3 } from './sections/Goals_3'
 
 export default function Dashboard() {
   return (
@@ -18,10 +20,17 @@ export default function Dashboard() {
           <FoodTable />
         </div>
 
-        <div className="lg:w-[350px] xl:w-[400px] space-y-8">
+        <div className="lg:w-[200px] xl:w-[400px] ">
+          <div className="space-y-8">
           <Schedule />
           <Goals percentage={80} />
+          <Goals_2 percentage={60} />
+          <Goals_3 percentage={40} />
+          </div>
+        
+          <div className='md:mt-[100px]'>
           <PremiumMembershipCard />
+          </div>        
         </div>
       </div>
     </div>

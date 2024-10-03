@@ -1,9 +1,14 @@
 {
   "extends": "@adonisjs/tsconfig/tsconfig.client.json",
   "compilerOptions": {
+    "jsx": "preserve",   // Use "react-jsx" or "react" if you're using React 17+ or React 16, respectively.
+    "allowJs": true,     // Allows JavaScript files to be compiled
+    "esModuleInterop": true,  // Enables interoperability between CommonJS and ES6 modules
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
     "baseUrl": ".",
     "module": "ESNext",
-    "jsx": "react-jsx",
+    
     "paths": {
       "~/*": [
         "./*",
