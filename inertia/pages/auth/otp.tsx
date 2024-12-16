@@ -1,6 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react'
 import GuestLayout from '~/layouts/guest'
 import OtpInput from 'react-otp-input'
+import { verifyOtp } from '~/lib/authApi'
 
 export default function otp(props: {
   query: {
@@ -12,10 +13,40 @@ export default function otp(props: {
     otp: '',
   })
 
+<<<<<<< Updated upstream
   const verifyOtp = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault()
 
     otpForm.post('/login/verify')
+=======
+  const validateOtp = (): boolean => {
+    if (otpForm.data.otp.length !== 6) {
+      setError('Please enter all 6 digits of the OTP')
+      return false
+    }
+    setError(null)
+    return true
+  }
+
+  const handleVerifyOtp = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault()
+    if (validateOtp()) {
+      setIsLoading(true)
+      try {
+        await verifyOtp(otpForm.data.email, otpForm.data.otp)
+        // Handle successful verification (e.g., redirect to dashboard)
+        window.location.href = '/diet'
+      } catch (error) {
+        if (error instanceof Error) {
+          setError(error.message)
+        } else {
+          setError('An error occurred. Please try again.')
+        }
+      } finally {
+        setIsLoading(false)
+      }
+    }
+>>>>>>> Stashed changes
   }
 
   return (
@@ -52,8 +83,14 @@ export default function otp(props: {
 
         <div>
           <button
+<<<<<<< Updated upstream
             className="bg-primary-500 text-white font-bold w-full py-4 px-5 rounded-lg"
             onClick={verifyOtp}
+=======
+            className="bg-primary-500 h-12 text-white font-bold w-full py-4 px-5 rounded-lg flex items-center justify-center"
+            onClick={handleVerifyOtp}
+            disabled={isLoading || otpForm.data.otp.length !== 6}
+>>>>>>> Stashed changes
           >
             <span className="text-white">Sign in</span>
           </button>
@@ -62,3 +99,7 @@ export default function otp(props: {
     </GuestLayout>
   )
 }
+<<<<<<< Updated upstream
+=======
+
+>>>>>>> Stashed changes

@@ -107,4 +107,5 @@ export default class User extends compose(BaseModel, AuthFinder, Filterable, Has
     pivotTable: 'user_challenges',
   })
   declare challenges: ManyToMany<typeof Challenge>
+  static findByEmail: any
 }

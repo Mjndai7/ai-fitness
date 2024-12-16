@@ -16,6 +16,7 @@ router.get('/api-docs', async () => {
     : AutoSwagger.default.scalar('/swagger')
 })
 
+<<<<<<< Updated upstream
 router
   .group(() => {
     router
@@ -38,6 +39,29 @@ router
 router
   .group(() => {
     router.get('/', '#controllers/home_controller.index')
+=======
+
+
+// Guest Routes
+router.group(() => {
+  router.group(() => {
+    router.any('', '#controllers/login_controller.index');
+    router.on('otp').renderInertia('auth/otp');
+    router.any('verify', '#controllers/login_controller.store');
+  }).prefix('login');
+
+  router.group(() => {
+    router.any('', '#controllers/register_controller.index');
+  }).prefix('register');
+
+  // Home route
+  router.get('/', '#controllers/home_controller.index');
+}).use(middleware.guest());
+
+// Authenticated Routes
+router.group(() => {
+  router.get('dashboard', '#controllers/dashboard_controller.index');
+>>>>>>> Stashed changes
 
     router
       .group(() => {

@@ -1,15 +1,47 @@
 import { Head, Link, useForm } from '@inertiajs/react'
 import GuestLayout from '~/layouts/guest'
+import { sendOtp } from '~/lib/authApi'
 
+<<<<<<< Updated upstream
 export default function login() {
   const authForm = useForm({
+=======
+interface FormData {
+  email: string
+}
+
+export default function Login() {
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const { data, setData } = useForm<FormData>({
+>>>>>>> Stashed changes
     email: '',
   })
 
   const getOtp = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault()
+<<<<<<< Updated upstream
 
     authForm.post('/login')
+=======
+    if (validateForm()) {
+      setIsLoading(true)
+      try {
+        await sendOtp(data.email)
+        // Redirect to OTP verification page
+        window.location.href = `/login/otp?email=${encodeURIComponent(data.email)}`
+      } catch (error) {
+        if (error instanceof Error) {
+          setError(error.message)
+        } else {
+          setError('Failed to send OTP. Please try again.')
+        }
+      } finally {
+        setIsLoading(false)
+      }
+    }
+>>>>>>> Stashed changes
   }
 
   return (
@@ -50,3 +82,7 @@ export default function login() {
     </GuestLayout>
   )
 }
+<<<<<<< Updated upstream
+=======
+
+>>>>>>> Stashed changes
