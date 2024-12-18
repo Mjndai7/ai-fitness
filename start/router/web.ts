@@ -26,11 +26,14 @@ router.group(() => {
   router.group(() => {
     router.any('', '#controllers/register_controller.index');
   }).prefix('register');
+
+ 
 }).use(middleware.guest());
+
+router.get('/', '#controllers/home_controller.index');
 
 // Authenticated Routes
 router.group(() => {
-  router.get('/', '#controllers/home_controller.index');
 
   router.group(() => {
     router.get('', '#controllers/settings_controller.index').as('settings.index');
