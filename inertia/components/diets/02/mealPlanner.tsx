@@ -17,15 +17,14 @@ const API_KEY = "fWqKXfxaEmdjjNSihhqs9cDdBoG6hsGcQlaIKGWT"
 const API_URL = "https://api.nal.usda.gov/fdc/v1/foods/search"
 
 interface Meal {
-  id?: string;
-  name: string;
-  details?: string;
-  calories: number;
-  proteins: number;
-  carbs: number;
-  fats: number;
-  mealType: "breakfast" | "lunch" | "dinner" | "snack";
-  day: string;
+  id?: number
+  name: string
+  calories: number
+  carbs: number
+  protein: number
+  fats: number
+  type: string
+  date: Date
 }
 
 interface MealPlannerProps {
@@ -41,8 +40,8 @@ export default function MealPlanner({ onAddMeal, onDeleteMeal }: MealPlannerProp
     carbs: 0,
     protein: 0,
     fats: 0,
-    mealType: "",
-    day: "",
+    type: "",
+    date: new Date(),
   })
   const [searchTerm, setSearchTerm] = useState("")
   const [searchResults, setSearchResults] = useState<any[]>([])
@@ -66,11 +65,7 @@ export default function MealPlanner({ onAddMeal, onDeleteMeal }: MealPlannerProp
   }
 
   const handleAddMeal = async (meal: Meal) => {
-    const updatedMeal = { 
-      ...meal, 
-      day: new Date().toISOString().split("T")[0],
-      mealType: activeMealType as "breakfast" | "lunch" | "dinner" | "snack"
-    };
+    const updatedMeal = { ...meal, date: new Date(), type: activeMealType }
     try {
       const response = await fetch('/api/v1/diets', {
         method: 'POST',
@@ -109,8 +104,8 @@ export default function MealPlanner({ onAddMeal, onDeleteMeal }: MealPlannerProp
       carbs: 0,
       protein: 0,
       fats: 0,
-      mealType: "",
-      day: "",
+      type: "",
+      date: new Date(),
     })
   }
 
@@ -152,10 +147,10 @@ export default function MealPlanner({ onAddMeal, onDeleteMeal }: MealPlannerProp
   }
 
   const calculatePercentages = (meal: Meal) => {
-    const totalGrams = meal.carbs + meal.proteins + meal.fats
+    const totalGrams = meal.carbs + meal.protein + meal.fats
     return {
       carbs: ((meal.carbs / totalGrams) * 100).toFixed(1),
-      protein: ((meal.proteins / totalGrams) * 100).toFixed(1),
+      protein: ((meal.protein / totalGrams) * 100).toFixed(1),
       fats: ((meal.fats / totalGrams) * 100).toFixed(1)
     }
   }
@@ -164,7 +159,7 @@ export default function MealPlanner({ onAddMeal, onDeleteMeal }: MealPlannerProp
     return meals.reduce((total, meal) => {
       total.calories += meal.calories
       total.carbs += meal.carbs
-      total.protein += meal.proteins
+      total.protein += meal.protein
       total.fats += meal.fats
       return total
     }, { calories: 0, carbs: 0, protein: 0, fats: 0 })
@@ -173,17 +168,17 @@ export default function MealPlanner({ onAddMeal, onDeleteMeal }: MealPlannerProp
   const totalNutrients = calculateTotalNutrients(meals)
 
   const convertApiMealToMeal = (apiMeal: any): Meal => {
-    const nutrients = apiMeal.foodNutrients;
+    const nutrients = apiMeal.foodNutrients
     return {
       name: apiMeal.description,
       calories: nutrients.find((n: any) => n.nutrientName === "Energy")?.value || 0,
       carbs: nutrients.find((n: any) => n.nutrientName === "Carbohydrate, by difference")?.value || 0,
-      proteins: nutrients.find((n: any) => n.nutrientName === "Protein")?.value || 0,
+      protein: nutrients.find((n: any) => n.nutrientName === "Protein")?.value || 0,
       fats: nutrients.find((n: any) => n.nutrientName === "Total lipid (fat)")?.value || 0,
-      mealType: activeMealType as "breakfast" | "lunch" | "dinner" | "snack",
-      day: new Date().toISOString().split("T")[0],
-    };
-  };
+      type: "",
+      date: new Date(),
+    }
+  }
 
   return (
     <Card className="shadow-lg bg-white">
@@ -340,7 +335,7 @@ export default function MealPlanner({ onAddMeal, onDeleteMeal }: MealPlannerProp
                                 placeholder="Protein"
                                 type="number"
                                 name="protein"
-                                value={newMeal.proteins}
+                                value={newMeal.protein}
                                 onChange={handleInputChange}
                               />
                             </div>
@@ -366,7 +361,7 @@ export default function MealPlanner({ onAddMeal, onDeleteMeal }: MealPlannerProp
                 </DialogContent>
               </Dialog>
             </div>
-            {meals.filter(meal => meal.mealType === type).map((meal, index) => (
+            {meals.filter(meal => meal.type === type).map((meal, index) => (
               <div key={index} className="flex justify-between items-center py-2">
                 <span 
                   className="text-sm cursor-pointer hover:text-blue-600"
@@ -409,8 +404,8 @@ export default function MealPlanner({ onAddMeal, onDeleteMeal }: MealPlannerProp
               </div>
               <div className="space-y-2">
                 <Label>Protein</Label>
-                <Progress value={(selectedMeal.proteins / 50) * 100} className="h-2" />
-                <p className="text-sm">{selectedMeal.proteins}g ({calculatePercentages(selectedMeal).protein}%)</p>
+                <Progress value={(selectedMeal.protein / 50) * 100} className="h-2" />
+                <p className="text-sm">{selectedMeal.protein}g ({calculatePercentages(selectedMeal).protein}%)</p>
               </div>
               <div className="space-y-2">
                 <Label>Fats</Label>

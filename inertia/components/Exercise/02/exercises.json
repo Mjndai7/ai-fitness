@@ -1,0 +1,563 @@
+{
+    "cardio": [
+      {
+        "name": "Running",
+        "equipment": false,
+        "caloriesPerMinute": 11
+      },
+      {
+        "name": "Cycling",
+        "equipment": true,
+        "caloriesPerMinute": 10
+      },
+      {
+        "name": "Swimming",
+        "equipment": false,
+        "caloriesPerMinute": 9
+      },
+      {
+        "name": "Jump Rope",
+        "equipment": true,
+        "caloriesPerMinute": 12
+      },
+      {
+        "name": "Rowing Machine",
+        "equipment": true,
+        "caloriesPerMinute": 11
+      },
+      {
+        "name": "Elliptical",
+        "equipment": true,
+        "caloriesPerMinute": 8
+      },
+      {
+        "name": "Stair Climbing",
+        "equipment": false,
+        "caloriesPerMinute": 9
+      },
+      {
+        "name": "Dancing",
+        "equipment": false,
+        "caloriesPerMinute": 7
+      },
+      {
+        "name": "Hiking",
+        "equipment": false,
+        "caloriesPerMinute": 6
+      },
+      {
+        "name": "Kickboxing",
+        "equipment": false,
+        "caloriesPerMinute": 10
+      },
+      {
+        "name": "Cross-Country Skiing",
+        "equipment": true,
+        "caloriesPerMinute": 12
+      },
+      {
+        "name": "Inline Skating",
+        "equipment": true,
+        "caloriesPerMinute": 9
+      },
+      {
+        "name": "Jumping Jacks",
+        "equipment": false,
+        "caloriesPerMinute": 8
+      },
+      {
+        "name": "Burpees",
+        "equipment": false,
+        "caloriesPerMinute": 10
+      },
+      {
+        "name": "Mountain Climbers",
+        "equipment": false,
+        "caloriesPerMinute": 9
+      },
+      {
+        "name": "High Knees",
+        "equipment": false,
+        "caloriesPerMinute": 8
+      },
+      {
+        "name": "Treadmill Walking",
+        "equipment": true,
+        "caloriesPerMinute": 5
+      },
+      {
+        "name": "Aerobic Step",
+        "equipment": true,
+        "caloriesPerMinute": 7
+      },
+      {
+        "name": "Zumba",
+        "equipment": false,
+        "caloriesPerMinute": 8
+      },
+      {
+        "name": "Boxing",
+        "equipment": true,
+        "caloriesPerMinute": 11
+      },
+      {
+        "name": "Spinning",
+        "equipment": true,
+        "caloriesPerMinute": 12
+      },
+      {
+        "name": "Plyometrics",
+        "equipment": false,
+        "caloriesPerMinute": 10
+      },
+      {
+        "name": "Stair Master",
+        "equipment": true,
+        "caloriesPerMinute": 9
+      },
+      {
+        "name": "Calisthenics",
+        "equipment": false,
+        "caloriesPerMinute": 8
+      },
+      {
+        "name": "Battle Ropes",
+        "equipment": true,
+        "caloriesPerMinute": 11
+      },
+      {
+        "name": "Pilates",
+        "equipment": false,
+        "caloriesPerMinute": 5
+      },
+      {
+        "name": "Tabata",
+        "equipment": false,
+        "caloriesPerMinute": 13
+      },
+      {
+        "name": "Racquetball",
+        "equipment": true,
+        "caloriesPerMinute": 9
+      },
+      {
+        "name": "Tennis",
+        "equipment": true,
+        "caloriesPerMinute": 8
+      },
+      {
+        "name": "Basketball",
+        "equipment": true,
+        "caloriesPerMinute": 8
+      },
+      {
+        "name": "Soccer",
+        "equipment": true,
+        "caloriesPerMinute": 9
+      },
+      {
+        "name": "Volleyball",
+        "equipment": true,
+        "caloriesPerMinute": 7
+      },
+      {
+        "name": "Rock Climbing",
+        "equipment": true,
+        "caloriesPerMinute": 10
+      },
+      {
+        "name": "Hula Hooping",
+        "equipment": true,
+        "caloriesPerMinute": 6
+      },
+      {
+        "name": "Trampoline",
+        "equipment": true,
+        "caloriesPerMinute": 8
+      },
+      {
+        "name": "Kayaking",
+        "equipment": true,
+        "caloriesPerMinute": 7
+      },
+      {
+        "name": "Rollerblading",
+        "equipment": true,
+        "caloriesPerMinute": 9
+      },
+      {
+        "name": "Skateboarding",
+        "equipment": true,
+        "caloriesPerMinute": 6
+      },
+      {
+        "name": "Tai Chi",
+        "equipment": false,
+        "caloriesPerMinute": 4
+      },
+      {
+        "name": "Water Aerobics",
+        "equipment": false,
+        "caloriesPerMinute": 6
+      },
+      {
+        "name": "Jumping Lunges",
+        "equipment": false,
+        "caloriesPerMinute": 10
+      },
+      {
+        "name": "Bear Crawls",
+        "equipment": false,
+        "caloriesPerMinute": 9
+      },
+      {
+        "name": "Speed Skaters",
+        "equipment": false,
+        "caloriesPerMinute": 9
+      },
+      {
+        "name": "Squat Jumps",
+        "equipment": false,
+        "caloriesPerMinute": 10
+      },
+      {
+        "name": "Plank Jacks",
+        "equipment": false,
+        "caloriesPerMinute": 8
+      },
+      {
+        "name": "Rope Climbing",
+        "equipment": true,
+        "caloriesPerMinute": 11
+      },
+      {
+        "name": "Sled Pushing",
+        "equipment": true,
+        "caloriesPerMinute": 12
+      },
+      {
+        "name": "Assault Bike",
+        "equipment": true,
+        "caloriesPerMinute": 13
+      },
+      {
+        "name": "Ski Erg",
+        "equipment": true,
+        "caloriesPerMinute": 12
+      },
+      {
+        "name": "Farmer's Walk",
+        "equipment": true,
+        "caloriesPerMinute": 8
+      }
+    ],
+      "strength": [
+        {
+          "name": "Squats",
+          "equipment": false,
+          "caloriesPerSet": 8,
+          "bodyPart": "Legs"
+        },
+        {
+          "name": "Push-ups",
+          "equipment": false,
+          "caloriesPerSet": 7,
+          "bodyPart": "Chest, Shoulders, Triceps"
+        },
+        {
+          "name": "Deadlifts",
+          "equipment": true,
+          "caloriesPerSet": 10,
+          "bodyPart": "Back, Hamstrings, Glutes"
+        },
+        {
+          "name": "Bench Press",
+          "equipment": true,
+          "caloriesPerSet": 9,
+          "bodyPart": "Chest, Shoulders, Triceps"
+        },
+        {
+          "name": "Pull-ups",
+          "equipment": true,
+          "caloriesPerSet": 8,
+          "bodyPart": "Back, Biceps"
+        },
+        {
+          "name": "Lunges",
+          "equipment": false,
+          "caloriesPerSet": 7,
+          "bodyPart": "Legs, Glutes"
+        },
+        {
+          "name": "Shoulder Press",
+          "equipment": true,
+          "caloriesPerSet": 8,
+          "bodyPart": "Shoulders, Triceps"
+        },
+        {
+          "name": "Rows",
+          "equipment": true,
+          "caloriesPerSet": 8,
+          "bodyPart": "Back, Biceps"
+        },
+        {
+          "name": "Plank",
+          "equipment": false,
+          "caloriesPerSet": 5,
+          "bodyPart": "Core"
+        },
+        {
+          "name": "Bicep Curls",
+          "equipment": true,
+          "caloriesPerSet": 6,
+          "bodyPart": "Biceps"
+        },
+        {
+          "name": "Tricep Extensions",
+          "equipment": true,
+          "caloriesPerSet": 6,
+          "bodyPart": "Triceps"
+        },
+        {
+          "name": "Leg Press",
+          "equipment": true,
+          "caloriesPerSet": 9,
+          "bodyPart": "Legs, Glutes"
+        },
+        {
+          "name": "Calf Raises",
+          "equipment": false,
+          "caloriesPerSet": 5,
+          "bodyPart": "Calves"
+        },
+        {
+          "name": "Lat Pulldowns",
+          "equipment": true,
+          "caloriesPerSet": 8,
+          "bodyPart": "Back, Biceps"
+        },
+        {
+          "name": "Dips",
+          "equipment": true,
+          "caloriesPerSet": 7,
+          "bodyPart": "Chest, Triceps, Shoulders"
+        },
+        {
+          "name": "Russian Twists",
+          "equipment": false,
+          "caloriesPerSet": 6,
+          "bodyPart": "Core"
+        },
+        {
+          "name": "Leg Curls",
+          "equipment": true,
+          "caloriesPerSet": 7,
+          "bodyPart": "Hamstrings"
+        },
+        {
+          "name": "Leg Extensions",
+          "equipment": true,
+          "caloriesPerSet": 7,
+          "bodyPart": "Quadriceps"
+        },
+        {
+          "name": "Face Pulls",
+          "equipment": true,
+          "caloriesPerSet": 6,
+          "bodyPart": "Shoulders, Upper Back"
+        },
+        {
+          "name": "Glute Bridges",
+          "equipment": false,
+          "caloriesPerSet": 6,
+          "bodyPart": "Glutes, Hamstrings"
+        },
+        {
+          "name": "Chest Flyes",
+          "equipment": true,
+          "caloriesPerSet": 7,
+          "bodyPart": "Chest"
+        },
+        {
+          "name": "Lateral Raises",
+          "equipment": true,
+          "caloriesPerSet": 6,
+          "bodyPart": "Shoulders"
+        },
+        {
+          "name": "Front Raises",
+          "equipment": true,
+          "caloriesPerSet": 6,
+          "bodyPart": "Shoulders"
+        },
+        {
+          "name": "Hammer Curls",
+          "equipment": true,
+          "caloriesPerSet": 6,
+          "bodyPart": "Biceps, Forearms"
+        },
+        {
+          "name": "Skull Crushers",
+          "equipment": true,
+          "caloriesPerSet": 7,
+          "bodyPart": "Triceps"
+        },
+        {
+          "name": "Reverse Flyes",
+          "equipment": true,
+          "caloriesPerSet": 6,
+          "bodyPart": "Upper Back, Shoulders"
+        },
+        {
+          "name": "Seated Rows",
+          "equipment": true,
+          "caloriesPerSet": 8,
+          "bodyPart": "Back, Biceps"
+        },
+        {
+          "name": "Leg Raises",
+          "equipment": false,
+          "caloriesPerSet": 6,
+          "bodyPart": "Core"
+        },
+        {
+          "name": "Back Extensions",
+          "equipment": true,
+          "caloriesPerSet": 7,
+          "bodyPart": "Lower Back"
+        },
+        {
+          "name": "Shrugs",
+          "equipment": true,
+          "caloriesPerSet": 6,
+          "bodyPart": "Traps"
+        },
+        {
+          "name": "Crunches",
+          "equipment": false,
+          "caloriesPerSet": 5,
+          "bodyPart": "Core"
+        },
+        {
+          "name": "Hip Thrusts",
+          "equipment": true,
+          "caloriesPerSet": 8,
+          "bodyPart": "Glutes, Hamstrings"
+        },
+        {
+          "name": "Upright Rows",
+          "equipment": true,
+          "caloriesPerSet": 7,
+          "bodyPart": "Shoulders, Traps"
+        },
+        {
+          "name": "Preacher Curls",
+          "equipment": true,
+          "caloriesPerSet": 6,
+          "bodyPart": "Biceps"
+        },
+        {
+          "name": "Cable Woodchoppers",
+          "equipment": true,
+          "caloriesPerSet": 7,
+          "bodyPart": "Core, Obliques"
+        },
+        {
+          "name": "Kettlebell Swings",
+          "equipment": true,
+          "caloriesPerSet": 9,
+          "bodyPart": "Glutes, Hamstrings, Back"
+        },
+        {
+          "name": "Dumbbell Pullovers",
+          "equipment": true,
+          "caloriesPerSet": 7,
+          "bodyPart": "Chest, Back"
+        },
+        {
+          "name": "Reverse Crunches",
+          "equipment": false,
+          "caloriesPerSet": 5,
+          "bodyPart": "Core"
+        },
+        {
+          "name": "Incline Bench Press",
+          "equipment": true,
+          "caloriesPerSet": 9,
+          "bodyPart": "Chest, Shoulders, Triceps"
+        },
+        {
+          "name": "Decline Bench Press",
+          "equipment": true,
+          "caloriesPerSet": 9,
+          "bodyPart": "Chest, Shoulders, Triceps"
+        },
+        {
+          "name": "T-Bar Rows",
+          "equipment": true,
+          "caloriesPerSet": 8,
+          "bodyPart": "Back"
+        },
+        {
+          "name": "Barbell Hip Thrusts",
+          "equipment": true,
+          "caloriesPerSet": 9,
+          "bodyPart": "Glutes, Hamstrings"
+        },
+        {
+          "name": "Arnold Press",
+          "equipment": true,
+          "caloriesPerSet": 7,
+          "bodyPart": "Shoulders"
+        },
+        {
+          "name": "Romanian Deadlifts",
+          "equipment": true,
+          "caloriesPerSet": 9,
+          "bodyPart": "Hamstrings, Glutes, Lower Back"
+        },
+        {
+          "name": "Hanging Leg Raises",
+          "equipment": true,
+          "caloriesPerSet": 7,
+          "bodyPart": "Core"
+        },
+        {
+          "name": "Cable Crunches",
+          "equipment": true,
+          "caloriesPerSet": 6,
+          "bodyPart": "Core"
+        },
+        {
+          "name": "Landmine Press",
+          "equipment": true,
+          "caloriesPerSet": 8,
+          "bodyPart": "Shoulders, Core"
+        },
+        {
+          "name": "Good Mornings",
+          "equipment": true,
+          "caloriesPerSet": 8,
+          "bodyPart": "Hamstrings, Glutes, Lower Back"
+        },
+        {
+          "name": "Reverse Lunges",
+          "equipment": false,
+          "caloriesPerSet": 7,
+          "bodyPart": "Legs, Glutes"
+        },
+        {
+          "name": "Side Planks",
+          "equipment": false,
+          "caloriesPerSet": 5,
+          "bodyPart": "Core, Obliques"
+        },
+        {
+          "name": "Concentration Curls",
+          "equipment": true,
+          "caloriesPerSet": 6,
+          "bodyPart": "Biceps"
+        }
+      ]
+    }
+    

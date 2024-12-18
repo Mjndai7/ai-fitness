@@ -6,6 +6,7 @@ import GoalFilter from './filters/goal_filter.js'
 
 export default class Goal extends compose(BaseModel, Filterable) {
   static $filter = () => GoalFilter
+
   @column({ isPrimary: true })
   declare id: number
 
@@ -13,10 +14,28 @@ export default class Goal extends compose(BaseModel, Filterable) {
   declare name: string
 
   @column()
-  declare details: string
+  declare goalCategory: 'diets' | 'challenges'
 
   @column()
-  declare image: string | null
+  declare goalDetails: string | null
+
+  @column()
+  declare image: object | null
+
+  @column()
+  declare timeTaken: number | null
+
+  @column()
+  declare targetCalories: number | null
+
+  @column()
+  declare currentCalories: number | null
+
+  @column()
+  declare targetCaloriesBurnt: number | null
+
+  @column()
+  declare targetRepsDistance: number | null
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

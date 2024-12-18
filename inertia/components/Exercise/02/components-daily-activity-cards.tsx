@@ -21,25 +21,12 @@ const cardData = [
     gradient: 'bg-gradient-to-br from-blue-400 to-blue-600',
     chartColor: '#ffffff',
   },
-  {
-    title: 'Calories',
-    value: '1800 kcal',
-    icon: Flame,
-    gradient: 'bg-gradient-to-br from-orange-400 to-orange-600',
-    chartColor: '#ffffff',
-  },
-  {
-    title: 'Steps',
-    value: '2,500 steps',
-    icon: Footprints,
-    gradient: 'bg-gradient-to-br from-purple-400 to-purple-600',
-    chartColor: '#ffffff',
-  },
+  
 ]
 
 export function DailyActivityCards() {
   return (
-    <div className="grid gap-6 md:grid-cols-3">
+    <div className="grid gap-6 md:grid-cols-1 md:w-[400px]">
       {cardData.map((card, index) => (
         <Card key={index} className={`${card.gradient} text-white overflow-hidden`}>
           <CardContent className="p-6">

@@ -1,5 +1,7 @@
-import User from '#models/user'
-import { HttpContext } from '@adonisjs/core/http'
+import User from '#models/user';
+import { HttpContext } from '@adonisjs/core/http';
+import { DateTime } from 'luxon';
+import { registerUserValidator } from '#validators/user';
 
 export default class RegisterController {
   /**
@@ -10,26 +12,34 @@ export default class RegisterController {
   async index({ auth, request, response, inertia }: HttpContext) {
     if (request.method() === 'POST') {
       /**
-       * Step 1: Get credentials from the request body
+       * Step 1: Validate and get credentials from the request body
        */
-      const { firstName, lastName, email, phone, whatsapp } = request.all()
+      const payload = await request.validateUsing(registerUserValidator);
 
       /**
-       * Step 2: Verify credentials
+       * Step 2: Create a new user with the validated data
        */
-      const user = await User.create({ firstName, lastName, email, phone, whatsapp })
+      const user = await User.create({
+        firstName: payload.firstName,
+        lastName: payload.lastName,
+        email: payload.email,
+        phone: payload.phone,
+        whatsapp: payload.whatsapp,
+        gender: payload.gender,
+        dob: DateTime.fromISO(payload.dob), // Convert string to DateTime
+      });
 
       /**
        * Step 3: Login user
        */
-      await auth.use('web').login(user)
+      await auth.use('web').login(user);
 
       /**
        * Step 4: Send them to a protected route
        */
-      response.redirect('/')
+      return response.redirect('/');
     } else {
-      return inertia.render('auth/register')
+      return inertia.render('auth/register');
     }
   }
 }

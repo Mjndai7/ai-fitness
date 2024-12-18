@@ -1,41 +1,74 @@
-import Diet from '#models/diet'
-import User from '#models/user'
-import type { HttpContext } from '@adonisjs/core/http'
+import User from '#models/user';
+import Diet from '#models/diet';
+import { validateCreate, validateUpdate } from '#validators/diet';
+import type { HttpContext } from '@adonisjs/core/http';
 
 export default class UserDietsController {
-  async index({ request, response, params }: HttpContext) {
-    const { page = 1, per = 10, sort = 'createdAt', order = 'desc', ...filters } = request.qs()
+  /**
+   * List all diets for a specific user
+   */
+  public async index({ request, params, response }: HttpContext) {
+    const { userId } = params;
+    const { page = 1, per = 10, sort = 'createdAt', order = 'desc', ...filters } = request.qs();
 
-    const dietQuery = Diet.filter(filters).where('userId', params.user_id)
+    const user = await User.findOrFail(userId);
+    const dietsQuery = user.related('diets').query();
 
-    const diets = await dietQuery.orderBy(sort, order).paginate(per, page)
+    // Manually apply filters
+    Object.entries(filters).forEach(([key, value]) => {
+      dietsQuery.where(key, value);
+    });
 
-    return response.json(diets)
+    const diets = await dietsQuery.orderBy(sort, order).paginate(per, page);
+    return response.json(diets);
   }
 
-  async store({ request, response, params }: HttpContext) {
-    const { dietIds } = request.all()
+  /**
+   * Add a new diet for a specific user
+   */
+  public async store({ request, params, response }: HttpContext) {
+    const { userId } = params;
+    const rawPayload = request.body();
+    const validatedPayload = await validateCreate(rawPayload);
 
-    const user = await User.findOrFail(params.user_id)
-
-    await user.related('diets').attach(dietIds)
-
-    return response.json(user)
+    const user = await User.findOrFail(userId);
+    const diet = await Diet.create(validatedPayload);
+    await user.related('diets').attach([diet.id]);
+    return response.status(201).json(diet);
   }
 
-  async update({ response, params }: HttpContext) {
-    const user = await User.findOrFail(params.user_id)
-
-    await user.related('diets').sync(params.id)
-
-    return response.json(user)
+  /**
+   * Show a specific diet for a user
+   */
+  public async show({ params, response }: HttpContext) {
+    const { userId, dietId } = params;
+    const user = await User.findOrFail(userId);
+    const diet = await user.related('diets').query().where('id', dietId).firstOrFail();
+    return response.json(diet);
   }
 
-  async destroy({ params, response }: HttpContext) {
-    const user = await User.findOrFail(params.user_id)
+  /**
+   * Update a specific diet for a user
+   */
+  public async update({ request, params, response }: HttpContext) {
+    const { userId, dietId } = params;
+    const rawPayload = request.body();
+    const validatedPayload = await validateUpdate(rawPayload);
 
-    await user.related('diets').detach(params.id)
+    const user = await User.findOrFail(userId);
+    const diet = await user.related('diets').query().where('id', dietId).firstOrFail();
+    await diet.merge(validatedPayload).save();
+    return response.json(diet);
+  }
 
-    return response.json({ message: 'Diet deleted successfully' })
+  /**
+   * Remove a diet from a user's list
+   */
+  public async destroy({ params, response }: HttpContext) {
+    const { userId, dietId } = params;
+    const user = await User.findOrFail(userId);
+    const diet = await user.related('diets').query().where('id', dietId).firstOrFail();
+    await user.related('diets').detach([diet.id]);
+    return response.json({ message: 'Diet detached from user successfully' });
   }
 }

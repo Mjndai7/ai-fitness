@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 export function GoalProgress() {
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between pb-2">
+      <CardHeader className="flex flex-row shadow-sm items-center justify-between pb-2">
         <CardTitle className="text-xl font-bold flex items-center">
           <BarChart className="mr-2 h-[26] w-[26px]" />
           Goal Progress

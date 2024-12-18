@@ -5,31 +5,41 @@ import Elloe from '#services/elloe';
 import { registerUserValidator } from '#validators/user';
 import nodemailer, { SentMessageInfo } from 'nodemailer';
 import env from '#start/env';
+import { DateTime } from 'luxon';
+
 
 export default class AuthController {
   /**
    * @register
-   *
+   * 
    * @summary Register
    * @description Registers a new user with the provided credentials
-   *
-   * @requestBody {"name": "", "email": "", "phone": "", "userNs": "", "primaryGoal": "", "gender": "", "age": "", "currentWeight": "", "targetWeight": "", "height": "", "activityLevel": "", "nutritionChallenge": "", "dietaryPreference": "", "foodAllergiesIntolerances": "", "myBuddyRefer": ""}
+   * 
+   * @requestBody {"firstName": "", "lastName": "", "email": "", "phone": "", "whatsapp": "", "gender": "", "dob": ""}
    * @responseBody 200 - {"message": "User registered successfully"}
    */
   async register({ request, response }: HttpContext) {
-    const { email } = await request.validateUsing(registerUserValidator);
+    const payload = await request.validateUsing(registerUserValidator);
 
-    const user = await User.create({ email });
+    const user = await User.create({
+      firstName: payload.firstName,
+      lastName: payload.lastName,
+      email: payload.email,
+      phone: payload.phone,
+      whatsapp: payload.whatsapp,
+      gender: payload.gender,
+      dob: DateTime.fromISO(payload.dob), // Convert string to DateTime
+    });
 
     return response.json({ message: 'User registered successfully', user });
   }
 
   /**
    * @otp
-   *
+   * 
    * @summary Send OTP
    * @description Sends an OTP to the user's email address and WhatsApp number
-   *
+   * 
    * @requestBody {"email": ""}
    * @responseBody 200 - {"message": "OTP sent to your email and WhatsApp number"}
    */
@@ -54,7 +64,7 @@ export default class AuthController {
 
   /**
    * Sends OTP via email using Nodemailer.
-   *
+   * 
    * @param email - The user's email address
    * @param otp - The OTP to be sent
    */
@@ -107,10 +117,10 @@ export default class AuthController {
 
   /**
    * @store
-   *
+   * 
    * @summary Login
    * @description Logins the user with the provided credentials
-   *
+   * 
    * @requestBody {"email": "", "otp": ""}
    * @responseBody 200 - {"message": "You are logged in"}
    */

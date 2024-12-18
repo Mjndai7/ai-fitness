@@ -1,16 +1,9 @@
-<<<<<<< Updated upstream
-/* eslint-disable unicorn/filename-case */
-import { Droplets } from 'lucide-react'
-import { CardTitle, CardDescription, CardHeader, Card, CardContent } from '~/components/ui/card'
-=======
-"use client"
+'use client'
 
 import { useState, useEffect } from "react"
-import { Plus, Minus } from 'lucide-react'
+import { Edit2, Plus } from 'lucide-react'
 import { Button } from "~/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card"
-import { Input } from "~/components/ui/input"
-import { Label } from "~/components/ui/label"
 import {
   Dialog,
   DialogContent,
@@ -18,127 +11,122 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "~/components/ui/dialog"
+import { Input } from "~/components/ui/input"
+import WaterIntakeCard from "~/components/main/WaterIntakeCard"
 
-interface WaterIntakeProps {
-  currentIntake: number
+
+export default function WaterIntake({
+  onWaterIntakeChange,
+}: {
   onWaterIntakeChange: (intake: number) => void
-}
-
-export default function WaterIntake({ currentIntake, onWaterIntakeChange }: WaterIntakeProps) {
-  const [waterIntake, setWaterIntake] = useState(currentIntake)
+}) {
+  const [waterIntake, setWaterIntake] = useState(0)
+  const [previousWaterIntake, setPreviousWaterIntake] = useState(0)
   const [customAmount, setCustomAmount] = useState("")
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [lastResetDate, setLastResetDate] = useState(new Date().toDateString())
 
   useEffect(() => {
-    setWaterIntake(currentIntake)
-  }, [currentIntake])
+    const checkAndResetDaily = () => {
+      const today = new Date().toDateString()
+      if (today !== lastResetDate) {
+        setPreviousWaterIntake(waterIntake)
+        setWaterIntake(0)
+        setLastResetDate(today)
+      }
+    }
+
+    checkAndResetDaily()
+    const intervalId = setInterval(checkAndResetDaily, 60000) // Check every minute
+
+    return () => clearInterval(intervalId)
+  }, [lastResetDate, waterIntake])
 
   const updateWaterIntake = (newIntake: number) => {
-    const updatedIntake = Math.max(0, newIntake) // Ensure water intake is not negative
-    setWaterIntake(updatedIntake)
-    onWaterIntakeChange(updatedIntake)
+    setWaterIntake(newIntake)
+    onWaterIntakeChange(newIntake) // Notify parent component
   }
 
-  const addWater = (amount: number) => {
-    updateWaterIntake(waterIntake + amount)
+  const addWater = (cups: number) => {
+    updateWaterIntake(Math.max(0, waterIntake + cups))
   }
 
   const handleCustomAdd = () => {
     const amount = parseInt(customAmount)
     if (!isNaN(amount)) {
-      updateWaterIntake(waterIntake + amount)
+      updateWaterIntake(amount) // Reset to the custom amount
       setCustomAmount("")
-      setDialogOpen(false)
+      setDialogOpen(false) // Close the dialog
     }
   }
->>>>>>> Stashed changes
 
-export function WaterIntake({ waterIntake, waterGoal }) {
   return (
-<<<<<<< Updated upstream
-    <Card className="w-full bg-gradient-to-br from-purple-400 to-purple-600 ">
-      <CardHeader>
-        <CardTitle className="text-3xl font-bold flex items-center justify-center text-center text-white">
-          Water Intake
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="flex items-center space-x-2 ">
-          {[...Array(waterGoal)].map((_, i) => (
-            <Droplets
-              key={i}
-              className={` ${i < waterIntake ? 'text-white' : 'text-gray-600'}`}
-              style={{ width: '40px', height: '40px' }}
-            />
-          ))}
-=======
     <Card className="w-full mx-auto">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-2xl font-bold">Water Intake</CardTitle>
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-gray-500 hover:text-blue-500"
+            >
+              <Edit2 className="h-4 w-4" />
+              <span className="sr-only">Edit water intake</span>
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Set Custom Amount</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={(e) => {
+              e.preventDefault()
+              handleCustomAdd()
+            }}>
+              <div className="grid gap-4 py-4">
+                <div className="flex items-center gap-4">
+                  <Input
+                    id="custom-amount"
+                    type="number"
+                    placeholder="Enter cups"
+                    value={customAmount}
+                    onChange={(e) => setCustomAmount(e.target.value)}
+                    min="0"
+                    className="col-span-3"
+                  />
+                  <Button type="submit">Set</Button>
+                </div>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
       </CardHeader>
       <CardContent>
-        <div className="text-center mb-4">
-          <p className="text-4xl font-bold">{waterIntake} ml</p>
-          <p className="text-sm text-gray-500">Daily Goal: 2000 ml</p>
-        </div>
-        <div className="space-y-2">
+        <WaterIntakeCard cups={waterIntake} previousCups={previousWaterIntake} />
+        <div className="mt-6 space-y-2">
           <div className="flex justify-between gap-2">
-            {[100, 250, 500].map((amount) => (
+            {[1, 3, 8].map((amount) => (
               <Button
                 key={amount}
                 variant="outline"
                 className="flex-1"
                 onClick={() => addWater(amount)}
               >
-                <Plus className="w-4 h-4 mr-2" />
-                {amount} ml
+                +{amount} cup{amount > 1 ? 's' : ''}
               </Button>
             ))}
           </div>
-          <div className="flex justify-between gap-2">
-            <Button
-              variant="outline"
-              className="flex-1"
-              onClick={() => updateWaterIntake(Math.max(0, waterIntake - 100))}
-            >
-              <Minus className="w-4 h-4 mr-2" />
-              100 ml
-            </Button>
-            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-              <DialogTrigger asChild>
-                <Button variant="outline" className="flex-1">
-                  Custom Amount
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                  <DialogTitle>Add Custom Amount</DialogTitle>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="custom-amount" className="text-right">
-                      Amount
-                    </Label>
-                    <Input
-                      id="custom-amount"
-                      type="number"
-                      placeholder="Enter ml"
-                      value={customAmount}
-                      onChange={(e) => setCustomAmount(e.target.value)}
-                      className="col-span-3"
-                    />
-                  </div>
-                </div>
-                <Button onClick={handleCustomAdd}>Add</Button>
-              </DialogContent>
-            </Dialog>
-          </div>
->>>>>>> Stashed changes
+          <Button
+            className="w-full"
+            variant="outline"
+            onClick={() => setDialogOpen(true)}
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            Set Custom Amount
+          </Button>
         </div>
-        <CardDescription className=" text-2xl font-bold flex items-center justify-center text-center text-white mt-2">
-          {waterIntake} / {waterGoal} glasses
-        </CardDescription>
       </CardContent>
     </Card>
   )
 }
+

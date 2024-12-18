@@ -4,14 +4,14 @@ import { tokensGuard, tokensUserProvider } from '@adonisjs/auth/access_tokens'
 import { sessionGuard, sessionUserProvider } from '@adonisjs/auth/session'
 
 const authConfig = defineConfig({
-  default: 'web',
+  default: 'api',
   guards: {
     web: sessionGuard({
       useRememberMeTokens: true,
       provider: sessionUserProvider({
         model: () => import('#models/user'),
       }),
-    }),
+    }),  
     api: tokensGuard({
       provider: tokensUserProvider({
         tokens: 'accessTokens',

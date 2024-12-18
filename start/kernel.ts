@@ -1,13 +1,3 @@
-/*
-|--------------------------------------------------------------------------
-| HTTP kernel file
-|--------------------------------------------------------------------------
-|
-| The HTTP kernel file is used to register the middleware with the server
-| or the router.
-|
-*/
-
 import router from '@adonisjs/core/services/router'
 import server from '@adonisjs/core/services/server'
 
@@ -28,6 +18,7 @@ server.use([
   () => import('@adonisjs/cors/cors_middleware'),
   () => import('@adonisjs/vite/vite_middleware'),
   () => import('@adonisjs/inertia/inertia_middleware'),
+  () => import('#middleware/forceJsonResponse'), // Ensures JSON response for API
 ])
 
 /**
@@ -50,5 +41,5 @@ export const middleware = router.named({
   permission: () => import('adonis-lucid-permission/permission_middleware'),
   role: () => import('adonis-lucid-permission/role_middleware'),
   guest: () => import('#middleware/guest_middleware'),
-  auth: () => import('#middleware/auth_middleware'),
+  auth: () => import('#middleware/auth_middleware'), // Ensure this imports the updated auth middleware
 })

@@ -1,46 +1,47 @@
-import Profile from '#models/profile'
-import { createProfileValidator, updateProfileValidator } from '#validators/profile'
-import type { HttpContext } from '@adonisjs/core/http'
+import Profile from '#models/profile';
+import { createProfileValidator, updateProfileValidator } from '#validators/profile';
+import type { HttpContext } from '@adonisjs/core/http';
 
 export default class ProfilesController {
-  async index({ request, response }: HttpContext) {
-    const { page = 1, per = 10, sort = 'createdAt', order = 'desc', ...filters } = request.qs()
+  // Displays the profile settings page
+  async index({ inertia }: HttpContext) {
+    const profile = await Profile.first(); // Assuming a single profile for simplicity
 
-    const profileQuery = Profile.filter(filters)
-
-    const profiles = await profileQuery.orderBy(sort, order).paginate(per, page)
-
-    return response.json(profiles)
+    return inertia.render('settings/page', { profile });
   }
 
+  // Handles the creation of a new profile
   async store({ request, response }: HttpContext) {
-    const payload = await request.validateUsing(createProfileValidator)
+    const payload = await request.validateUsing(createProfileValidator);
 
-    const profile = await Profile.create(payload)
+    await Profile.create(payload);
 
-    return response.json(profile)
+    return response.redirect('/settings'); // Redirect back to the main settings page
   }
 
-  async show({ params, response }: HttpContext) {
-    const profile = await Profile.findOrFail(params.id)
+  // Shows the profile details, typically used for viewing or editing
+  async show({ inertia }: HttpContext) {
+    const profile = await Profile.firstOrFail(); // Assuming a single profile for simplicity
 
-    return response.json(profile)
+    return inertia.render('settings/page', { profile });
   }
 
-  async update({ request, response, params }: HttpContext) {
-    const profile = await Profile.findOrFail(params.id)
-    const payload = await request.validateUsing(updateProfileValidator)
+  // Updates an existing profile
+  async update({ request, response }: HttpContext) {
+    const profile = await Profile.firstOrFail(); // Assuming a single profile for simplicity
+    const payload = await request.validateUsing(updateProfileValidator);
 
-    await profile.merge(payload).save()
+    await profile.merge(payload).save();
 
-    return response.json(profile)
+    return response.redirect('/settings'); // Redirect back to the main settings page
   }
 
-  async destroy({ params, response }: HttpContext) {
-    const profile = await Profile.findOrFail(params.id)
+  // Deletes a profile
+  async destroy({ response }: HttpContext) {
+    const profile = await Profile.firstOrFail(); // Assuming a single profile for simplicity
 
-    await profile.delete()
+    await profile.delete();
 
-    return response.json({ message: 'Profile deleted successfully' })
+    return response.redirect('/settings'); // Redirect back to the main settings page
   }
 }

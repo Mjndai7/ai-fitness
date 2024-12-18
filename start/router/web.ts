@@ -1,46 +1,19 @@
-import router from '@adonisjs/core/services/router'
-import { middleware } from '#start/kernel'
-import AutoSwagger from 'adonis-autoswagger'
-import swagger from '#config/swagger'
-import env from '#start/env'
+import router from '@adonisjs/core/services/router';
+import { middleware } from '#start/kernel';
+import AutoSwagger from 'adonis-autoswagger';
+import swagger from '#config/swagger';
+import env from '#start/env';
 
-// returns swagger in YAML
+// Swagger Documentation Routes
 router.get('/swagger', async () => {
-  return AutoSwagger.default.docs(router.toJSON(), swagger)
-})
+  return AutoSwagger.default.docs(router.toJSON(), swagger);
+});
 
-// Renders Swagger-UI and passes YAML-output of /swagger
 router.get('/api-docs', async () => {
   return env.get('NODE_ENV') !== 'production'
     ? AutoSwagger.default.ui('/swagger', swagger)
-    : AutoSwagger.default.scalar('/swagger')
-})
-
-<<<<<<< Updated upstream
-router
-  .group(() => {
-    router
-      .group(() => {
-        router.any('', '#controllers/login_controller.index')
-        router.on('otp').renderInertia('auth/otp')
-        router.any('verify', '#controllers/login_controller.store')
-      })
-      .prefix('login')
-
-    router
-      .group(() => {
-        router.any('', '#controllers/register_controller.index')
-        // router.post('', '#controllers/register_controller.store')
-      })
-      .prefix('register')
-  })
-  .use(middleware.guest())
-
-router
-  .group(() => {
-    router.get('/', '#controllers/home_controller.index')
-=======
-
+    : AutoSwagger.default.scalar('/swagger');
+});
 
 // Guest Routes
 router.group(() => {
@@ -53,37 +26,85 @@ router.group(() => {
   router.group(() => {
     router.any('', '#controllers/register_controller.index');
   }).prefix('register');
-
-  // Home route
-  router.get('/', '#controllers/home_controller.index');
 }).use(middleware.guest());
 
 // Authenticated Routes
 router.group(() => {
-  router.get('dashboard', '#controllers/dashboard_controller.index');
->>>>>>> Stashed changes
+  router.get('/', '#controllers/home_controller.index');
 
-    router
-      .group(() => {
-        router.get('', '#controllers/settings_controller.index').as('settings.index')
-        router.get(':page', '#controllers/settings_controller.show').as('settings.show')
-      })
-      .prefix('settings')
-      .as('settings')
+  router.group(() => {
+    router.get('', '#controllers/settings_controller.index').as('settings.index');
+    router.get(':page', '#controllers/settings_controller.show').as('settings.show');
+  }).prefix('settings').as('settings');
 
-    router.resource('activity', '#controllers/activities_controller')
+  // Goals Controller Routes
+  router.group(() => {
+    router.get('', '#controllers/goals_controller.index').as('goals.index');
+    router.post('', '#controllers/goals_controller.store').as('goals.store');
+    router.get(':id', '#controllers/goals_controller.show').as('goals.show');
+    router.put(':id', '#controllers/goals_controller.update').as('goals.update');
+    router.delete(':id', '#controllers/goals_controller.destroy').as('goals.destroy');
+  }).prefix('goals');
 
-    router.on('calendar').renderInertia('calendar')
-    router.on('messages').renderInertia('messages')
-    router.on('weight').renderInertia('weight')
-    router.on('diet').renderInertia('diet')
-    router.on('exercise').renderInertia('exercise')
-    router.on('allergies').renderInertia('allergies')
-    router.post('logout', async ({ auth, response }) => {
-      await auth.use('web').logout()
-      return response.redirect('/login')
-    })
-  })
-  .use(middleware.auth())
+  // User-specific Goals Routes
+  router.group(() => {
+    router.get('goals', '#controllers/goals_controller.index').as('users.goals.index');
+    router.post('goals', '#controllers/goals_controller.store').as('users.goals.store');
+    router.get('goals/:id', '#controllers/goals_controller.show').as('users.goals.show');
+    router.put('goals/:id', '#controllers/goals_controller.update').as('users.goals.update');
+    router.delete('goals/:id', '#controllers/goals_controller.destroy').as('users.goals.destroy');
+  }).prefix('users/:userId');
 
-router.on('*').renderInertia('errors/not_found')
+  // Diets Controller Routes
+  router.group(() => {
+    router.get('', '#controllers/diets_controller.index').as('diets.index');
+    router.get('users/:userId', '#controllers/diets_controller.show').as('diets.show');
+    router.post('', '#controllers/diets_controller.store').as('diets.store');
+    router.patch(':id', '#controllers/diets_controller.update').as('diets.update');
+    router.delete(':id', '#controllers/diets_controller.destroy').as('diets.destroy');
+  }).prefix('diets');
+
+  // Profiles Controller Routes
+  router.group(() => {
+    router.get('', '#controllers/profiles_controller.index').as('profiles.index');
+    router.post('', '#controllers/profiles_controller.store').as('profiles.store');
+    router.get(':id', '#controllers/profiles_controller.show').as('profiles.show');
+    router.put(':id', '#controllers/profiles_controller.update').as('profiles.update');
+    router.delete(':id', '#controllers/profiles_controller.destroy').as('profiles.destroy');
+  }).prefix('profiles');
+
+  // Challenges Controller Routes
+  router.group(() => {
+    router.get('', '#controllers/combined_controller.index').as('challenges.index');
+    router.post('', '#controllers/combined_controller.store').as('challenges.store');
+    router.get(':id', '#controllers/combined_controller.show').as('challenges.show');
+    router.put(':id', '#controllers/combined_controller.update').as('challenges.update');
+    router.delete(':id', '#controllers/combined_controller.destroy').as('challenges.destroy');
+  }).prefix('challenges');
+
+  // User-specific Challenges Routes
+  router.group(() => {
+    router.get('challenges', '#controllers/combined_controller.index').as('users.challenges.index');
+    router.post('challenges', '#controllers/combined_controller.store').as('users.challenges.store');
+    router.get('challenges/:id', '#controllers/combined_controller.show').as('users.challenges.show');
+    router.put('challenges/:id', '#controllers/combined_controller.update').as('users.challenges.update');
+    router.delete('challenges/:id', '#controllers/combined_controller.destroy').as('users.challenges.destroy');
+  }).prefix('users/:userId');
+
+  // Other routes
+  router.resource('activity', '#controllers/activities_controller');
+  router.on('calendar').renderInertia('calendar');
+  router.on('messages').renderInertia('messages');
+  router.on('weight').renderInertia('weight');
+  router.on('diet').renderInertia('diet');
+  router.on('exercise').renderInertia('exercise');
+
+
+  router.post('logout', async ({ auth, response }) => {
+    await auth.use('web').logout();
+    return response.redirect('/login');
+  });
+}).use(middleware.auth());
+
+// Catch-all Route for 404 Not Found
+router.on('*').renderInertia('errors/not_found');

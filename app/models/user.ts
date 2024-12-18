@@ -13,6 +13,7 @@ import Diet from './diet.js'
 import { Filterable } from 'adonis-lucid-filter'
 import UserFilter from './filters/user_filter.js'
 import Challenge from './challenge.js'
+import Goal from './goal.js'
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
   uids: ['email', 'phone'],
@@ -98,6 +99,11 @@ export default class User extends compose(BaseModel, AuthFinder, Filterable, Has
   })
   declare allergies: ManyToMany<typeof Allergy>
 
+  @manyToMany(() => Goal, {
+    pivotTable: 'user_goals',
+  })
+  declare goals: ManyToMany<typeof Goal>
+
   @manyToMany(() => Diet, {
     pivotTable: 'user_diets',
   })
@@ -107,5 +113,4 @@ export default class User extends compose(BaseModel, AuthFinder, Filterable, Has
     pivotTable: 'user_challenges',
   })
   declare challenges: ManyToMany<typeof Challenge>
-  static findByEmail: any
 }

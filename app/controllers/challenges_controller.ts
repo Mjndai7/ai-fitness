@@ -1,101 +1,105 @@
-import Challenge from '#models/challenge'
-import { createChallengeValidator, updateChallengeValidator } from '#validators/challenge'
-import type { HttpContext } from '@adonisjs/core/http'
+import User from '#models/user';
+import Challenge from '#models/challenge';
+import { createChallengeValidator, updateChallengeValidator } from '#validators/challenge';
+import { HttpContext } from '@adonisjs/core/http';
+import { DateTime } from 'luxon';
 
-export default class ChallengesController {
+export default class CombinedController {
   /**
    * @index
-   *
-   * @summary Get all challenges
-   * @description Get all challenges for the user
-   *
-   * @paramQuery page {number} - Page number
-   * @paramQuery per {number} - Number of challenges per page
-   * @paramQuery sort - Sort by createdAt or updatedAt
-   * @paramQuery order - Order by asc or desc
-   *
-   * @responseBody 200 - <Challenge>.paginated()
-   **/
-  async index({ request, inertia }: HttpContext) {
-    const { page = 1, per = 10, sort = 'createdAt', order = 'desc', ...filters } = request.qs()
+   * Fetches challenges either for a specific user or all challenges.
+   */
+  async index({ params, request, inertia }: HttpContext) {
+    const { page = 1, per = 10, sort = 'createdAt', order = 'desc', ...filters } = request.qs();
 
-    const challengeQuery = Challenge.filter(filters)
-
-    const challenges = await challengeQuery.orderBy(sort, order).paginate(per, page)
-
-    return inertia.render('challenges/index', {
-      challenges,
-    })
+    if (params.user_id) {
+      const user = await User.findOrFail(params.user_id);
+      const challenges = await user.related('challenges')
+        .query()
+        .orderBy(sort, order)
+        .paginate(page, per);
+      return inertia.render('components/Exercise/ExerciseSchedule', { challenges });
+    } else {
+      const challengeQuery = Challenge.filter(filters);
+      const challenges = await challengeQuery.orderBy(sort, order).paginate(page, per);
+      return inertia.render('components/Exercise/ExerciseSchedule', { challenges });
+    }
   }
 
   /**
    * @store
-   *
-   * @summary Store challenge
-   * @description Create a new challenge for the user
-   *
-   * @requestBody {"name": "", "details": "", "meta": {}}
-   * @responseBody 200 - <Challenge>
+   * Adds a challenge to a user or creates a new challenge.
    */
-  async store({ request, response }: HttpContext) {
-    const payload = await request.validateUsing(createChallengeValidator)
-
-    const challenge = await Challenge.create(payload)
-
-    return response.json(challenge)
+  async store({ params, request, inertia }: HttpContext) {
+    if (params.user_id) {
+      const { challenge_id } = request.only(['challenge_id']);
+      const user = await User.findOrFail(params.user_id);
+      const challenge = await Challenge.findOrFail(challenge_id);
+      await user.related('challenges').attach([challenge.id]);
+      const challenges = await user.related('challenges').query();
+      return inertia.render('components/Exercise/ExerciseSchedule', { challenges, success: 'Challenge added to user successfully' });
+    } else {
+      const payload = await request.validateUsing(createChallengeValidator);
+      const challengeData = {
+        ...payload,
+        scheduledDay: payload.scheduledDay ? DateTime.fromISO(payload.scheduledDay) : null,
+        scheduledTime: payload.scheduledTime ? DateTime.fromISO(payload.scheduledTime) : null,
+      };
+      await Challenge.create(challengeData);
+      const challenges = await Challenge.all();
+      return inertia.render('components/Exercise/ExerciseSchedule', { challenges, success: 'Challenge created successfully' });
+    }
   }
 
   /**
    * @show
-   *
-   * @summary Get challenge
-   * @description Get a single challenge for the user
-   *
-   * @paramPath id - Challenge id
-   *
-   * @responseBody 200 - <Challenge>
+   * Retrieves details of a specific challenge, either for a user or generally.
    */
-  async show({ params, response }: HttpContext) {
-    const challenge = await Challenge.findOrFail(params.id)
-
-    return response.json(challenge)
+  async show({ params, inertia }: HttpContext) {
+    if (params.user_id) {
+      const user = await User.findOrFail(params.user_id);
+      const challenge = await user.related('challenges').query().where('id', params.id).firstOrFail();
+      return inertia.render('components/Exercise/ExerciseSchedule', { challenge });
+    } else {
+      const challenge = await Challenge.findOrFail(params.id);
+      return inertia.render('components/Exercise/ExerciseSchedule', { challenge });
+    }
   }
 
   /**
    * @update
-   *
-   * @summary Update challenge
-   * @description Update an existing challenge for the user
-   *
-   * @paramPath id - Challenge id
-   *
-   * @requestBody {"name": "", "details": "", "meta": {}}
-   * @responseBody 200 - <Challenge>
+   * Updates an existing challenge.
    */
-  async update({ request, response, params }: HttpContext) {
-    const challenge = await Challenge.findOrFail(params.id)
-    const payload = await request.validateUsing(updateChallengeValidator)
-
-    await challenge.merge(payload).save()
-
-    return response.json(challenge)
+  async update({ request, params, inertia }: HttpContext) {
+    const challenge = await Challenge.findOrFail(params.id);
+    const payload = await request.validateUsing(updateChallengeValidator);
+    const updatedData = {
+      ...payload,
+      scheduledDay: payload.scheduledDay ? DateTime.fromISO(payload.scheduledDay) : null,
+      scheduledTime: payload.scheduledTime ? DateTime.fromISO(payload.scheduledTime) : null,
+    };
+    challenge.merge(updatedData);
+    await challenge.save();
+    const challenges = await Challenge.all();
+    return inertia.render('components/Exercise/ExerciseSchedule', { challenges, success: 'Challenge updated successfully' });
   }
 
   /**
    * @destroy
-   *
-   * @summary Delete challenge
-   * @description Delete an existing challenge for the user
-   *
-   * @paramPath id - Challenge id
-   *
-   * @responseBody 200 - <Challenge>
+   * Removes a challenge from a user or deletes a challenge.
    */
-  async destroy({ params, response }: HttpContext) {
-    const challenge = await Challenge.findOrFail(params.id)
-
-    await challenge.delete()
-
-    return response.json({ message: 'Challenge deleted successfully' })
+  async destroy({ params, inertia }: HttpContext) {
+    if (params.user_id) {
+      const user = await User.findOrFail(params.user_id);
+      const challenge = await Challenge.findOrFail(params.challenge_id);
+      await user.related('challenges').detach([challenge.id]);
+      const challenges = await user.related('challenges').query();
+      return inertia.render('components/Exercise/ExerciseSchedule', { challenges, success: 'Challenge removed from user successfully' });
+    } else {
+      const challenge = await Challenge.findOrFail(params.id);
+      await challenge.delete();
+      const challenges = await Challenge.all();
+      return inertia.render('components/Exercise/ExerciseSchedule', { challenges, success: 'Challenge deleted successfully' });
+    }
   }
 }

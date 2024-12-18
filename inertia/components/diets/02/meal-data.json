@@ -1,0 +1,642 @@
+{
+  "mealCombinations": [
+    {
+      "name": "Classic American Breakfast",
+      "items": ["Scrambled eggs", "Bacon", "Toast", "Orange juice"],
+      "calories": 550,
+      "carbs": 40,
+      "protein": 25,
+      "fats": 35
+    },
+    {
+      "name": "Grilled Chicken Salad Lunch",
+      "items": [
+        "Grilled chicken breast",
+        "Mixed greens",
+        "Tomatoes",
+        "Cucumber",
+        "Balsamic vinaigrette"
+      ],
+      "calories": 400,
+      "carbs": 15,
+      "protein": 35,
+      "fats": 20
+    },
+    {
+      "name": "Beef Tacos with Guacamole",
+      "items": ["Ground beef", "Corn tortillas", "Cheese", "Lettuce", "Guacamole"],
+      "calories": 700,
+      "carbs": 40,
+      "protein": 35,
+      "fats": 40
+    },
+    {
+      "name": "Chicken Alfredo Pasta",
+      "items": ["Chicken breast", "Fettuccine pasta", "Alfredo sauce", "Parmesan cheese"],
+      "calories": 800,
+      "carbs": 70,
+      "protein": 40,
+      "fats": 40
+    },
+    {
+      "name": "Vegetable Stir-Fry with Rice",
+      "items": ["Mixed vegetables", "Brown rice", "Soy sauce", "Olive oil"],
+      "calories": 400,
+      "carbs": 55,
+      "protein": 10,
+      "fats": 15
+    },
+    {
+      "name": "Classic Cheeseburger with Fries",
+      "items": ["Beef patty", "Cheddar cheese", "Lettuce", "Tomato", "French fries"],
+      "calories": 950,
+      "carbs": 85,
+      "protein": 35,
+      "fats": 50
+    },
+    {
+      "name": "BBQ Pulled Pork Sandwich",
+      "items": ["Pulled pork", "Bun", "Coleslaw", "BBQ sauce"],
+      "calories": 650,
+      "carbs": 50,
+      "protein": 30,
+      "fats": 30
+    },
+    {
+      "name": "Fish Tacos with Cilantro Lime Slaw",
+      "items": ["Grilled fish", "Corn tortillas", "Cabbage slaw", "Lime", "Cilantro"],
+      "calories": 600,
+      "carbs": 45,
+      "protein": 35,
+      "fats": 20
+    },
+    {
+      "name": "Chicken Caesar Salad",
+      "items": [
+        "Grilled chicken",
+        "Romaine lettuce",
+        "Caesar dressing",
+        "Croutons",
+        "Parmesan cheese"
+      ],
+      "calories": 700,
+      "carbs": 15,
+      "protein": 40,
+      "fats": 45
+    },
+    {
+      "name": "Vegetable Burrito Bowl",
+      "items": ["Rice", "Black beans", "Grilled vegetables", "Guacamole", "Sour cream", "Cheese"],
+      "calories": 550,
+      "carbs": 70,
+      "protein": 15,
+      "fats": 25
+    }
+  ],
+  "singleMealLogs": [
+    {
+      "name": "Banana",
+      "calories": 105,
+      "carbs": 27,
+      "protein": 1,
+      "fats": 0
+    },
+    {
+      "name": "Greek Yogurt",
+      "calories": 150,
+      "carbs": 8,
+      "protein": 20,
+      "fats": 4
+    },
+    {
+      "name": "Apple",
+      "calories": 95,
+      "carbs": 25,
+      "protein": 0,
+      "fats": 0
+    },
+    {
+      "name": "Orange",
+      "calories": 62,
+      "carbs": 15,
+      "protein": 1,
+      "fats": 0
+    },
+    {
+      "name": "Almonds (1 oz)",
+      "calories": 160,
+      "carbs": 6,
+      "protein": 6,
+      "fats": 14
+    },
+    {
+      "name": "Hard-Boiled Egg",
+      "calories": 70,
+      "carbs": 1,
+      "protein": 6,
+      "fats": 5
+    },
+    {
+      "name": "Carrot Sticks (1 cup)",
+      "calories": 50,
+      "carbs": 12,
+      "protein": 1,
+      "fats": 0
+    },
+    {
+      "name": "Cottage Cheese (1/2 cup)",
+      "calories": 90,
+      "carbs": 5,
+      "protein": 11,
+      "fats": 5
+    },
+    {
+      "name": "Peanut Butter (2 tbsp)",
+      "calories": 180,
+      "carbs": 6,
+      "protein": 8,
+      "fats": 16
+    },
+    {
+      "name": "Boiled Sweet Potato (1 medium)",
+      "calories": 112,
+      "carbs": 26,
+      "protein": 2,
+      "fats": 0
+    }
+  ],
+  "suggestedMeals": {
+    "breakfast": [
+      {
+        "name": "Oatmeal with Berries",
+        "calories": 300,
+        "carbs": 50,
+        "protein": 10,
+        "fats": 5
+      },
+      {
+        "name": "Avocado Toast with Egg",
+        "calories": 350,
+        "carbs": 30,
+        "protein": 15,
+        "fats": 20
+      },
+      {
+        "name": "Pancakes with Syrup",
+        "calories": 450,
+        "carbs": 65,
+        "protein": 10,
+        "fats": 15
+      },
+      {
+        "name": "Smoothie with Spinach, Banana, and Protein Powder",
+        "calories": 300,
+        "carbs": 40,
+        "protein": 25,
+        "fats": 5
+      },
+      {
+        "name": "Breakfast Burrito with Eggs and Salsa",
+        "calories": 400,
+        "carbs": 45,
+        "protein": 20,
+        "fats": 15
+      }
+    ],
+    "lunch": [
+      {
+        "name": "Turkey and Avocado Wrap",
+        "calories": 450,
+        "carbs": 35,
+        "protein": 30,
+        "fats": 25
+      },
+      {
+        "name": "Quinoa and Black Bean Bowl",
+        "calories": 400,
+        "carbs": 60,
+        "protein": 15,
+        "fats": 10
+      },
+      {
+        "name": "Chicken Caesar Wrap",
+        "calories": 600,
+        "carbs": 45,
+        "protein": 35,
+        "fats": 30
+      },
+      {
+        "name": "Veggie Hummus Sandwich",
+        "calories": 350,
+        "carbs": 50,
+        "protein": 10,
+        "fats": 12
+      },
+      {
+        "name": "Grilled Salmon Salad",
+        "calories": 500,
+        "carbs": 15,
+        "protein": 40,
+        "fats": 30
+      }
+    ],
+
+    "dinner": [
+      {
+        "name": "Grilled Salmon with Roasted Vegetables",
+        "calories": 500,
+        "carbs": 25,
+        "protein": 40,
+        "fats": 25
+      },
+      {
+        "name": "Chicken Stir-Fry with Brown Rice",
+        "calories": 550,
+        "carbs": 70,
+        "protein": 35,
+        "fats": 15
+      },
+      {
+        "name": "Beef Steak with Mashed Potatoes",
+        "calories": 700,
+        "carbs": 50,
+        "protein": 50,
+        "fats": 30
+      },
+      {
+        "name": "Grilled Shrimp with Asparagus",
+        "calories": 400,
+        "carbs": 20,
+        "protein": 35,
+        "fats": 20
+      },
+      {
+        "name": "Vegetable Lasagna",
+        "calories": 550,
+        "carbs": 60,
+        "protein": 25,
+        "fats": 25
+      }
+    ],
+    "snack": [
+      {
+        "name": "Apple with Peanut Butter",
+        "calories": 200,
+        "carbs": 25,
+        "protein": 5,
+        "fats": 10
+      },
+      {
+        "name": "Carrot Sticks with Hummus",
+        "calories": 150,
+        "carbs": 20,
+        "protein": 5,
+        "fats": 7
+      },
+      {
+        "name": "Mixed Nuts",
+        "calories": 180,
+        "carbs": 6,
+        "protein": 6,
+        "fats": 16
+      },
+      {
+        "name": "Trail Mix",
+        "calories": 250,
+        "carbs": 30,
+        "protein": 5,
+        "fats": 12
+      },
+      {
+        "name": "Greek Yogurt with Honey",
+        "calories": 170,
+        "carbs": 15,
+        "protein": 12,
+        "fats": 5
+      },
+      {
+        "name": "Egg and Cheese Breakfast Sandwich",
+        "items": ["Scrambled eggs", "Cheddar cheese", "English muffin", "Turkey sausage"],
+        "calories": 500,
+        "carbs": 40,
+        "protein": 25,
+        "fats": 30
+      },
+      {
+        "name": "Chicken Fajitas with Rice",
+        "items": [
+          "Grilled chicken breast",
+          "Bell peppers",
+          "Onions",
+          "Flour tortillas",
+          "Brown rice"
+        ],
+        "calories": 650,
+        "carbs": 60,
+        "protein": 40,
+        "fats": 20
+      },
+      {
+        "name": "Lentil Soup with Whole Wheat Bread",
+        "items": ["Lentils", "Carrots", "Onions", "Tomatoes", "Whole wheat bread"],
+        "calories": 450,
+        "carbs": 75,
+        "protein": 25,
+        "fats": 10
+      },
+      {
+        "name": "Spaghetti with Marinara Sauce",
+        "items": ["Spaghetti", "Tomato marinara sauce", "Parmesan cheese", "Garlic bread"],
+        "calories": 700,
+        "carbs": 95,
+        "protein": 20,
+        "fats": 25
+      },
+      {
+        "name": "Beef Burrito Bowl",
+        "items": ["Ground beef", "Brown rice", "Black beans", "Sour cream", "Cheese", "Guacamole"],
+        "calories": 800,
+        "carbs": 85,
+        "protein": 40,
+        "fats": 40
+      },
+      {
+        "name": "Chicken and Veggie Stir-Fry",
+        "items": ["Chicken breast", "Mixed vegetables", "Soy sauce", "Rice"],
+        "calories": 500,
+        "carbs": 55,
+        "protein": 30,
+        "fats": 15
+      },
+      {
+        "name": "Baked Ziti",
+        "items": ["Ziti pasta", "Tomato sauce", "Mozzarella cheese", "Ground beef", "Garlic bread"],
+        "calories": 750,
+        "carbs": 90,
+        "protein": 30,
+        "fats": 30
+      },
+      {
+        "name": "Shrimp Tacos with Cabbage Slaw",
+        "items": ["Shrimp", "Corn tortillas", "Cabbage slaw", "Salsa"],
+        "calories": 450,
+        "carbs": 40,
+        "protein": 30,
+        "fats": 15
+      },
+      {
+        "name": "Grilled Chicken and Sweet Potato Salad",
+        "items": [
+          "Grilled chicken breast",
+          "Sweet potatoes",
+          "Spinach",
+          "Feta cheese",
+          "Balsamic vinaigrette"
+        ],
+        "calories": 550,
+        "carbs": 45,
+        "protein": 35,
+        "fats": 20
+      },
+      {
+        "name": "Chicken Parmesan with Spaghetti",
+        "items": [
+          "Chicken breast",
+          "Breadcrumbs",
+          "Marinara sauce",
+          "Spaghetti",
+          "Parmesan cheese"
+        ],
+        "calories": 850,
+        "carbs": 80,
+        "protein": 45,
+        "fats": 35
+      }
+    ],
+
+    "singleMealLogs": [
+      {
+        "name": "Apple Slices with Almond Butter",
+        "calories": 180,
+        "carbs": 20,
+        "protein": 4,
+        "fats": 12
+      },
+      {
+        "name": "Celery Sticks with Peanut Butter",
+        "calories": 150,
+        "carbs": 10,
+        "protein": 6,
+        "fats": 12
+      },
+      {
+        "name": "Hard-Boiled Egg with Avocado",
+        "calories": 220,
+        "carbs": 10,
+        "protein": 10,
+        "fats": 16
+      },
+      {
+        "name": "Trail Mix with Dark Chocolate",
+        "calories": 250,
+        "carbs": 30,
+        "protein": 5,
+        "fats": 14
+      },
+      {
+        "name": "Cucumber Slices with Hummus",
+        "calories": 120,
+        "carbs": 15,
+        "protein": 3,
+        "fats": 7
+      },
+      {
+        "name": "Mozzarella Cheese Stick",
+        "calories": 80,
+        "carbs": 1,
+        "protein": 6,
+        "fats": 6
+      },
+      {
+        "name": "Greek Yogurt with Berries",
+        "calories": 180,
+        "carbs": 20,
+        "protein": 12,
+        "fats": 5
+      },
+      {
+        "name": "Cottage Cheese with Pineapple",
+        "calories": 140,
+        "carbs": 20,
+        "protein": 12,
+        "fats": 5
+      },
+      {
+        "name": "Banana with Peanut Butter",
+        "calories": 250,
+        "carbs": 30,
+        "protein": 6,
+        "fats": 12
+      },
+      {
+        "name": "Protein Bar",
+        "calories": 220,
+        "carbs": 25,
+        "protein": 15,
+        "fats": 8
+      }
+    ],
+
+    "suggestedMeals": {
+      "breakfast": [
+        {
+          "name": "Egg and Cheese Breakfast Muffin",
+          "calories": 400,
+          "carbs": 35,
+          "protein": 20,
+          "fats": 20
+        },
+        {
+          "name": "Berry Smoothie with Protein Powder",
+          "calories": 350,
+          "carbs": 40,
+          "protein": 30,
+          "fats": 10
+        },
+        {
+          "name": "Whole Wheat Pancakes with Maple Syrup",
+          "calories": 450,
+          "carbs": 65,
+          "protein": 10,
+          "fats": 12
+        },
+        {
+          "name": "Chia Seed Pudding with Berries",
+          "calories": 300,
+          "carbs": 35,
+          "protein": 12,
+          "fats": 15
+        },
+        {
+          "name": "Toasted English Muffin with Avocado and Egg",
+          "calories": 380,
+          "carbs": 30,
+          "protein": 15,
+          "fats": 25
+        }
+      ],
+
+      "lunch": [
+        {
+          "name": "Grilled Chicken Salad with Avocado",
+          "calories": 450,
+          "carbs": 20,
+          "protein": 40,
+          "fats": 25
+        },
+        {
+          "name": "Vegetable Quinoa Bowl",
+          "calories": 400,
+          "carbs": 60,
+          "protein": 15,
+          "fats": 10
+        },
+        {
+          "name": "Tuna Salad with Mixed Greens",
+          "calories": 350,
+          "carbs": 10,
+          "protein": 35,
+          "fats": 20
+        },
+        {
+          "name": "Chicken Pita Wrap with Hummus",
+          "calories": 500,
+          "carbs": 50,
+          "protein": 30,
+          "fats": 20
+        },
+        {
+          "name": "Beef and Vegetable Stir-Fry",
+          "calories": 600,
+          "carbs": 50,
+          "protein": 40,
+          "fats": 25
+        }
+      ],
+      "dinner": [
+        {
+          "name": "Grilled Chicken with Garlic Mashed Potatoes",
+          "calories": 600,
+          "carbs": 50,
+          "protein": 45,
+          "fats": 25
+        },
+        {
+          "name": "Pasta Primavera",
+          "calories": 550,
+          "carbs": 70,
+          "protein": 20,
+          "fats": 20
+        },
+        {
+          "name": "Seared Salmon with Asparagus",
+          "calories": 500,
+          "carbs": 20,
+          "protein": 40,
+          "fats": 30
+        },
+        {
+          "name": "Chicken Marsala with Rice",
+          "calories": 700,
+          "carbs": 60,
+          "protein": 50,
+          "fats": 30
+        },
+        {
+          "name": "Vegetarian Chili with Cornbread",
+          "calories": 600,
+          "carbs": 85,
+          "protein": 20,
+          "fats": 15
+        }
+      ],
+      "snack": [
+        {
+          "name": "Hummus with Pita Chips",
+          "calories": 250,
+          "carbs": 35,
+          "protein": 6,
+          "fats": 10
+        },
+        {
+          "name": "Peach with Cottage Cheese",
+          "calories": 160,
+          "carbs": 22,
+          "protein": 12,
+          "fats": 4
+        },
+        {
+          "name": "Chocolate Protein Shake",
+          "calories": 220,
+          "carbs": 20,
+          "protein": 25,
+          "fats": 8
+        },
+        {
+          "name": "Fruit Salad with Yogurt",
+          "calories": 200,
+          "carbs": 35,
+          "protein": 8,
+          "fats": 6
+        },
+        {
+          "name": "Almonds",
+          "calories": 160,
+          "carbs": 6,
+          "protein": 6,
+          "fats": 14
+        }
+      ]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import { BaseSchema } from '@adonisjs/lucid/schema'
 
-export default class extends BaseSchema {
+export default class Challenges extends BaseSchema {
   protected tableName = 'challenges'
 
   async up() {
@@ -10,8 +10,17 @@ export default class extends BaseSchema {
       table.string('name', 255).notNullable()
       table.string('details', 255).nullable()
 
-      table.timestamp('created_at')
-      table.timestamp('updated_at')
+      // Exercise schedule fields
+      table.string('exercise_type', 255).notNullable()
+      table.string('body_part', 100).nullable();  
+      table.time('duration').nullable(); 
+      table.date('scheduled_day').notNullable()
+      table.time('scheduled_time').notNullable()
+
+     
+
+      table.timestamp('created_at', { useTz: true }).defaultTo(this.now())
+      table.timestamp('updated_at', { useTz: true }).defaultTo(this.now())
     })
   }
 

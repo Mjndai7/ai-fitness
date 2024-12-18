@@ -1,4 +1,3 @@
-
 import { BaseModelFilter } from 'adonis-lucid-filter'
 import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
 import Diet from '#models/diet'
@@ -10,3 +9,4 @@ export default class DietFilter extends BaseModelFilter {
     this.$query.where('name', value)
   }
 }
+

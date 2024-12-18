@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle } from '~/components/ui/card'
 
 export function HeaderCardDiet() {
   return (
-    <Card className="bg-gradient-to-br from-orange-400 to-pink-500 text-white overflow-hidden relative md:h-[230px]">
+    <Card className="bg-gradient-to-br from-[#0d2137] to-[#2e77ae] text-white overflow-hidden relative md:h-[230px]">
       <CardHeader className="relative z-10">
         <CardTitle className="text-3xl font-bold mb-2">Track Your Daily Activities</CardTitle>
         <p className="text-lg opacity-90">

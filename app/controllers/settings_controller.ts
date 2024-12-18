@@ -1,5 +1,6 @@
 import Setting from '#models/setting'
 import type { HttpContext } from '@adonisjs/core/http'
+import User from '#models/user'
 
 export default class SettingsController {
   async index({ inertia }: HttpContext) {

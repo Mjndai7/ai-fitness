@@ -1,23 +1,50 @@
-import { DateTime } from 'luxon'
-import { BaseModel, column } from '@adonisjs/lucid/orm'
-import { compose } from '@adonisjs/core/helpers'
-import { Filterable } from 'adonis-lucid-filter'
-import ChallengeFilter from './filters/challenge_filter.js'
+import { DateTime } from 'luxon';
+import { BaseModel, column } from '@adonisjs/lucid/orm';
+import { compose } from '@adonisjs/core/helpers';
+import { Filterable } from 'adonis-lucid-filter';
+import ChallengeFilter from './filters/challenge_filter.js';
 
 export default class Challenge extends compose(BaseModel, Filterable) {
-  static $filter = () => ChallengeFilter
+  static $filter = () => ChallengeFilter;
+
   @column({ isPrimary: true })
-  declare id: number
+  declare id: number;
 
   @column()
-  declare name: string
+  declare name: string;
 
   @column()
-  declare details: string
+  declare details: string | null;
+
+  @column()
+  declare exerciseType: string;
+
+  @column()
+  declare bodyPart: string | null;
+
+  @column({
+    prepare: (value: string | null) => value,
+    consume: (value: string) => value,
+  })
+  declare duration: string | null;
+
+  @column.date({
+    prepare: (value: string | DateTime | null) =>
+      value instanceof DateTime ? value.toISODate() : value ? DateTime.fromISO(value).toISODate() : null,
+    consume: (value: string | null) => (value ? DateTime.fromISO(value) : null),
+  })
+  declare scheduledDay: DateTime | null;
+
+  @column({
+    prepare: (value: string | DateTime | null) =>
+      typeof value === 'string' ? value : value ? value.toFormat('HH:mm') : null,
+    consume: (value: string | null) => (value ? DateTime.fromFormat(value, 'HH:mm') : null),
+  })
+  declare scheduledTime: DateTime | null;
 
   @column.dateTime({ autoCreate: true })
-  declare createdAt: DateTime
+  declare createdAt: DateTime;
 
   @column.dateTime({ autoCreate: true, autoUpdate: true })
-  declare updatedAt: DateTime
+  declare updatedAt: DateTime;
 }

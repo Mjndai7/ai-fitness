@@ -73,14 +73,18 @@ export default {
       },
     },
     fontFamily: {
-      sans: ['Quicksand', 'sans-serif'],
+      sans: ['Roboto', 'Helvetica', 'Arial', 'sans-serif'], // Set Roboto as the main font
+      secondary: ['Quicksand', 'sans-serif'], // Optional secondary font
     },
   },
-  plugins: ['flowbite/plugin', require('tailwindcss-animate')],
+  plugins: [
+    'flowbite/plugin',
+    require('tailwindcss-animate'),
+  ],
   compilerOptions: {
     paths: {
-      //other paths can go here
+      // Other paths can go here
       '@/*': ['./inertia/lib/*'],
     },
   },
-}
+};
