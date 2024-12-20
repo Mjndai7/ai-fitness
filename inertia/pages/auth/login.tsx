@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Head, Link } from '@inertiajs/react'
 import { useForm } from '@inertiajs/react'
 import GuestLayout from '~/layouts/guest'
-import { sendOtp } from '~/lib/api'
 
 interface FormData {
   email: string
@@ -12,7 +11,7 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const { data, setData } = useForm<FormData>({
+  const { data, setData, post } = useForm<FormData>({
     email: '',
   })
 
@@ -33,19 +32,16 @@ export default function Login() {
     e.preventDefault()
     if (validateForm()) {
       setIsLoading(true)
-      try {
-        await sendOtp(data.email)
-        // Redirect to OTP verification page
-        window.location.href = `/login/otp?email=${encodeURIComponent(data.email)}`
-      } catch (error) {
-        if (error instanceof Error) {
-          setError(error.message)
-        } else {
+      post('/login', {
+        onSuccess: () => {
+          // Handle successful OTP request
+          setIsLoading(false)
+        },
+        onError: () => {
+          setIsLoading(false)
           setError('Failed to send OTP. Please try again.')
-        }
-      } finally {
-        setIsLoading(false)
-      }
+        },
+      })
     }
   }
 
@@ -104,4 +100,3 @@ export default function Login() {
     </GuestLayout>
   )
 }
-

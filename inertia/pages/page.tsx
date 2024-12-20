@@ -19,7 +19,7 @@ export default function Page() {
   return (
     <div className="w-full mx-auto flex flex-col min-h-screen bg-white">
       <header className={`px-4 lg:px-6 h-16 flex items-center justify-between border-b fixed top-0 left-0 right-0 bg-white transition-opacity duration-300 ${isScrolled ? 'opacity-100' : 'opacity-0 pointer-events-none'} z-50`}>
-        <a href="#" className="flex items-center gap-2 text-2xl font-bold text-[#0d2137]">
+        <a href="/" className="flex items-center gap-2 text-2xl font-bold text-[#0d2137]">
           <Activity className="h-6 w-6 text-[#ff8e28]" />
           Myfitnessbuddy
         </a>

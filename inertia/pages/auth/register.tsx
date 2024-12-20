@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Head, Link, useForm } from '@inertiajs/react'
 import GuestLayout from '~/layouts/guest'
-import { registerUser } from '~/lib/api'
 
 interface FormData {
   firstName: string
@@ -71,31 +70,20 @@ export default function Register() {
   }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-  
-    if (validateStep(3)) {
-      setIsLoading(true);
-      setApiError(null);
-  
+    e.preventDefault()
+    if (validateStep(step)) {
+      setIsLoading(true)
+      setApiError(null)
       try {
-        const response = await registerUser(data);
-        console.log('Registration successful:', response);
-        
-        // Redirect to home page
-        window.location.href = '/login';
+        await post('/register')
+        window.location.href = '/login'
       } catch (error) {
-        if (error instanceof Error) {
-          console.error('Registration failed:', error.message);
-          setApiError(error.message);
-        } else {
-          console.error('Unexpected error:', error);
-          setApiError('An unexpected error occurred');
-        }
+        setApiError('An error occurred during registration. Please try again.')
       } finally {
-        setIsLoading(false);
+        setIsLoading(false)
       }
     }
-  };
+  }
   return (
     <GuestLayout>
       <Head title="Create account" />

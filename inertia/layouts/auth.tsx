@@ -26,8 +26,11 @@ export default function AuthLayout({ children }: PropsWithChildren) {
       >
         <div className="flex flex-col h-screen p-4">
           <div className="mb-8 mt-4 hidden lg:flex col gap-2 items-center border-gray-500">
+            <a href="/dashboard">
             <img src="/icons/logo.svg" alt="Logo" className="w-10 h-10" />
             <h5 className="text-white">MyfitnessBuddy</h5>
+            </a>
+            
           </div>
           <ul className="flex-grow space-y-4 font-bold">
             <NavItem href="/" icon={BiHomeAlt2} label="Home" currentUrl={url} />

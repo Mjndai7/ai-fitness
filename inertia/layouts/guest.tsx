@@ -8,8 +8,11 @@ export default function GuestLayout({ children }: PropsWithChildren) {
       <header className=" md:bg-[#e0eaf5] h-[70px] z-30 w-full flex justify-center content-center">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center">
+            <a href="/" className='flex col gap-2'>
             <img src="/icons/logo.svg" alt="Logo" className="w-10 h-10" />
             <span className="text-[#2e77ae] ml-2 text-xl font-bold hidden md:block">MyFitnessBuddy</span>
+            </a>
+           
           </div>
           <div className="space-x-4">
             <a href="/login" className="text-[#2e77ae] hover:text-primary-600">
