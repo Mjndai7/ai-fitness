@@ -3,7 +3,6 @@ import { Button } from '../components/ui/button'
 import { Activity, MessageSquare, Zap, Menu } from 'lucide-react'
 import { FAQAccordion } from '~/components/home/faqs'
 import { Features } from '~/components/home/features'
-import { Input } from '~/components/ui/input'
 
 export default function Page() {
   const [isScrolled, setIsScrolled] = useState(false)
