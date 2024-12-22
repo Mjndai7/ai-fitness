@@ -35,6 +35,8 @@ router.get('/', '#controllers/home_controller.index');
 // Authenticated Routes
 router.group(() => {
 
+
+
   router.group(() => {
     router.get('', '#controllers/settings_controller.index').as('settings.index');
     router.get(':page', '#controllers/settings_controller.show').as('settings.show');
@@ -101,13 +103,10 @@ router.group(() => {
   router.on('weight').renderInertia('weight');
   router.on('diet').renderInertia('diet');
   router.on('exercise').renderInertia('exercise');
-
+  router.on('dashboard').renderInertia('dashboard');
 
   router.post('logout', async ({ auth, response }) => {
     await auth.use('web').logout();
     return response.redirect('/login');
   });
 }).use(middleware.auth());
-
-// Catch-all Route for 404 Not Found
-router.on('*').renderInertia('errors/not_found');

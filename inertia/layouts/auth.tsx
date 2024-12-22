@@ -25,15 +25,13 @@ export default function AuthLayout({ children }: PropsWithChildren) {
         } lg:translate-x-0 lg:w-[250px] xl:w-[270px] lg:rounded-r-3xl`}
       >
         <div className="flex flex-col h-screen p-4">
-          <div className="mb-8 mt-4 hidden lg:flex col gap-2 items-center border-gray-500">
-            <a href="/dashboard">
+          <div className="mb-8 mt-4 hidden lg:flex col gap-2 items-center border-gray-500">        
             <img src="/icons/logo.svg" alt="Logo" className="w-10 h-10" />
             <h5 className="text-white">MyfitnessBuddy</h5>
-            </a>
-            
+          
           </div>
           <ul className="flex-grow space-y-4 font-bold">
-            <NavItem href="/" icon={BiHomeAlt2} label="Home" currentUrl={url} />
+            <NavItem href="/dashboard" icon={BiHomeAlt2} label="Dashboard" currentUrl={url} />
             <NavItem href="/diet" icon={MdOutlineTrackChanges} label="Diet" currentUrl={url} />
             <NavItem href="/calendar" icon={SlCalender} label="Calendar" currentUrl={url} />
             <NavItem href="/weight" icon={BiDumbbell} label="Weight" currentUrl={url} />
@@ -44,7 +42,7 @@ export default function AuthLayout({ children }: PropsWithChildren) {
               href="logout"
               as="button"
               method="post"
-              className="flex items-center w-full p-2 text-red-500 hover:bg-red-100 rounded transition-colors duration-200"
+              className="flex items-center w-full p-2 ml-6 text-orange-500 hover:bg-red-100 rounded transition-colors duration-200"
             >
               <CiLogout className="mr-2" />
               <span>Logout</span>

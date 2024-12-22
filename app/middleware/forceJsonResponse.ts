@@ -3,7 +3,7 @@ import type { HttpContext } from '@adonisjs/core/http';
 
 export default class ForceJsonResponse {
   public async handle({ request, response }: HttpContext, next: () => Promise<void>) {
-    if (request.url().startsWith('/api')) {
+    if (request.url().startsWith('/web')) {
       console.log('Force JSON Response middleware triggered');
       response.header('Content-Type', 'application/json');
     }

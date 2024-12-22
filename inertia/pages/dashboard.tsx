@@ -1,10 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Settings } from 'lucide-react';
-import { router } from '@inertiajs/react';
 import Dashboard from '~/components/health-dashboard';
 import AuthLayout from '~/layouts/auth';
-import { verifyAccessToken } from '~/lib/api';
-import { useToken } from '~/lib/TokenContext';
+
 
 interface User {
   firstName: string;
@@ -21,31 +19,9 @@ export default function Welcome({ user }: WelcomeProps) {
   const [streakTimer, setStreakTimer] = useState('');
   const [streakEmoji, setStreakEmoji] = useState('🔥');
   const [isLoading, setIsLoading] = useState(true);
-  const { accessToken, refreshAccessToken } = useToken();
+ 
 
-  useEffect(() => {
-    const verifyAuth = async () => {
-      if (!accessToken) {
-        console.error('No access token found');
-        router.visit('/login');
-        return;
-      }
-
-      const isValid = await verifyAccessToken(accessToken);
-      if (!isValid) {
-        console.error('Invalid or expired access token');
-        await refreshAccessToken();
-        if (!accessToken) {
-          router.visit('/login');
-          return;
-        }
-      }
-
-      setIsLoading(false);
-    };
-
-    verifyAuth();
-  }, [accessToken, refreshAccessToken]);
+ 
 
   useEffect(() => {
     if (isLoading) return;
@@ -87,15 +63,7 @@ export default function Welcome({ user }: WelcomeProps) {
     return () => clearInterval(timerInterval);
   }, [isLoading, streakDays]);
 
-  if (isLoading) {
-    return (
-      <AuthLayout>
-        <div className="flex items-center justify-center h-screen">
-          <div className="animate-spin rounded-full h-32 w-32 border-t-2 border-b-2 border-primary-500"></div>
-        </div>
-      </AuthLayout>
-    );
-  }
+  
 
   return (
     <AuthLayout>

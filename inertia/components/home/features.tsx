@@ -1,4 +1,7 @@
+'use client'
+
 import React from 'react'
+import { motion } from 'framer-motion'
 import { Camera, Edit3, List, FileText, ShoppingCart, Mic, Layout, Target, BarChart2, TrendingUp, Users, BarChart3 } from 'lucide-react'
 
 interface Feature {
@@ -74,27 +77,40 @@ export function Features() {
   return (
     <section id="features" className="w-full py-12 md:py-24 lg:py-32">
       <div className="container px-4 md:px-6">
-        <div className="flex flex-col items-center justify-center space-y-4 text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="flex flex-col items-center justify-center space-y-4 text-center"
+        >
           <div className="space-y-2">
             <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl text-[#0d2137]">
-            Features that Empower You
+              Features that Empower You
             </h2>
             <p className="max-w-[900px] text-gray-500 md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
               Everything you need to transform your relationship with food and nutrition.
             </p>
           </div>
-        </div>
+        </motion.div>
         <div className="mx-auto grid gap-8 sm:max-w-4xl sm:grid-cols-2 md:gap-12 lg:max-w-5xl lg:grid-cols-3 mt-12">
           {features.map((feature, index) => {
             const Icon = feature.icon;
             return (
-              <div key={index} className="flex flex-col items-center space-y-4 rounded-lg border border-gray-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-lg">
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: index * 0.1 }}
+                className="flex flex-col items-center space-y-4 rounded-lg border border-gray-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-lg"
+              >
                 <div className="rounded-full bg-[#eoeaf5] p-3">
                   <Icon className="h-12 w-12 text-[#ff8e28]" />
                 </div>
                 <h3 className="text-xl font-bold text-[#0d2137] text-center">{feature.title}</h3>
                 <p className="text-gray-500 text-center">{feature.description}</p>
-              </div>
+              </motion.div>
             );
           })}
         </div>

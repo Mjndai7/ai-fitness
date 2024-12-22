@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Head, usePage } from "@inertiajs/react";
-import { Inertia } from "@inertiajs/inertia";
+import React, { useState } from "react";
+import { Head, usePage } from "@inertiajs/react"
 import AuthLayout from "~/layouts/auth";
 import { HeaderCardDiet } from "~/components/diets/02/ActivityCardDiets";
 import WaterIntake from "~/components/diets/02/components-water-intake";
@@ -31,65 +30,13 @@ export default function Diet() {
 
   const mealTypes = ["breakfast", "lunch", "dinner", "snack"];
 
-  useEffect(() => {
-    const date = new Date();
-    const options: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" };
-    setCurrentDate(date.toLocaleDateString(undefined, options));
+    function handleAddMeal(_meal: Meal): void {
+    throw new Error("Function not implemented.");
+  }
 
-    // Fetch initial diet data
-    const fetchDietData = async () => {
-      try {
-        Inertia.get(
-          `/diets/${user.id}`,
-          { date: new Date().toISOString().split("T")[0] }, // YYYY-MM-DD format
-          { preserveScroll: true }
-        );
-      } catch (error) {
-        console.error("Error fetching diet data:", error);
-      }
-    };
-
-    fetchDietData();
-  }, [user.id]);
-
-  // Update water intake
-  const handleWaterIntakeChange = async (intake: number) => {
-    setWaterIntake(intake);
-
-    try {
-      Inertia.post(
-        `/diets/${user.id}`,
-        {
-          date: new Date().toISOString().split("T")[0],
-          waterIntake: intake,
-          meals,
-        },
-        { preserveScroll: true }
-      );
-    } catch (error) {
-      console.error("Error updating water intake:", error);
-    }
-  };
-
-  // Add a new meal
-  const handleAddMeal = async (newMeal: Meal) => {
-    const updatedMeals = [newMeal, ...meals];
-    setMeals(updatedMeals);
-
-    try {
-      Inertia.post(
-        `/diets/${user.id}`,
-        {
-          date: new Date().toISOString().split("T")[0],
-          waterIntake,
-          meals: updatedMeals,
-        },
-        { preserveScroll: true }
-      );
-    } catch (error) {
-      console.error("Error updating meals:", error);
-    }
-  };
+  function handleWaterIntakeChange(intake: number): void {
+    throw new Error("Function not implemented.");
+  }
 
   return (
     <AuthLayout>
