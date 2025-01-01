@@ -100,7 +100,7 @@ class LoginController {
     /**
      * Step 4: Send them to a protected route
      */
-    return response.redirect('dashboard');
+    return response.redirect('/dashboard');
   }
 }
 

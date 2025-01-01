@@ -1,52 +1,93 @@
+import { useState } from 'react'
 import { Head, Link, useForm } from '@inertiajs/react'
 import GuestLayout from '~/layouts/guest'
+import { Button } from "~/components/ui/button"
+import { Loader2 } from 'lucide-react'
+import { Alert, AlertDescription } from "~/components/ui/alert"
 
-export default function login() {
+export default function Login() {
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
   const authForm = useForm({
     email: '',
   })
 
-  const getOtp = async (e: React.MouseEvent<HTMLButtonElement>) => {
+  const getOtp = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    setIsLoading(true)
+    setError(null)
 
-    authForm.post('/login')
+    authForm.post('/login', {
+      preserveState: true,
+      preserveScroll: true,
+      onSuccess: () => {
+        // Redirect is handled by the controller
+      },
+      onError: (errors) => {
+        if (errors.email) {
+          setError(errors.email)
+        } else {
+          setError('An unexpected error occurred. Please try again.')
+        }
+      },
+      onFinish: () => setIsLoading(false)
+    })
   }
 
   return (
     <GuestLayout>
       <Head title="Login" />
 
-      <form className=" space-y-8 px-3 lg:px-8 py-6 lg:py-10"  method="post">
+      <form className="space-y-8 px-3 lg:px-8 py-6 lg:py-10" onSubmit={getOtp}>
         <div className="flex items-center justify-between">
-          <h1 className="text-4xl font-bold">Sign in My Buddy</h1>
+          <h1 className="text-3xl font-bold">Log in to your dashboard</h1>
         </div>
 
         <div className="space-y-3">
-          <label htmlFor="email">enter your email</label>
+          <label htmlFor="email" className="block text-sm font-medium text-gray-700">Enter your email</label>
           <input
             type="email"
             name="email"
             id="email"
             autoComplete="email"
             value={authForm.data.email}
-            placeholder="johndoe@mail.com"
             onChange={(e) => authForm.setData('email', e.target.value)}
-            className="w-full py-4 px-5 rounded-lg border border-primary-300 focus:border-primary-500 focus:ring-primary-500 focus:ring-2 focus:ring-opacity-75"
+            placeholder="johndoe@mail.com"
+            className="w-full py-4 px-5 rounded-lg border border-orange-300 focus:ring-orange-500 focus:border-orange-400 focus:ring-2"
+            required
           />
         </div>
 
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+
         <div>
-          <button
-            className="bg-primary-500 text-white font-bold w-full py-4 px-5 rounded-lg mb-4"
-            onClick={getOtp}
+          <Button
+            type="submit"
+            className="w-full py-6 text-lg font-semibold bg-primary-500 text-white rounded-lg hover:bg-primary-500/90"
+            disabled={isLoading || !authForm.data.email}
           >
-            <span className="text-white">Get OTP</span>
-          </button>
+            {isLoading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Sending OTP...
+              </>
+            ) : (
+              "Get OTP"
+            )}
+          </Button>
         </div>
-        <Link href="/register">
-          Don't have an account? <span className="text-primary-500">Sign up</span>
-        </Link>
+        <div className="text-center">
+          <Link href="/register" className="text-sm text-gray-600 hover:text-primary-500">
+            Don't have an account? <span className="font-semibold">Sign up</span>
+          </Link>
+        </div>
       </form>
     </GuestLayout>
   )
 }
+

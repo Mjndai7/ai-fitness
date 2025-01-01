@@ -27,7 +27,7 @@ export default class RegisterController {
       /**
        * Step 4: Send them to a protected route
        */
-      response.redirect('/')
+      response.redirect('/login')
     } else {
       return inertia.render('auth/register')
     }

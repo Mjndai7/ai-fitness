@@ -192,7 +192,7 @@ export default function Page() {
             <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-white to-transparent z-10"></div>
           </section>
 
-          <section id="features" className="w-full py-12 md:py-24 lg:py-32 xl:py-48">
+          <section id="features" className="w-full ">
             <Features />
           </section>
 

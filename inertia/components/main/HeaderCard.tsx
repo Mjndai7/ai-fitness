@@ -25,7 +25,7 @@ export function HeaderCard({ isFirstTimeUser = true, lastLoginTimestamp }: Heade
       <CardHeader className="relative z-10">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4">
           <div>
-            <CardTitle className="w-full text-2xl sm:text-4xl text-center md:text-left font-bold mb-2">Track Your Daily Activities</CardTitle>
+            <CardTitle className=" text-2xl sm:text-4xl text-center md:text-left font-bold mb-2">Track Your Daily Activities</CardTitle>
             <p className="text-sm sm:text-lg opacity-90 text-center md:text-left">
               Stay motivated and achieve your fitness goals with our comprehensive tracking system.
             </p>

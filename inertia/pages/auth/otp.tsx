@@ -1,12 +1,19 @@
+'use client'
+
+import { useState } from 'react'
 import { Head, Link, useForm } from '@inertiajs/react'
 import GuestLayout from '~/layouts/guest'
 import OtpInput from 'react-otp-input'
+import { Button } from "~/components/ui/button"
+import { Loader2 } from 'lucide-react'
 
-export default function otp(props: {
+export default function Otp(props: {
   query: {
     email: string
   }
 }) {
+  const [isLoading, setIsLoading] = useState(false)
+
   const otpForm = useForm({
     email: props?.query?.email,
     otp: '',
@@ -14,51 +21,64 @@ export default function otp(props: {
 
   const verifyOtp = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault()
+    setIsLoading(true)
 
-    otpForm.post('/login/verify')
+    otpForm.post('/login/verify', {
+      onFinish: () => setIsLoading(false)
+    })
   }
 
   return (
     <GuestLayout>
       <Head title="Verify OTP" />
 
-      <form className="space-y-8 px-4 lg:px-8 py-8 lg:py-20" method="post">
-        <div className="flex flex-col lg:flex-row gap-3 lg:items-center justify-between">
-          <h1 className="text-5xl font-bold">Verify OTP</h1>
-
-          <Link href="/login">
-            Didn't receive OTP? <span className="text-primary-500">Resend</span>
-          </Link>
+      <form className="space-y-8 px-4 lg:px-8 py-8 lg:py-20 max-w-md mx-auto" method="post">
+        <div className="w-full text-center">
+          <h1 className="text-3xl font-bold text-primary">Log in to your dashboard</h1>
         </div>
 
-        {/* otp input */}
         <div className="space-y-3">
-          <label htmlFor="otp">Enter the 6 digit code sent to {props?.query?.email}</label>
+          <label htmlFor="otp" className="w-full text-center block text-sm font-medium text-muted-foreground">
+            Enter the 6 digit code sent to {props?.query?.email}
+          </label>
 
           <OtpInput
             value={otpForm.data.otp}
             onChange={(e) => otpForm.setData('otp', e)}
             numInputs={6}
-            renderSeparator={
-              <span className="size-0 lg:size-5 rounded-full bg-primary-500 mx-auto" />
-            }
+          
             renderInput={(otpProps) => <input {...otpProps} />}
-            containerStyle="w-full inline-flex justify-between items-center"
-            inputStyle="size-12 lg:size-16 rounded-lg border-2 border-gray-300 text-center"
+            containerStyle="flex justify-between items-center gap-2 lg:gap-4"
+            inputStyle="w-12 h-12 md:w-10 md:h-10 lg:w-12 lg:h-12 text-center text-xl border-2 rounded-md focus:border-primary-500/80 focus:ring-1 focus:ring-orange-500/80 focus:outline-none transition-all"
             skipDefaultStyles
             placeholder="******"
           />
         </div>
 
-        <div>
-          <button
-            className="bg-primary-500 text-white font-bold w-full py-4 px-5 rounded-lg"
-            onClick={verifyOtp}
+        <Button
+          className="w-full py-6 text-lg font-semibold bg-primary-500 text-white rounded-lg hover:bg-primary-500/90"
+          onClick={verifyOtp}
+          disabled={isLoading || otpForm.data.otp.length !== 6}
+        >
+          {isLoading ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Verifying...
+            </>
+          ) : (
+            "Sign in"
+          )}
+        </Button>
+        <div className="w-full text-center">
+        <Link 
+            href="/login" 
+            className="text-sm text-muted-foreground hover:text-primary-500 transition-colors"
           >
-            <span className="text-white">Sign in</span>
-          </button>
+            Didn't receive OTP? <span className="font-semibold">Resend</span>
+          </Link>
         </div>
       </form>
     </GuestLayout>
   )
 }
+
