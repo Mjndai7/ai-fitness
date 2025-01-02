@@ -152,7 +152,7 @@ function AddExerciseForm({ addExercise }: { addExercise: (type: "cardio" | "stre
   return (
     <Tabs defaultValue="cardio" className="w-full" onValueChange={(value) => setExerciseType(value as "cardio" | "strength")}>
       <TabsList className="grid w-full grid-cols-2">
-        <TabsTrigger value="cardio">Cardiovascular</TabsTrigger>
+        <TabsTrigger value="cardio"> Cardiovascular</TabsTrigger>
         <TabsTrigger value="strength">Strength Training</TabsTrigger>
       </TabsList>
       <TabsContent value="cardio">
@@ -205,8 +205,8 @@ function ExerciseTable({ title, icon, exercises, removeExercise, toggleExerciseC
 }) {
   return (
     <Card className="bg-white">
-      <CardHeader className="bg-gray-100">
-        <CardTitle className="flex items-center text-gray-700">
+      <CardHeader>
+        <CardTitle className="flex items-center text-gray-700 text-xl">
           {icon}
           {title}
         </CardTitle>

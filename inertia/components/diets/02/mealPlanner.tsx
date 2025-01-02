@@ -50,51 +50,27 @@ export default function MealPlanner({ onAddMeal, onDeleteMeal }: MealPlannerProp
   const [isLoading, setIsLoading] = useState(false)
 
   useEffect(() => {
-    fetchMeals()
+    // Simulating fetching meals from local storage or state management
+    const storedMeals = localStorage.getItem('meals')
+    if (storedMeals) {
+      setMeals(JSON.parse(storedMeals))
+    }
   }, [])
 
-  const fetchMeals = async () => {
-    try {
-      const response = await fetch('/api/v1/diets')
-      if (!response.ok) throw new Error('Failed to fetch meals')
-      const data = await response.json()
-      setMeals(data.data)
-    } catch (error) {
-      console.error('Error fetching meals:', error)
-    }
+  const handleAddMeal = (meal: Meal) => {
+    const updatedMeal = { ...meal, id: Date.now(), date: new Date(), type: activeMealType }
+    const updatedMeals = [updatedMeal, ...meals]
+    setMeals(updatedMeals)
+    localStorage.setItem('meals', JSON.stringify(updatedMeals))
+    onAddMeal(updatedMeal)
+    resetNewMeal()
   }
 
-  const handleAddMeal = async (meal: Meal) => {
-    const updatedMeal = { ...meal, date: new Date(), type: activeMealType }
-    try {
-      const response = await fetch('/api/v1/diets', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updatedMeal),
-      })
-      if (!response.ok) throw new Error('Failed to add meal')
-      const data = await response.json()
-      setMeals([data.data, ...meals])
-      onAddMeal(data.data)
-      resetNewMeal()
-    } catch (error) {
-      console.error('Error adding meal:', error)
-    }
-  }
-
-  const handleDeleteMeal = async (mealToDelete: Meal) => {
-    if (!mealToDelete.id) return
-    try {
-      const response = await fetch(`/api/v1/diets/${mealToDelete.id}`, {
-        method: 'DELETE',
-      })
-      if (!response.ok) throw new Error('Failed to delete meal')
-      const updatedMeals = meals.filter((meal) => meal !== mealToDelete)
-      setMeals(updatedMeals)
-      onDeleteMeal(mealToDelete)
-    } catch (error) {
-      console.error('Error deleting meal:', error)
-    }
+  const handleDeleteMeal = (mealToDelete: Meal) => {
+    const updatedMeals = meals.filter((meal) => meal.id !== mealToDelete.id)
+    setMeals(updatedMeals)
+    localStorage.setItem('meals', JSON.stringify(updatedMeals))
+    onDeleteMeal(mealToDelete)
   }
 
   const resetNewMeal = () => {
@@ -156,6 +132,9 @@ export default function MealPlanner({ onAddMeal, onDeleteMeal }: MealPlannerProp
   }
 
   const calculateTotalNutrients = (meals: Meal[]) => {
+    if (!meals || meals.length === 0) {
+      return { calories: 0, carbs: 0, protein: 0, fats: 0 }
+    }
     return meals.reduce((total, meal) => {
       total.calories += meal.calories
       total.carbs += meal.carbs

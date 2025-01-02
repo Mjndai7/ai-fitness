@@ -109,7 +109,7 @@ export function FitnessGoals({ userId }: FitnessGoalsProps) {
   return (
     <Card className="w-full">
       <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="text-2xl bg-[#f4f5f5ff] p-3 rounded-xl font-bold text-gray-500">Fitness Goals</CardTitle>
+        <CardTitle className="text-xl bg-white p-3 rounded-xl font-bold text-gray-500">Fitness Goals</CardTitle>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
             <Button variant="outline" size="icon"><PlusCircle className="h-4 w-4" /></Button>
