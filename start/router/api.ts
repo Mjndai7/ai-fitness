@@ -5,6 +5,7 @@ router.group(() => {
   // Auth Routes
   router
     .group(() => {
+      router.get('csrf-token', '#controllers/api/auth_controller.csrfToken').as('csrf.token'); // CSRF Token Route
       router.post('register', '#controllers/api/auth_controller.register').as('auth.register');
       router.post('otp', '#controllers/api/auth_controller.otp').as('auth.otp');
       router.post('login', '#controllers/api/auth_controller.store').as('auth.login');
@@ -55,7 +56,7 @@ router.group(() => {
         guards: ['web', 'api']
       })
     )
-
+   
   // Goal Routes
   router
     .group(() => {
