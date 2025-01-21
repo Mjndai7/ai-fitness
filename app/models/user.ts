@@ -51,9 +51,6 @@ export default class User extends compose(BaseModel, AuthFinder, Filterable, Has
   declare email: string;
 
   @column()
-  declare phone: string;
-
-  @column()
   declare whatsapp: string;
 
   @column({ serializeAs: 'password' })

@@ -6,39 +6,35 @@ import { registerUserValidator } from '#validators/user';
 import nodemailer, { SentMessageInfo } from 'nodemailer';
 import env from '#start/env';
 import { DateTime } from 'luxon';
+import { parsePhoneNumberWithError } from 'libphonenumber-js';
 
 export default class AuthController {
-
-  /** 
-   * @csrfToken 
-   * 
-   * @summary Get CSRF Token 
-   * @description provides a CSRF token to the client 
-   * 
-   * @responseBody 200 - {"csrfToken": "token"} 
-   */
   async csrfToken({ request, response }: HttpContext) {
     const csrfToken = request.csrfToken;
     return response.json({ csrfToken });
   }
 
-  /** 
-   * @register 
-   * 
-   * @summary Register 
-   * @description Registers a new user with the provided credentials 
-   * 
-   * @requestBody {"firstName": "", "lastName": "", "email": "", "phone": "", "whatsapp": "", "gender": "", "dob": "", "userNs": "", "primaryGoal": "", "currentWeight": "", "targetWeight": "", "height": "", "activityLevel": "", "nutritionChallenge": "", "dietaryPreference": "", "foodAllergiesIntolerances": "", "myBuddyRefer": ""}
-   * @responseBody 200 - {"message": "User registered successfully"} 
-   */
   async register({ request, response }: HttpContext) {
     const payload = await request.validateUsing(registerUserValidator);
+
+    // Validate phone numbers with country code
+    const isValidPhoneNumber = (value: string): boolean => {
+      try {
+        const phoneNumber = parsePhoneNumberWithError(value);
+        return phoneNumber.isValid();
+      } catch {
+        return false;
+      }
+    };
+
+    if (!isValidPhoneNumber(payload.whatsapp)) {
+      return response.status(400).json({ message: 'Invalid phone number format. Please include a valid country code.' });
+    }
 
     const user = await User.create({
       firstName: payload.firstName,
       lastName: payload.lastName,
       email: payload.email,
-      phone: payload.phone,
       whatsapp: payload.whatsapp,
       gender: payload.gender,
       dob: DateTime.fromISO(payload.dob),
@@ -57,44 +53,25 @@ export default class AuthController {
     return response.json({ message: 'User registered successfully', user });
   }
 
-  /** 
-   * @otp 
-   * 
-   * @summary Send OTP 
-   * @description Sends an OTP to the user's email address and WhatsApp number 
-   * 
-   * @requestBody {"email": ""} 
-   * @responseBody 200 - {"message": "OTP sent to your email and WhatsApp number"} 
-   */
   async otp({ request, response }: HttpContext) {
     const { email } = request.only(['email']);
-    const user = await User.findByOrFail('email', email);
-    
-    if (!user.email || user.whatsapp) {
-      return response.status(400).json({ message: 'User email or Whatsapp number not found' }); 
+
+    try {
+      const user = await User.findByOrFail('email', email);
+      const otp = randomInt(100000, 999999).toString();
+      await user.merge({ otp }).save();
+
+      await ElloeService.sendOTP(user.whatsapp, otp, user.firstName, user.email);
+      console.log(`OTP ${otp} sent to WhatsApp number: ${user.whatsapp}`);
+
+      await this.sendOTPEmail(user.email, otp);
+
+      return response.json({ message: 'OTP sent to your email and WhatsApp number' });
+    } catch (error) {
+      return response.status(404).json({ message: 'User not found' });
     }
-
-    const otp = randomInt(100000, 999999).toString();
-
-    await user.merge({ otp }).save();
-
-    // Send the OTP to the user's WhatsApp number as a priority
-  
-    await ElloeService.sendOTP(user.whatsapp, otp, user.firstName, user.email);
-
-
-    // Send the OTP to the user's email address
-    await this.sendOTPEmail(user.email, otp);
-
-    return response.json({ message: 'OTP sent to your email and WhatsApp number' });
   }
 
-  /** 
-   * Sends OTP via email using Nodemailer. 
-   * 
-   * @param email - The user's email address 
-   * @param otp - The OTP to be sent 
-   */
   async sendOTPEmail(email: string, otp: string) {
     const emailHost = env.get('EMAIL_HOST');
     const emailPort = env.get('EMAIL_PORT');
@@ -137,15 +114,6 @@ export default class AuthController {
     }
   }
 
-  /** 
-   * @store 
-   * 
-   * @summary Login 
-   * @description Logins the user with the provided credentials 
-   * 
-   * @requestBody {"email": "", "otp": ""} 
-   * @responseBody 200 - {"message": "You are logged in"} 
-   */
   async store({ request, auth, response }: HttpContext) {
     if (auth.isAuthenticated) {
       return response.json({ message: 'You are already logged in' });
@@ -153,12 +121,13 @@ export default class AuthController {
 
     const { email, otp } = request.only(['email', 'otp']);
 
-    // Verify credentials
-    const user = await User.verifyCredentials(email, otp);
+    try {
+      const user = await User.verifyCredentials(email, otp);
+      const token = await User.accessTokens.create(user);
 
-    // Login user and create a token
-    const token = await User.accessTokens.create(user);
-
-    return response.json({ token, user });
+      return response.json({ token, user });
+    } catch (error) {
+      return response.status(401).json({ message: 'Invalid credentials' });
+    }
   }
 }

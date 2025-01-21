@@ -19,9 +19,13 @@ class ElloeService {
     };
 
     try {
-      await axios.post(this.webhookUrl, payload, { headers });
+      const response = await axios.post(this.webhookUrl, payload, { headers });
       console.log(`OTP sent to WhatsApp number: ${whatsapp}`);
+      console.log('Elloe API response:', response.data);
     } catch (error) {
+      if (axios.isAxiosError(error)) {
+        console.error('Error response data:', error.response?.data);
+      }
       console.error('Error sending OTP to WhatsApp:', error);
       throw new Error('Unable to send OTP to WhatsApp.');
     }

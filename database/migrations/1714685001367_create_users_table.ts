@@ -9,7 +9,6 @@ export default class extends BaseSchema {
       table.string('first_name').nullable();
       table.string('last_name').nullable();
       table.string('email', 254).notNullable().unique();
-      table.string('phone', 20).notNullable().unique();
       table.string('whatsapp', 20).nullable();
       table.string('otp').nullable();
       table.timestamp('otp_generated_at').nullable();
