@@ -1,16 +1,30 @@
-import { useState } from 'react'
-import { Head, Link, useForm } from '@inertiajs/react'
-import GuestLayout from '~/layouts/guest'
+import React, { useState, forwardRef } from "react"
+import { Head, Link, useForm } from "@inertiajs/react"
+import GuestLayout from "~/layouts/guest"
 import { Button } from "~/components/ui/button"
-import { Loader2 } from 'lucide-react'
+import { Loader2 } from "lucide-react"
 import { Alert, AlertDescription } from "~/components/ui/alert"
+import PhoneInput from "react-phone-number-input"
+import "react-phone-number-input/style.css"
+
+const CustomPhoneInput = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
+  (props, ref) => (
+    <input
+      {...props}
+      ref={ref}
+      className="w-full py-4 px-5 rounded-lg border border-orange-300 focus:ring-orange-500 focus:border-orange-400 focus:ring-2"
+    />
+  ),
+)
+CustomPhoneInput.displayName = "CustomPhoneInput"
 
 export default function Login() {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const authForm = useForm({
-    email: '',
+    email: "",
+    phoneNumber: "",
   })
 
   const getOtp = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -18,20 +32,22 @@ export default function Login() {
     setIsLoading(true)
     setError(null)
 
-    authForm.post('/login', {
+    authForm.post("/login", {
       preserveState: true,
       preserveScroll: true,
       onSuccess: () => {
-        // Redirect is handled by the controller
+        // Redirect handled by the controller
       },
       onError: (errors) => {
         if (errors.email) {
           setError(errors.email)
+        } else if (errors.phoneNumber) {
+          setError(errors.phoneNumber)
         } else {
-          setError('An unexpected error occurred. Please try again.')
+          setError("Unable to send OTP. Please try again.")
         }
       },
-      onFinish: () => setIsLoading(false)
+      onFinish: () => setIsLoading(false),
     })
   }
 
@@ -45,17 +61,33 @@ export default function Login() {
         </div>
 
         <div className="space-y-3">
-          <label htmlFor="email" className="block text-sm font-medium text-gray-700">Enter your email</label>
+          <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+            Enter your email
+          </label>
           <input
             type="email"
             name="email"
             id="email"
             autoComplete="email"
             value={authForm.data.email}
-            onChange={(e) => authForm.setData('email', e.target.value)}
+            onChange={(e) => authForm.setData("email", e.target.value)}
             placeholder="johndoe@mail.com"
             className="w-full py-4 px-5 rounded-lg border border-orange-300 focus:ring-orange-500 focus:border-orange-400 focus:ring-2"
             required
+          />
+        </div>
+
+        <div className="space-y-3">
+          <label htmlFor="phoneNumber" className="block text-sm font-medium text-gray-700">
+            Enter your phone number
+          </label>
+          <PhoneInput
+            international
+            countryCallingCodeEditable={false}
+            defaultCountry="US"
+            value={authForm.data.phoneNumber}
+            onChange={(value) => authForm.setData("phoneNumber", value || "")}
+            inputComponent={CustomPhoneInput}
           />
         </div>
 
@@ -69,7 +101,7 @@ export default function Login() {
           <Button
             type="submit"
             className="w-full py-6 text-lg font-semibold bg-primary-500 text-white rounded-lg hover:bg-primary-500/90"
-            disabled={isLoading || !authForm.data.email}
+            disabled={isLoading || !authForm.data.email || !authForm.data.phoneNumber}
           >
             {isLoading ? (
               <>
@@ -87,6 +119,26 @@ export default function Login() {
           </Link>
         </div>
       </form>
+      <style>{`
+        .PhoneInput {
+          display: flex;
+          align-items: center;
+        }
+        .PhoneInputCountry {
+          margin-right: 0.5rem;
+        }
+        .PhoneInputCountrySelect {
+          padding: 0.5rem;
+          border-radius: 0.375rem;
+          border: 1px solid #fdba74;
+          background-color: white;
+        }
+        .PhoneInputCountrySelect:focus {
+          outline: none;
+          border-color: #f97316;
+          box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.2);
+        }
+      `}</style>
     </GuestLayout>
   )
 }

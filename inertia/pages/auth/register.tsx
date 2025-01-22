@@ -1,8 +1,8 @@
-'use client'
+"use client"
 
-import { useState } from 'react'
-import { Head, Link, useForm } from '@inertiajs/react'
-import GuestLayout from '~/layouts/guest'
+import { useState } from "react"
+import { Head, Link, useForm } from "@inertiajs/react"
+import GuestLayout from "~/layouts/guest"
 
 export default function SignUp() {
   const [step, setStep] = useState(1)
@@ -10,22 +10,20 @@ export default function SignUp() {
     firstName: false,
     lastName: false,
     email: false,
-    phone: false,
     whatsapp: false,
   })
   const auth = useForm({
-    firstName: '',
-    lastName: '',
-    email: '',
-    phone: '',
-    whatsapp: '',
+    firstName: "",
+    lastName: "",
+    email: "",
+    whatsapp: "",
   })
 
   const validateField = (field: keyof typeof touched) => {
     if (touched[field] && !auth.data[field]) {
       return `${field.charAt(0).toUpperCase() + field.slice(1)} is required`
     }
-    return ''
+    return ""
   }
 
   const handleBlur = (field: keyof typeof touched) => {
@@ -36,7 +34,7 @@ export default function SignUp() {
     if (currentStep === 1) {
       return !!auth.data.firstName && !!auth.data.lastName
     } else if (currentStep === 2) {
-      return !!auth.data.email && !!auth.data.phone && !!auth.data.whatsapp
+      return !!auth.data.email && !!auth.data.whatsapp
     }
     return true
   }
@@ -50,7 +48,6 @@ export default function SignUp() {
         firstName: true,
         lastName: true,
         email: true,
-        phone: true,
         whatsapp: true,
       })
     }
@@ -63,9 +60,9 @@ export default function SignUp() {
   const registerUser = async (e: React.FormEvent) => {
     e.preventDefault()
     if (validateStep(2)) {
-      auth.post('/register', {
+      auth.post("/register", {
         onFinish: () => {
-          alert('User registered')
+          alert("User registered")
         },
       })
     } else {
@@ -73,7 +70,6 @@ export default function SignUp() {
         firstName: true,
         lastName: true,
         email: true,
-        phone: true,
         whatsapp: true,
       })
     }
@@ -100,12 +96,12 @@ export default function SignUp() {
                     id="firstName"
                     placeholder="First name"
                     value={auth.data.firstName}
-                    onChange={(e) => auth.setData('firstName', e.target.value)}
-                    onBlur={() => handleBlur('firstName')}
+                    onChange={(e) => auth.setData("firstName", e.target.value)}
+                    onBlur={() => handleBlur("firstName")}
                     className="w-full py-2 px-2 rounded-lg border border-orange-300 focus:border-orange-300 focus:ring-orange-300 focus:ring-1 focus:ring-opacity-75"
                   />
-                  {validateField('firstName') && (
-                    <p className="text-red-500 text-sm mt-1">{validateField('firstName')}</p>
+                  {validateField("firstName") && (
+                    <p className="text-red-500 text-sm mt-1">{validateField("firstName")}</p>
                   )}
                 </div>
                 <div className="w-full sm:w-1/2 sm:pl-2 sm:mt-0">
@@ -115,12 +111,12 @@ export default function SignUp() {
                     id="lastName"
                     placeholder="Last name"
                     value={auth.data.lastName}
-                    onChange={(e) => auth.setData('lastName', e.target.value)}
-                    onBlur={() => handleBlur('lastName')}
+                    onChange={(e) => auth.setData("lastName", e.target.value)}
+                    onBlur={() => handleBlur("lastName")}
                     className="w-full py-2 px-2 rounded-lg border border-orange-300 focus:border-orange-300 focus:ring-orange-300 focus:ring-1 focus:ring-opacity-75"
                   />
-                  {validateField('lastName') && (
-                    <p className="text-red-500 text-sm mt-1">{validateField('lastName')}</p>
+                  {validateField("lastName") && (
+                    <p className="text-red-500 text-sm mt-1">{validateField("lastName")}</p>
                   )}
                 </div>
               </div>
@@ -137,29 +133,11 @@ export default function SignUp() {
                 name="email"
                 id="email"
                 value={auth.data.email}
-                onChange={(e) => auth.setData('email', e.target.value)}
-                onBlur={() => handleBlur('email')}
+                onChange={(e) => auth.setData("email", e.target.value)}
+                onBlur={() => handleBlur("email")}
                 className="w-full py-2 px-2 rounded-lg border border-orange-300 focus:border-orange-300 focus:ring-orange-300 focus:ring-1 focus:ring-opacity-75"
               />
-              {validateField('email') && (
-                <p className="text-red-500 text-sm mt-1">{validateField('email')}</p>
-              )}
-            </div>
-
-            <div className="space-y-3">
-              <label htmlFor="phone">Phone number</label>
-              <input
-                type="tel"
-                name="phone"
-                id="phone"
-                value={auth.data.phone}
-                onChange={(e) => auth.setData('phone', e.target.value)}
-                onBlur={() => handleBlur('phone')}
-                className="w-full py-2 px-2 rounded-lg border border-orange-300 focus:border-orange-300 focus:ring-orange-300 focus:ring-1 focus:ring-opacity-75"
-              />
-              {validateField('phone') && (
-                <p className="text-red-500 text-sm mt-1">{validateField('phone')}</p>
-              )}
+              {validateField("email") && <p className="text-red-500 text-sm mt-1">{validateField("email")}</p>}
             </div>
 
             <div className="space-y-3">
@@ -169,13 +147,11 @@ export default function SignUp() {
                 name="whatsapp"
                 id="whatsapp"
                 value={auth.data.whatsapp}
-                onChange={(e) => auth.setData('whatsapp', e.target.value)}
-                onBlur={() => handleBlur('whatsapp')}
+                onChange={(e) => auth.setData("whatsapp", e.target.value)}
+                onBlur={() => handleBlur("whatsapp")}
                 className="w-full py-2 px-2 rounded-lg border border-orange-300 focus:border-orange-300 focus:ring-orange-300 focus:ring-1 focus:ring-opacity-75"
               />
-              {validateField('whatsapp') && (
-                <p className="text-red-500 text-sm mt-1">{validateField('whatsapp')}</p>
-              )}
+              {validateField("whatsapp") && <p className="text-red-500 text-sm mt-1">{validateField("whatsapp")}</p>}
             </div>
           </div>
         )}
@@ -199,10 +175,7 @@ export default function SignUp() {
               Next
             </button>
           ) : (
-            <button
-              type="submit"
-              className="bg-primary-500 text-white font-bold py-2  px-4 rounded-lg ml-auto"
-            >
+            <button type="submit" className="bg-primary-500 text-white font-bold py-2  px-4 rounded-lg ml-auto">
               Create account
             </button>
           )}
@@ -211,7 +184,7 @@ export default function SignUp() {
           <Link href="/login">
             Already registered? <span className="text-orange-300">Sign in</span>
           </Link>
-        </div>        
+        </div>
       </form>
     </GuestLayout>
   )

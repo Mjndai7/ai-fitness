@@ -1,5 +1,5 @@
-import { Droplets } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card"
+import { Droplets, TrendingUp, TrendingDown, Minus } from 'lucide-react'
+import { Card, CardContent } from "~/components/ui/card"
 import { Progress } from "~/components/ui/progress"
 
 interface WaterIntakeDisplayProps {
@@ -14,7 +14,7 @@ export default function WaterIntakeDisplay({ waterIntake, sufficiencyLevel }: Wa
   const getSufficiencyColor = () => {
     switch (sufficiencyLevel) {
       case "Sufficient":
-        return "text-green-500"
+        return "text-blue-400"
       case "Moderate":
         return "text-yellow-500"
       case "Low":
@@ -24,12 +24,24 @@ export default function WaterIntakeDisplay({ waterIntake, sufficiencyLevel }: Wa
     }
   }
 
+  const getTrendIcon = () => {
+    if (waterIntake >= 8) return { icon: TrendingUp, color: 'text-green-500' }
+    if (waterIntake >= 6) return { icon: Minus, color: 'text-yellow-500' }
+    return { icon: TrendingDown, color: 'text-red-500' }
+  }
+
+  const trend = getTrendIcon()
+  const TrendIcon = trend.icon
+
   return (
-    <Card className="w-full border-0  mx-auto">
+    <Card className="w-full border-0 mx-auto">
       <CardContent className='pt-4'>
-        <div className="space-y-4 ">
-          <div className="flex justify-between items-center ">
-            <span className="text-2xl font-bold text-gray-700">{waterIntake} cups</span>
+        <div className="space-y-4">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center">
+              <span className="text-2xl font-bold text-gray-700 mr-2">{waterIntake} cups</span>
+              <TrendIcon className={`h-5 w-5 ${trend.color}`} />
+            </div>
             <div className="flex">
               {[...Array(4)].map((_, i) => (
                 <Droplets

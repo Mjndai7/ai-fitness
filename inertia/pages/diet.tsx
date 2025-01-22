@@ -3,9 +3,8 @@ import { Head, usePage } from "@inertiajs/react"
 import AuthLayout from "~/layouts/auth";
 import { HeaderCardDiet } from "~/components/diets/02/ActivityCardDiets";
 import WaterIntake from "~/components/diets/02/components-water-intake";
-import EnergySummary from "~/components/diets/02/energySummery";
 import MealPlanner from "~/components/diets/02/mealPlanner";
-
+import mealData from "~/components/diets/02/meal-data.json";
 
 type Meal = {
   id?: string;
@@ -18,25 +17,51 @@ type Meal = {
 };
 
 export default function Diet() {
-  const { user, initialMeals, initialWaterIntake } = usePage().props as unknown as {
+  const { user, initialWaterIntake } = usePage().props as unknown as {
     user: { id: number; firstName: string };
-    initialMeals: Meal[];
     initialWaterIntake: number;
   };
 
-  const [meals, setMeals] = useState<Meal[]>(initialMeals || []);
+  const typedMealData = mealData as unknown as {
+    mealCombinations: {
+      name: string;
+      items: string[];
+      calories: number;
+      carbs: number;
+      protein: number;
+      fats: number;
+    }[];
+    singleMealLogs: {
+      name: string;
+      calories: number;
+      carbs: number;
+      protein: number;
+      fats: number;
+    }[];
+    suggestedMeals: {
+      [key: string]: Meal[];
+    };
+  };
+
+  const [meals, setMeals] = useState<Meal[]>(typedMealData.userMeals);
   const [waterIntake, setWaterIntake] = useState(initialWaterIntake || 0);
-  const [currentDate, setCurrentDate] = useState("");
+  const currentDate = new Date().toLocaleDateString('en-US', { 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric' 
+  });
 
-  const mealTypes = ["breakfast", "lunch", "dinner", "snack"];
+  const handleDeleteMeal = (mealToDelete: Meal) => {
+    setMeals(meals.filter((meal) => meal.id !== mealToDelete.id));
+  };
 
-    function handleAddMeal(_meal: Meal): void {
-    throw new Error("Function not implemented.");
-  }
+  const handleUpdateMeal = (updatedMeal: Meal) => {
+    setMeals(meals.map((meal) => (meal.id === updatedMeal.id ? updatedMeal : meal)));
+  };
 
-  function handleWaterIntakeChange(intake: number): void {
-    throw new Error("Function not implemented.");
-  }
+  const handleWaterIntakeChange = (intake: number) => {
+    setWaterIntake(intake);
+  };
 
   return (
     <AuthLayout>
@@ -53,25 +78,20 @@ export default function Diet() {
           <main className="lg:flex-grow space-y-4">
             <HeaderCardDiet />
 
-            <div>
-              <MealPlanner
-                onAddMeal={handleAddMeal}
-                meals={meals}
-                mealTypes={mealTypes}
-              />
-            </div>
+            <MealPlanner
+              initialMeals={meals}
+              onDeleteMeal={handleDeleteMeal}
+              onUpdateMeal={handleUpdateMeal}
+            />
 
-            <div className="flex flex-col gap-4">
-              <WaterIntake
-                currentIntake={waterIntake}
-                onWaterIntakeChange={handleWaterIntakeChange}
-              />
-            </div>
-
-            <EnergySummary meals={meals} />
+            <WaterIntake
+              currentIntake={waterIntake}
+              onWaterIntakeChange={handleWaterIntakeChange}
+            />
           </main>
         </div>
       </section>
     </AuthLayout>
   );
 }
+
