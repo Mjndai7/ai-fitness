@@ -16,7 +16,7 @@ import UserFilter from './filters/user_filter.js';
 import type { HasOne, ManyToMany } from '@adonisjs/lucid/types/relations';
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
-  uids: ['email', 'phone'],
+  uids: ['email', 'whatsapp'],
   passwordColumnName: 'otp',
 });
 

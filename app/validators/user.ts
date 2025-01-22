@@ -32,7 +32,7 @@ export const createUserValidator = vine.compile(
     firstName: vine.string().trim(),
     lastName: vine.string().trim().optional(),
     email: vine.string().trim().email(),
-    whatsapp: vine.string().trim().regex(/^\d{10,20}$/),
+    whatsapp: vine.string().trim(), // Basic string validation; detailed validation in the controller
     gender: vine.enum(['male', 'female', 'other']),
     dob: vine.string().trim(),
     userNs: vine.string().trim().optional(),
@@ -53,11 +53,10 @@ export const createUserValidator = vine.compile(
  */
 export const updateUserValidator = vine.compile(
   vine.object({
-    phone: vine.string().trim().regex(/^\d{10,20}$/).optional(), // Allow optional for updates
     firstName: vine.string().trim().optional(),
     lastName: vine.string().trim().optional(),
     email: vine.string().trim().email().optional(), // Allow optional for updates
-    whatsapp: vine.string().trim().regex(/^\d{10,20}$/).optional(),
+    whatsapp: vine.string().trim(), // Basic string validation; detailed validation in the controller
     gender: vine.enum(['male', 'female', 'other']).optional(),
     dob: vine.string().trim().optional(),
     userNs: vine.string().trim().optional(),
