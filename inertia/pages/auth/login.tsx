@@ -78,7 +78,7 @@ export default function Login() {
         </div>
 
         <div className="space-y-3">
-          <label htmlFor="phoneNumber" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="whatsapp" className="block text-sm font-medium text-gray-700">
             Enter your phone number
           </label>
           <PhoneInput
@@ -88,6 +88,7 @@ export default function Login() {
             value={authForm.data.phoneNumber}
             onChange={(value) => authForm.setData("phoneNumber", value || "")}
             inputComponent={CustomPhoneInput}
+            cl
           />
         </div>
 

@@ -12,12 +12,12 @@ export default class RegisterController {
       /**
        * Step 1: Get credentials from the request body
        */
-      const { firstName, lastName, email, phone, whatsapp } = request.all()
+      const { firstName, lastName, email, whatsapp } = request.all()
 
       /**
        * Step 2: Verify credentials
        */
-      const user = await User.create({ firstName, lastName, email, phone, whatsapp })
+      const user = await User.create({ firstName, lastName, email, whatsapp })
 
       /**
        * Step 3: Login user
