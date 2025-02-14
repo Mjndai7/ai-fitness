@@ -1,8 +1,10 @@
 import { DateTime } from 'luxon';
-import { BaseModel, column } from '@adonisjs/lucid/orm';
+import { BaseModel, column, manyToMany } from '@adonisjs/lucid/orm';
 import { compose } from '@adonisjs/core/helpers';
 import { Filterable } from 'adonis-lucid-filter';
 import ChallengeFilter from './filters/challenge_filter.js';
+import type { ManyToMany } from '@adonisjs/lucid/types/relations';
+import User from './user.js'
 
 export default class Challenge extends compose(BaseModel, Filterable) {
   static $filter = () => ChallengeFilter;
@@ -17,7 +19,7 @@ export default class Challenge extends compose(BaseModel, Filterable) {
   declare details: string | null;
 
   @column()
-  declare exerciseType: string;
+  declare preferredExercise: 'cardio' | 'strength training' | 'flexibility' | 'balance'
 
   @column()
   declare bodyPart: string | null;
@@ -47,4 +49,11 @@ export default class Challenge extends compose(BaseModel, Filterable) {
 
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime;
+
+  // Many-to-Many Relationship with Users
+  @manyToMany(() => User, {
+    pivotTable: 'user_challenges',
+    pivotTimestamps: true
+  })
+  declare users: ManyToMany<typeof User>
 }

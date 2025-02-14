@@ -45,7 +45,7 @@ export default class User extends compose(BaseModel, AuthFinder, Filterable, Has
   declare firstName: string;
 
   @column()
-  declare lastName: string | null;
+  declare lastName: string;
 
   @column()
   declare email: string;
@@ -54,49 +54,28 @@ export default class User extends compose(BaseModel, AuthFinder, Filterable, Has
   declare whatsapp: string;
 
   @column({ serializeAs: 'password' })
-  declare otp: string;
+  declare otp: string | null;
 
   @column.dateTime({ serializeAs: 'otp_generated_at' })
   declare otpGeneratedAt: DateTime | null;
 
   @column()
-  declare gender: 'male' | 'female' | 'other';
+  declare gender: 'male' | 'female';
 
   @column()
-  declare origin: 'instagram' | 'facebook' | 'twitter' | 'youtube' | 'linkedin' | 'pinterest' | 'snapchat' | 'tiktok' | 'reddit' | 'whatsapp' | 'telegram' | 'discord' | 'referral' | 'other';
+  declare myBuddyReferrer: 'social media' | 'community chat/forum' | 'search engine' | 'referral' | 'other';
+
+  @column()
+  declare termsAccepted: boolean;
+
+  @column()
+  declare privacyPolicyAccepted: boolean;
 
   @column.dateTime()
   declare dob: DateTime | null;
 
   @column()
   declare userNs: string | null;
-
-  @column()
-  declare primaryGoal: string | null;
-
-  @column()
-  declare currentWeight: string | null;
-
-  @column()
-  declare targetWeight: string | null;
-
-  @column()
-  declare height: string | null;
-
-  @column()
-  declare activityLevel: string | null;
-
-  @column()
-  declare nutritionChallenge: string | null;
-
-  @column()
-  declare dietaryPreference: string | null;
-
-  @column()
-  declare foodAllergiesIntolerances: string | null;
-
-  @column()
-  declare myBuddyRefer: string | null;
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime;

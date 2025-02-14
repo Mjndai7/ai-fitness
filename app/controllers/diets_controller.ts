@@ -1,25 +1,26 @@
 import Diet from '#models/diet';
 import User from '#models/user';
-import { validateCreate, validateUpdate } from '#validators/diet';
+import { DateTime } from 'luxon';
+import { dietValidator, updateDietValidator } from '#validators/diet';
 import type { HttpContext } from '@adonisjs/core/http';
 
 export default class DietsController {
-  async index({ request, inertia }: HttpContext) {
+  public async index({ request, inertia }: HttpContext) {
     const { page = 1, per = 10, sort = 'createdAt', order = 'desc', ...filters } = request.qs();
     const dietQuery = Diet.filter(filters);
     const diets = await dietQuery.orderBy(sort, order).paginate(page, per);
 
-    return inertia.render('diet', { diets });
+    return inertia.render('diets/index', { diets });
   }
 
-  async show({ params, inertia }: HttpContext) {
+  public async show({ params, inertia }: HttpContext) {
     const userId = Number(params.userId);
     const user = await User.findOrFail(userId);
 
-    const currentDate = new Date().toISOString().split('T')[0];
+    const currentDate = DateTime.now().toISODate();
     const diet = await Diet.query()
       .where('user_id', userId)
-      .andWhere('mealDate', currentDate)
+      .andWhere('day', currentDate)
       .first();
 
     const responseData = {
@@ -34,30 +35,32 @@ export default class DietsController {
         proteins: diet.proteins,
         carbs: diet.carbs,
         mealType: diet.mealType,
-        mealDate: diet.mealDate?.toISODate(),
+        day: diet.day?.toISODate(),
+        nutritionChallenge: diet.nutritionChallenge,
+        dietaryPreference: diet.dietaryPreference,
       }] : [],
       waterIntake: diet?.waterIntake || 0,
     };
 
-    return inertia.render('diet', responseData);
+    return inertia.render('diets/show', responseData);
   }
 
-  async store({ request, response }: HttpContext) {
-    const payload = await validateCreate(request.body());
-    const diet = await Diet.create(payload);
-    return response.status(201).json(diet);
+  public async store({ request, response }: HttpContext) {
+    const payload = await dietValidator.validate(request.body());
+    await Diet.create(payload);
+    return response.redirect().toRoute('diets.index');
   }
 
-  async update({ request, response, params }: HttpContext) {
+  public async update({ request, params, response }: HttpContext) {
     const diet = await Diet.findOrFail(params.id);
-    const payload = await validateUpdate(request.body());
+    const payload = await updateDietValidator.validate(request.body());
     await diet.merge(payload).save();
-    return response.json(diet);
+    return response.redirect().toRoute('diets.show', { id: diet.id });
   }
 
-  async destroy({ params, response }: HttpContext) {
+  public async destroy({ params, response }: HttpContext) {
     const diet = await Diet.findOrFail(params.id);
     await diet.delete();
-    return response.json({ message: 'Diet deleted successfully' });
+    return response.redirect().toRoute('diets.index');
   }
 }

@@ -1,32 +1,29 @@
-import { BaseSchema } from '@adonisjs/lucid/schema'
+// Profiles table
+import { BaseSchema } from '@adonisjs/lucid/schema';
 
 export default class extends BaseSchema {
-  protected tableName = 'profiles'
+  protected tableName = 'profiles';
 
   async up() {
     this.schema.createTable(this.tableName, (table) => {
-      table.increments('id')
-      table.integer('user_id').unsigned().references('id').inTable('users')
-      table.integer('weight').nullable()
-      table.integer('weight_goal').nullable()
+      table.increments('id');
+      table.integer('user_id').unsigned().references('id').inTable('users');
+      table.decimal('current_weight', 6, 2).notNullable();
+      table.decimal('target_weight', 6, 2).notNullable();
+      table.integer('age').nullable();
 
-      table.integer('height').nullable()
-      table.integer('age').nullable()
+      table.enum('activity_level', ['sedentary', 'light', 'moderate', 'active', 'very active']).nullable();
+      table.enum('has_equipment', ['yes', 'no']).nullable();
+      table.enum('does_exercise', ['yes', 'no']).nullable();
+      table.text('restrictions').nullable();
+      table.text('notes').nullable();
 
-      table.enum('active', ['yes', 'no']).nullable()
-      table.enum('equipment', ['yes', 'no']).nullable()
-      table.enum('exercise', ['yes', 'no']).nullable()
-      table.enum('intolerance', ['gluten', 'lactose', 'none']).nullable()
-      table.text('restrictions').nullable()
-      table.text('notes').nullable()
-      table.boolean('terms')
-
-      table.timestamp('created_at')
-      table.timestamp('updated_at')
-    })
+      table.timestamp('created_at').defaultTo(this.now()).notNullable();
+      table.timestamp('updated_at').defaultTo(this.now()).nullable();
+    });
   }
 
   async down() {
-    this.schema.dropTable(this.tableName)
+    this.schema.dropTable(this.tableName);
   }
 }

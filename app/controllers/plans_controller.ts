@@ -1,101 +1,201 @@
-import Plan from '#models/plan'
-import { createPlanValidator, updatePlanValidator } from '#validators/plan'
-import type { HttpContext } from '@adonisjs/core/http'
+import type { HttpContext } from '@adonisjs/core/http';
+import Plan from '#models/plan';
+import Profile from '#models/profile';
+import Diet from '#models/diet';
+import Goal from '#models/goal';
+import MealLog from '#models/meal_log';
+import ExerciseLog from '#models/exercise_log';
+import { createPlanValidator, updatePlanValidator } from '#validators/plan';
 
 export default class PlansController {
-  /**
-   * @index
-   *
-   * @summary Get all plans
-   * @description Get all plans for the user
-   *
-   * @paramQuery page {number} - Page number
-   * @paramQuery per {number} - Number of plans per page
-   * @paramQuery sort - Sort by createdAt or updatedAt
-   * @paramQuery order - Order by asc or desc
-   *
-   * @responseBody 200 - <Plan>.paginated()
-   **/
-  async index({ request, inertia }: HttpContext) {
-    const { page = 1, per = 10, sort = 'createdAt', order = 'desc', ...filters } = request.qs()
+  public async index({ request, inertia, auth }: HttpContext) {
+    try {
+      const user = await auth.authenticate();
+      const { page = 1, per = 10, sort = 'createdAt', order = 'desc' } = request.qs();
 
-    const planQuery = Plan.filter(filters)
+      const plans = await Plan.query()
+        .where('user_id', user.id)
+        .preload('profile')
+        .preload('diet')
+        .preload('allergy')
+        .preload('goal')
+        .preload('challenge')
+        .preload('mealLog')
+        .orderBy(sort, order)
+        .paginate(page, per);
 
-    const plans = await planQuery.orderBy(sort, order).paginate(per, page)
-
-    return inertia.render('plans/index', {
-      plans,
-    })
+      return inertia.render('plans/index', { plans });
+    } catch (error) {
+      return inertia.render('errors/unauthorized', {
+        message: 'You must be logged in to view plans',
+      });
+    }
   }
 
-  /**
-   * @store
-   *
-   * @summary Store plan
-   * @description Create a new plan for the user
-   *
-   * @requestBody {"name": "", "details": "", "image": "", "meta": {}}
-   * @responseBody 200 - <Plan>
-   */
-  async store({ request, response }: HttpContext) {
-    const payload = await request.validateUsing(createPlanValidator)
+  public async store({ request, response, auth, inertia }: HttpContext) {
+    try {
+      const user = await auth.authenticate();
+      const profile = await Profile.findByOrFail('user_id', user.id);
 
-    const plan = await Plan.create(payload)
+      const payload = await request.validateUsing(createPlanValidator);
 
-    return response.json(plan)
+      await Plan.create({
+        userId: user.id,
+        profileId: profile.id,
+        ...payload,
+      });
+
+      return response.redirect().toRoute('plans.index');
+    } catch (error) {
+      return inertia.render('errors/unauthorized', {
+        message: 'You must be logged in to create a plan',
+      });
+    }
   }
 
-  /**
-   * @show
-   *
-   * @summary Get plan
-   * @description Get a single plan for the user
-   *
-   * @paramPath id - Plan id
-   *
-   * @responseBody 200 - <Plan>
-   */
-  async show({ params, response }: HttpContext) {
-    const plan = await Plan.findOrFail(params.id)
+  public async show({ params, inertia }: HttpContext) {
+    try {
+      const plan = await Plan.query()
+        .where('id', params.id)
+        .preload('profile')
+        .preload('diet')
+        .preload('allergy')
+        .preload('goal')
+        .preload('challenge')
+        .preload('mealLog')
+        .firstOrFail();
 
-    return response.json(plan)
+      return inertia.render('plans/show', { plan });
+    } catch (error) {
+      return inertia.render('errors/notFound', {
+        message: 'Plan not found',
+      });
+    }
   }
 
-  /**
-   * @update
-   *
-   * @summary Update plan
-   * @description Update an existing plan for the user
-   *
-   * @paramPath id - Plan id
-   *
-   * @requestBody {"name": "", "details": "", "image": "", "meta": {}}
-   * @responseBody 200 - <Plan>
-   */
-  async update({ request, response, params }: HttpContext) {
-    const plan = await Plan.findOrFail(params.id)
-    const payload = await request.validateUsing(updatePlanValidator)
+  public async update({ request, response, params, auth, inertia }: HttpContext) {
+    try {
+      await auth.authenticate();
+      const plan = await Plan.findOrFail(params.id);
+      const payload = await request.validateUsing(updatePlanValidator);
 
-    await plan.merge(payload).save()
+      plan.merge(payload);
+      await plan.save();
 
-    return response.json(plan)
+      return response.redirect().toRoute('plans.index');
+    } catch (error) {
+      return inertia.render('errors/unauthorized', {
+        message: 'You must be logged in to update a plan',
+      });
+    }
   }
 
-  /**
-   * @destroy
-   *
-   * @summary Delete plan
-   * @description Delete an existing plan for the user
-   *
-   * @paramPath id - Plan id
-   *
-   * @responseBody 200 - <Plan>
-   */
-  async destroy({ params, response }: HttpContext) {
-    const plan = await Plan.findOrFail(params.id)
+  public async destroy({ params, response, inertia }: HttpContext) {
+    try {
+      const plan = await Plan.findOrFail(params.id);
+      await plan.delete();
 
-    await plan.delete()
+      return response.redirect().toRoute('plans.index');
+    } catch (error) {
+      return inertia.render('errors/notFound', {
+        message: 'Plan not found',
+      });
+    }
+  }
 
-    return response.json({ message: 'Plan deleted successfully' })
+  public async analyzeMealLogsAgainstPlan({ auth, inertia }: HttpContext) {
+    try {
+      const user = await auth.authenticate();
+      const diet = await Diet.query().where('user_id', user.id).firstOrFail();
+      const goal = await Goal.query().where('user_id', user.id).firstOrFail();
+      const mealLogs = await MealLog.query()
+        .where('user_id', user.id)
+        .where('date', new Date())
+        .exec();
+
+      const totalCalories = mealLogs.reduce((sum, log) => sum + log.calories, 0);
+      const totalProteins = mealLogs.reduce((sum, log) => sum + log.proteins, 0);
+      const totalCarbs = mealLogs.reduce((sum, log) => sum + log.carbs, 0);
+      const totalFats = mealLogs.reduce((sum, log) => sum + log.fats, 0);
+
+      const targetCalories = goal.targetCaloricIntake || 0;
+      const targetProteins = diet.proteins ?? 0;
+      const targetCarbs = diet.carbs ?? 0;
+      const targetFats = diet.fats ?? 0;
+
+      const progress = {
+        calories: (totalCalories / targetCalories) * 100 || 0,
+        proteins: (totalProteins / targetProteins) * 100 || 0,
+        carbs: (totalCarbs / targetCarbs) * 100 || 0,
+        fats: (totalFats / targetFats) * 100 || 0,
+      };
+
+      const recommendations = [
+        `Your calorie intake is ${totalCalories} out of ${targetCalories} calories.`,
+        totalProteins > targetProteins ? 'You have exceeded your daily protein goal.' : 'Increase your protein intake to meet your goal.',
+        totalCarbs > targetCarbs ? 'You have exceeded your daily carb goal.' : 'Increase your carb intake to meet your goal.',
+        totalFats > targetFats ? 'You have exceeded your daily fat goal.' : 'Increase your fat intake to meet your goal.',
+      ];
+
+      return inertia.render('plans/analyze', {
+        dietPlan: diet,
+        goal: goal,
+        mealLogs: mealLogs,
+        totalCalories: totalCalories,
+        totalProteins: totalProteins,
+        totalCarbs: totalCarbs,
+        totalFats: totalFats,
+        targetCalories: targetCalories,
+        targetProteins: targetProteins,
+        targetCarbs: targetCarbs,
+        targetFats: targetFats,
+        progress: progress,
+        recommendations: recommendations,
+      });
+    } catch (error) {
+      return inertia.render('errors/unauthorized', {
+        message: 'You must be logged in to analyze meal logs against your plan',
+      });
+    }
+  }
+
+  public async analyzeExerciseLogsAgainstPlan({ auth, inertia }: HttpContext) {
+    try {
+      const user = await auth.authenticate();
+      const goal = await Goal.query().where('user_id', user.id).firstOrFail();
+      const exerciseLogs = await ExerciseLog.query()
+        .where('user_id', user.id)
+        .where('goal_id', goal.id)
+        .where('date', new Date())
+        .exec();
+
+      const totalCaloriesBurnt = exerciseLogs.reduce((sum, log) => sum + log.caloriesBurnt, 0);
+      const totalDuration = exerciseLogs.reduce((sum, log) => sum + log.durationMinutes, 0);
+
+      const targetCaloriesBurnt = goal.targetCaloricDeficit || 0;
+
+      const progress = {
+        caloriesBurnt: (totalCaloriesBurnt / targetCaloriesBurnt) * 100 || 0,
+      };
+
+      const recommendations = [
+        `You have burnt ${totalCaloriesBurnt} calories today. Your target is ${targetCaloriesBurnt} calories.`,
+        `Consider increasing your exercise duration to meet your caloric deficit goals.`,
+      ];
+
+      return inertia.render('plans/analyzeExercise', {
+        goal: goal,
+        exerciseLogs: exerciseLogs,
+        totalCaloriesBurnt: totalCaloriesBurnt,
+        totalDuration: totalDuration,
+        targetCaloriesBurnt: targetCaloriesBurnt,
+        progress: progress,
+        recommendations: recommendations,
+      });
+    } catch (error) {
+      return inertia.render('errors/unauthorized', {
+        message: 'You must be logged in to analyze exercise logs against your plan',
+      });
+    }
   }
 }

@@ -2,100 +2,56 @@ import Allergy from '#models/allergy'
 import { createAllergyValidator, updateAllergyValidator } from '#validators/allergy'
 import type { HttpContext } from '@adonisjs/core/http'
 
-export default class AllergiesController {
-  /**
-   * @index
-   *
-   * @summary Get all allergies
-   * @description Get all allergies for the user
-   *
-   * @paramQuery page {number} - Page number
-   * @paramQuery per {number} - Number of allergies per page
-   * @paramQuery sort - Sort by createdAt or updatedAt
-   * @paramQuery order - Order by asc or desc
-   *
-   * @responseBody 200 - <Allergy>.paginated()
-   **/
-  async index({ request, inertia }: HttpContext) {
+export default class AllergiesInertiaController {
+  public async index({ request, inertia }: HttpContext) {
     const { page = 1, per = 10, sort = 'createdAt', order = 'desc', ...filters } = request.qs()
-
     const allergyQuery = Allergy.filter(filters)
+    const allergies = await allergyQuery.orderBy(sort, order).paginate(page, per)
 
-    const allergies = await allergyQuery.orderBy(sort, order).paginate(per, page)
-
-    return inertia.render('allergies/index', {
-      allergies,
-    })
+    return inertia.render('allergies/index', { allergies })
   }
 
-  /**
-   * @store
-   *
-   * @summary Store allergy
-   * @description Create a new allergy for the user
-   *
-   * @requestBody {"name": "", "details": "", "meta": {}}
-   * @responseBody 200 - <Allergy>
-   */
-  async store({ request, response }: HttpContext) {
+  public async show({ params, inertia }: HttpContext) {
+    const allergy = await Allergy.findOrFail(params.id)
+    return inertia.render('allergies/show', { allergy })
+  }
+
+  public async create({ inertia }: HttpContext) {
+    return inertia.render('allergies/create')
+  }
+
+  public async store({ request, response }: HttpContext) {
     const payload = await request.validateUsing(createAllergyValidator)
 
-    const allergy = await Allergy.create(payload)
+    // Assuming the model expects a single value for foodAllergiesIntolerances
+    const selectedAllergy = payload.foodAllergiesIntolerances[0]
 
-    return response.json(allergy)
+    await Allergy.create({ ...payload, foodAllergiesIntolerances: selectedAllergy })
+
+    return response.redirect().toRoute('allergies.index')
   }
 
-  /**
-   * @show
-   *
-   * @summary Get allergy
-   * @description Get a single allergy for the user
-   *
-   * @paramPath id - Allergy id
-   *
-   * @responseBody 200 - <Allergy>
-   */
-  async show({ params, response }: HttpContext) {
+  public async edit({ params, inertia }: HttpContext) {
     const allergy = await Allergy.findOrFail(params.id)
-
-    return response.json(allergy)
+    return inertia.render('allergies/edit', { allergy })
   }
 
-  /**
-   * @update
-   *
-   * @summary Update allergy
-   * @description Update an existing allergy for the user
-   *
-   * @paramPath id - Allergy id
-   *
-   * @requestBody {"name": "", "details": "", "meta": {}}
-   * @responseBody 200 - <Allergy>
-   */
-  async update({ request, response, params }: HttpContext) {
+  public async update({ request, response, params }: HttpContext) {
     const allergy = await Allergy.findOrFail(params.id)
     const payload = await request.validateUsing(updateAllergyValidator)
 
-    await allergy.merge(payload).save()
+    // Assuming the model expects a single value for foodAllergiesIntolerances
+    const selectedAllergy = payload.foodAllergiesIntolerances?.[0]
 
-    return response.json(allergy)
+    await allergy.merge({ ...payload, foodAllergiesIntolerances: selectedAllergy }).save()
+
+    return response.redirect().toRoute('allergies.index')
   }
 
-  /**
-   * @destroy
-   *
-   * @summary Delete allergy
-   * @description Delete an existing allergy for the user
-   *
-   * @paramPath id - Allergy id
-   *
-   * @responseBody 200 - <Allergy>
-   */
-  async destroy({ params, response }: HttpContext) {
+  public async destroy({ params, response }: HttpContext) {
     const allergy = await Allergy.findOrFail(params.id)
-
     await allergy.delete()
 
-    return response.json({ message: 'Allergy deleted successfully' })
+    return response.redirect().toRoute('allergies.index')
   }
 }

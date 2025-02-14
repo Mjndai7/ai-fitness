@@ -1,6 +1,6 @@
 import Diet from '#models/diet';
 import User from '#models/user';
-import { validateCreate, validateUpdate } from '#validators/diet';
+import { dietValidator, updateDietValidator } from '#validators/diet';
 import type { HttpContext } from '@adonisjs/core/http';
 
 export default class DietsController {
@@ -33,7 +33,7 @@ export default class DietsController {
 
       return response.json({ user });
     } else {
-      const payload = await validateCreate(request.body());
+      const payload = await dietValidator.validate(request.body());
       const diet = await Diet.create(payload);
 
       return response.status(201).json({ diet });
@@ -66,7 +66,7 @@ export default class DietsController {
       return response.json({ user });
     } else {
       const diet = await Diet.findOrFail(params.id);
-      const payload = await validateUpdate(request.body());
+      const payload = await updateDietValidator.validate(request.body());
 
       await diet.merge(payload).save();
       return response.json({ diet });

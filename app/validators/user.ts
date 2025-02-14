@@ -1,73 +1,48 @@
-import vine from '@vinejs/vine';
+// app/Validators/user_validator.ts
+import vine from '@vinejs/vine'
 
-/**
- * Validates the user registration action
- */
-export const registerUserValidator = vine.compile(
-  vine.object({
-    firstName: vine.string().trim(),
-    lastName: vine.string().trim().optional(),
-    email: vine.string().trim().email(), // Ensures email is valid
-    whatsapp: vine.string().trim(), // Basic string validation; detailed validation in the controller
-    gender: vine.enum(['male', 'female', 'other']),
-    dob: vine.string().trim(), // Consider using vine.date() if possible
-    userNs: vine.string().trim().optional(),
-    primaryGoal: vine.string().trim().optional(),
-    currentWeight: vine.string().trim().optional(),
-    targetWeight: vine.string().trim().optional(),
-    height: vine.string().trim().optional(),
-    activityLevel: vine.string().trim().optional(),
-    nutritionChallenge: vine.string().trim().optional(),
-    dietaryPreference: vine.string().trim().optional(),
-    foodAllergiesIntolerances: vine.string().trim().optional(),
-    myBuddyRefer: vine.string().trim().optional(),
-  })
-);
+// Reusable validation helpers
+const phoneRegex = /^[+]?[(]?[0-9]{1,4}[)]?[-\s./0-9]{6,14}$/
+const referralSources = [
+  'social media',
+  'community chat/forum',
+  'search engine',
+  'referral',
+  'other'
+] as const
 
-/**
- * Validates the user's creation action
- */
 export const createUserValidator = vine.compile(
   vine.object({
-    firstName: vine.string().trim(),
-    lastName: vine.string().trim().optional(),
-    email: vine.string().trim().email(),
-    whatsapp: vine.string().trim(), // Basic string validation; detailed validation in the controller
-    gender: vine.enum(['male', 'female', 'other']),
-    dob: vine.string().trim(),
-    userNs: vine.string().trim().optional(),
-    primaryGoal: vine.string().trim().optional(),
-    currentWeight: vine.string().trim().optional(),
-    targetWeight: vine.string().trim().optional(),
-    height: vine.string().trim().optional(),
-    activityLevel: vine.string().trim().optional(),
-    nutritionChallenge: vine.string().trim().optional(),
-    dietaryPreference: vine.string().trim().optional(),
-    foodAllergiesIntolerances: vine.string().trim().optional(),
-    myBuddyRefer: vine.string().trim().optional(),
+    firstName: vine.string().trim().minLength(2).maxLength(50),
+    lastName: vine.string().trim().minLength(2).maxLength(50),
+    email: vine
+      .string()
+      .trim()
+      .email()
+      .unique(async (db, value) => !(await db.from('users').where('email', value).first())),
+    whatsapp: vine
+      .string()
+      .trim()
+      .regex(phoneRegex)
+      .unique(async (db, value) => !(await db.from('users').where('whatsapp', value).first())),
+    gender: vine.enum(['male', 'female']),
+    myBuddyReferrer: vine.enum(referralSources),
+    termsAccepted: vine.boolean().optional(),
+    privacyPolicyAccepted: vine.boolean().optional(),
+    dob: vine.date({ formats: ['yyyy-MM-dd'] }).nullable().optional(),
+    userNs: vine.string().nullable().optional()
   })
-);
+)
 
-/**
- * Validates the user's update action
- */
 export const updateUserValidator = vine.compile(
   vine.object({
-    firstName: vine.string().trim().optional(),
-    lastName: vine.string().trim().optional(),
-    email: vine.string().trim().email().optional(), // Allow optional for updates
-    whatsapp: vine.string().trim(), // Basic string validation; detailed validation in the controller
-    gender: vine.enum(['male', 'female', 'other']).optional(),
-    dob: vine.string().trim().optional(),
-    userNs: vine.string().trim().optional(),
-    primaryGoal: vine.string().trim().optional(),
-    currentWeight: vine.string().trim().optional(),
-    targetWeight: vine.string().trim().optional(),
-    height: vine.string().trim().optional(),
-    activityLevel: vine.string().trim().optional(),
-    nutritionChallenge: vine.string().trim().optional(),
-    dietaryPreference: vine.string().trim().optional(),
-    foodAllergiesIntolerances: vine.string().trim().optional(),
-    myBuddyRefer: vine.string().trim().optional(),
+    firstName: vine.string().trim().minLength(2).maxLength(50).optional(),
+    lastName: vine.string().trim().minLength(2).maxLength(50).optional(),
+    email: vine.string().trim().email().optional(),
+    whatsapp: vine.string().trim().regex(phoneRegex).optional(),
+    gender: vine.enum(['male', 'female']).optional(),
+    myBuddyReferrer: vine.enum(referralSources).optional(),
+    dob: vine.date({ formats: ['yyyy-MM-dd'] }).nullable().optional(),
+    userNs: vine.string().nullable().optional()
   })
-);
+)

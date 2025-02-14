@@ -1,31 +1,45 @@
-import { BaseSchema } from '@adonisjs/lucid/schema'
+// Diets table
+import { BaseSchema } from '@adonisjs/lucid/schema';
 
 export default class extends BaseSchema {
-  protected tableName = 'diets'
+  protected tableName = 'diets';
 
   async up() {
     this.schema.createTable(this.tableName, (table) => {
-      table.increments('id')
-
-      // Meal Information
-      table.string('name', 255).notNullable()
-      table.enum('meal_type', ['breakfast', 'lunch', 'dinner', 'snack']).notNullable()
-      table.date('day').notNullable();  // Date meal is taken
-      table.integer('calories').notNullable()
-      table.integer('proteins').nullable()
-      table.integer('carbs').nullable()
-
-      table.string('details', 255).nullable()
-
-      // Add water_intake column (in number of cups)
-      table.integer('water_intake').defaultTo(8).notNullable()  // Default is 8 cups
-
-      table.timestamp('created_at')
-      table.timestamp('updated_at')
-    })
+      table.increments('id');
+      table.string('name', 255).notNullable();
+      table.string('details', 255).nullable();     
+      table.enum('meal_type', ['breakfast', 'lunch', 'dinner', 'snack']).notNullable();
+      table.date('day').notNullable();
+      table.integer('calories').notNullable();
+      table.integer('proteins').nullable();
+      table.integer('carbs').nullable();
+      table.integer('fats').nullable();
+      table.enum('nutrition_challenge', [
+        'weight loss',
+        'muscle gain',
+        'maintain weight',
+        'increase fiber',
+        'low sodium',
+        'low sugar',
+        'increase iron'
+      ]).notNullable();
+      table.enum('dietary_preference', [
+        'balance diet',
+        'lowcarb',
+        'high protein',
+        'vegetarian',
+        'vegan',
+        'paleo',
+        'keto'
+      ]).notNullable();
+      table.integer('water_intake').defaultTo(8).notNullable();
+      table.timestamp('created_at').defaultTo(this.now()).notNullable();
+      table.timestamp('updated_at').defaultTo(this.now()).nullable();
+    });
   }
 
   async down() {
-    this.schema.dropTable(this.tableName)
+    this.schema.dropTable(this.tableName);
   }
 }

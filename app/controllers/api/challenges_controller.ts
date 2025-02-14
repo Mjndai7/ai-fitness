@@ -37,7 +37,7 @@ export default class ChallengesController {
       const challengeData = {
         name: payload.name,
         details: payload.details,
-        exerciseType: payload.exerciseType,
+        exerciseType: payload.preferredExercise,
         bodyPart: payload.bodyPart,
         duration: payload.duration,
         scheduledDay: payload.scheduledDay ? DateTime.fromISO(payload.scheduledDay) : null,

@@ -1,45 +1,54 @@
-import { DateTime } from 'luxon'
-import { BaseModel, column } from '@adonisjs/lucid/orm'
-import { compose } from '@adonisjs/core/helpers'
-import { Filterable } from 'adonis-lucid-filter'
-import GoalFilter from './filters/goal_filter.js'
+import { DateTime } from 'luxon';
+import { BaseModel, column, manyToMany } from '@adonisjs/lucid/orm';
+import { compose } from '@adonisjs/core/helpers';
+import { Filterable } from 'adonis-lucid-filter';
+import GoalFilter from './filters/goal_filter.js';
+import User from './user.js';
+import type { ManyToMany } from '@adonisjs/lucid/types/relations';
 
 export default class Goal extends compose(BaseModel, Filterable) {
-  static $filter = () => GoalFilter
+  static $filter = () => GoalFilter;
 
   @column({ isPrimary: true })
-  declare id: number
+  declare id: number;
 
   @column()
-  declare name: string
+  declare category: 'diet' | 'challenge';
 
   @column()
-  declare goalCategory: 'diets' | 'challenges'
+  declare dietId: number | null;
 
   @column()
-  declare goalDetails: string | null
+  declare challengeId: number | null;
 
   @column()
-  declare image: object | null
+  declare primaryFocus: 'lose weight' | 'build muscle' | 'keep fit';
 
   @column()
-  declare timeTaken: number | null
+  declare targetCaloricIntake: number | null;
 
   @column()
-  declare targetCalories: number | null
+  declare targetCaloricDeficit: number | null;
 
   @column()
-  declare currentCalories: number | null
+  declare targetReps: number | null;
 
   @column()
-  declare targetCaloriesBurnt: number | null
+  declare targetDistanceKm: number | null;
 
   @column()
-  declare targetRepsDistance: number | null
+  declare timeframeDays: number | null;
 
   @column.dateTime({ autoCreate: true })
-  declare createdAt: DateTime
+  declare createdAt: DateTime;
 
   @column.dateTime({ autoCreate: true, autoUpdate: true })
-  declare updatedAt: DateTime
+  declare updatedAt: DateTime;
+
+  // Many-to-Many Relationship with Users
+  @manyToMany(() => User, {
+    pivotTable: 'user_goals',
+    pivotTimestamps: true
+  })
+  declare users: ManyToMany<typeof User>;
 }

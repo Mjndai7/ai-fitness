@@ -23,7 +23,7 @@ export default class CombinedController {
       const challengeQuery = Challenge.filter(filters);
       const challenges = await challengeQuery.orderBy(sort, order).paginate(page, per);
       return inertia.render('components/Exercise/ExerciseSchedule', { challenges });
-    }
+    } 
   }
 
   /**

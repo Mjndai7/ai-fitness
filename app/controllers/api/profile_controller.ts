@@ -26,21 +26,40 @@ export default class ProfilesController {
 
     return response.json(profile)
   }
+  async update({ request, response, params, auth }: HttpContext) {
+    try {
+      const profile = await Profile.findOrFail(params.id);
 
-  async update({ request, response, params }: HttpContext) {
-    const profile = await Profile.findOrFail(params.id)
-    const payload = await request.validateUsing(updateProfileValidator)
+      // Authorization check: ensure the authenticated user is the owner of the profile
+      if (profile.userId !== auth.user?.id) {
+        return response.status(403).json({ message: 'Unauthorized access' });
+      }
 
-    await profile.merge(payload).save()
+      const payload = await request.validateUsing(updateProfileValidator);
 
-    return response.json(profile)
+      profile.merge(payload);
+      await profile.save();
+
+      return response.json(profile);
+    } catch (error) {
+      return response.status(404).json({ message: 'Profile not found' });
+    }
   }
 
-  async destroy({ params, response }: HttpContext) {
-    const profile = await Profile.findOrFail(params.id)
+  async destroy({ params, response, auth }: HttpContext) {
+    try {
+      const profile = await Profile.findOrFail(params.id);
 
-    await profile.delete()
+      // Authorization check: ensure the authenticated user is the owner of the profile
+      if (profile.userId !== auth.user?.id) {
+        return response.status(403).json({ message: 'Unauthorized access' });
+      }
 
-    return response.json({ message: 'Profile deleted successfully' })
+      await profile.delete();
+
+      return response.json({ message: 'Profile deleted successfully' });
+    } catch (error) {
+      return response.status(404).json({ message: 'Profile not found' });
+    }
   }
 }
