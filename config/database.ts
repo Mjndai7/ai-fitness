@@ -1,5 +1,5 @@
-import env from '#start/env'
-import { defineConfig } from '@adonisjs/lucid'
+import env from '#start/env';
+import { defineConfig } from '@adonisjs/lucid';
 
 const dbConfig = defineConfig({
   connection: 'postgres',
@@ -13,6 +13,10 @@ const dbConfig = defineConfig({
         password: env.get('DB_PASSWORD'),
         database: env.get('DB_DATABASE'),
       },
+      pool: {
+        min: 2, // Minimum number of connections in the pool
+        max: 10, // Maximum number of connections in the pool
+      },
       migrations: {
         naturalSort: true,
         paths: ['database/migrations'],
@@ -20,6 +24,6 @@ const dbConfig = defineConfig({
       debug: env.get('DB_DEBUG', false),
     },
   },
-})
+});
 
-export default dbConfig
+export default dbConfig;

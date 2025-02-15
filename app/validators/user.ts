@@ -9,7 +9,7 @@ const referralSources = [
   'search engine',
   'referral',
   'other'
-] as const
+] as const;
 
 export const createUserValidator = vine.compile(
   vine.object({
@@ -29,7 +29,7 @@ export const createUserValidator = vine.compile(
     myBuddyReferrer: vine.enum(referralSources),
     termsAccepted: vine.boolean().optional(),
     privacyPolicyAccepted: vine.boolean().optional(),
-    dob: vine.date({ formats: ['yyyy-MM-dd'] }).nullable().optional(),
+    dob: vine.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(), // Validate as a string in 'YYYY-MM-DD' format
     userNs: vine.string().nullable().optional()
   })
 )
@@ -42,7 +42,7 @@ export const updateUserValidator = vine.compile(
     whatsapp: vine.string().trim().regex(phoneRegex).optional(),
     gender: vine.enum(['male', 'female']).optional(),
     myBuddyReferrer: vine.enum(referralSources).optional(),
-    dob: vine.date({ formats: ['yyyy-MM-dd'] }).nullable().optional(),
+    dob: vine.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(), // Validate as a string in 'YYYY-MM-DD' format
     userNs: vine.string().nullable().optional()
   })
 )

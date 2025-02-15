@@ -9,7 +9,7 @@ const yesNoOptions = ['yes', 'no'] as const;
  */
 export const createProfileValidator = vine.compile(
   vine.object({
-    userId: vine.number(),
+    userId: vine.number().optional(),
     currentWeight: vine.number().min(0).optional(),
     targetWeight: vine.number().min(0).optional(),
     age: vine.number().min(0).nullable(),

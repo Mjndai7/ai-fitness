@@ -1,20 +1,16 @@
-import path from 'node:path'
-import url from 'node:url'
+import path from 'node:path';
+import url from 'node:url';
 
 export default {
   path: path.dirname(url.fileURLToPath(import.meta.url)) + '/../', // for AdonisJS v6
-  title: 'Foo', // use info instead
-  version: '1.0.0', // use info instead
-  description: '', // use info instead
-  tagIndex: 3,
   info: {
     title: 'API docs',
     version: '1.0.0',
     description: 'Elloe MyBuddy API documentation',
   },
+  tagIndex: 3,
   snakeCase: true,
-
-  debug: false, // set to true, to get some useful debug output
+  debug: true, // Enable debug output
   ignore: ['/swagger', '/api-docs', '/calendar', '/messages', '/weight'],
   preferredPutPatch: 'PUT', // if PUT/PATCH are provided for the same route, prefer PUT
   common: {
@@ -26,4 +22,4 @@ export default {
   defaultSecurityScheme: 'BearerAuth', // optional
   persistAuthorization: true, // persist authorization between reloads on the swagger page
   showFullPath: false, // the path displayed after endpoint summary
-}
+};

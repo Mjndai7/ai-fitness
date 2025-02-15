@@ -40,16 +40,14 @@ export default class RegisterController {
           return response.status(400).json({ message: 'Invalid phone number format. Please include a valid country code.' });
         }
 
-        // Convert the dob to a DateTime object if it's a valid date
-        let dob: DateTime | null = null;
-        if (userPayload.dob) {
-          if (userPayload.dob instanceof Date) {
-            dob = DateTime.fromJSDate(userPayload.dob);
-          } else if (typeof userPayload.dob === 'string') {
-            dob = DateTime.fromISO(userPayload.dob);
-          }
-        }
-
+// Convert the dob to a DateTime object if it's a valid date
+let dob: DateTime | null = null;
+if (userPayload.dob) {
+  dob = DateTime.fromISO(userPayload.dob);
+  if (!dob.isValid) {
+    return response.status(400).json({ message: 'Invalid date format for dob' });
+  }
+}
         // Create user
         const user = await User.create({
           firstName: userPayload.firstName,
@@ -76,20 +74,19 @@ export default class RegisterController {
           notes: profilePayload.notes,
         });
 
-        // Attach allergies
-        if (allergyPayload.foodAllergiesIntolerances && allergyPayload.foodAllergiesIntolerances.length > 0) {
-          const allergies = await Allergy.query().whereIn('foodAllergiesIntolerances', allergyPayload.foodAllergiesIntolerances);
-          await user.related('allergies').attach(allergies.map((allergy) => allergy.id));
-        }
-
+        // Attach a single allergy
+            if (allergyPayload.foodAllergiesIntolerances) {
+              const allergies = await Allergy.query().where('foodAllergiesIntolerances', allergyPayload.foodAllergiesIntolerances);
+              await user.related('allergies').attach(allergies.map((allergy) => allergy.id));
+            }
         // Attach diets
-        if (dietPayload.nutritionChallenges && dietPayload.nutritionChallenges.length > 0) {
-          const challenges = await Diet.query().whereIn('name', dietPayload.nutritionChallenges);
+        if (dietPayload.nutritionChallenges) {
+          const challenges = await Diet.query().where('nutritionChallenge', dietPayload.nutritionChallenges);
           await user.related('diets').attach(challenges.map((challenge) => challenge.id));
         }
 
-        if (dietPayload.dietaryPreferences && dietPayload.dietaryPreferences.length > 0) {
-          const preferences = await Diet.query().whereIn('name', dietPayload.dietaryPreferences);
+        if (dietPayload.dietaryPreferences) {
+          const preferences = await Diet.query().where('dietaryPreference', dietPayload.dietaryPreferences);
           await user.related('diets').attach(preferences.map((preference) => preference.id));
         }
 

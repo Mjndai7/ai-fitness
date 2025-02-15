@@ -80,20 +80,20 @@ router.group(() => {
 
   // Challenges Controller Routes
   router.group(() => {
-    router.get('', '#controllers/combined_controller.index').as('challenges.index');
-    router.post('', '#controllers/combined_controller.store').as('challenges.store');
-    router.get(':id', '#controllers/combined_controller.show').as('challenges.show');
-    router.put(':id', '#controllers/combined_controller.update').as('challenges.update');
-    router.delete(':id', '#controllers/combined_controller.destroy').as('challenges.destroy');
+    router.get('', '#controllers/challenges_controller.index').as('challenges.index');
+    router.post('', '#controllers/challenges_controller.store').as('challenges.store');
+    router.get(':id', '#controllers/challenges_controller.show').as('challenges.show');
+    router.put(':id', '#controllers/challenges_controller.update').as('challenges.update');
+    router.delete(':id', '#controllers/challenges_controller.destroy').as('challenges.destroy');
   }).prefix('challenges');
 
   // User-specific Challenges Routes
   router.group(() => {
-    router.get('challenges', '#controllers/combined_controller.index').as('users.challenges.index');
-    router.post('challenges', '#controllers/combined_controller.store').as('users.challenges.store');
-    router.get('challenges/:id', '#controllers/combined_controller.show').as('users.challenges.show');
-    router.put('challenges/:id', '#controllers/combined_controller.update').as('users.challenges.update');
-    router.delete('challenges/:id', '#controllers/combined_controller.destroy').as('users.challenges.destroy');
+    router.get('challenges', '#controllers/challenges_controller.index').as('users.challenges.index');
+    router.post('challenges', '#controllers/challenges_controller.store').as('users.challenges.store');
+    router.get('challenges/:id', '#controllers/challenges_controller.show').as('users.challenges.show');
+    router.put('challenges/:id', '#controllers/challenges_controller.update').as('users.challenges.update');
+    router.delete('challenges/:id', '#controllers/challenges_controller.destroy').as('users.challenges.destroy');
   }).prefix('users/:userId');
 
   // Other routes

@@ -18,7 +18,7 @@ const allergyTypes = [
  */
 export const createAllergyValidator = vine.compile(
   vine.object({
-    foodAllergiesIntolerances: vine.array(vine.enum(allergyTypes))
+    foodAllergiesIntolerances: vine.enum(allergyTypes)
   })
 );
 
@@ -27,6 +27,6 @@ export const createAllergyValidator = vine.compile(
  */
 export const updateAllergyValidator = vine.compile(
   vine.object({
-    foodAllergiesIntolerances: vine.array(vine.enum(allergyTypes)).optional()
+    foodAllergiesIntolerances: vine.enum(allergyTypes)
   })
 );
