@@ -27,15 +27,18 @@ router.group(() => {
     router.any('', '#controllers/register_controller.index');
   }).prefix('register');
 
- 
 }).use(middleware.guest());
 
 router.get('/', '#controllers/home_controller.index');
 
 // Authenticated Routes
 router.group(() => {
-
-
+  // Users Controller Routes for Inertia
+  router.group(() => {
+    router.get('me', '#controllers/users_controller.me').as('users.me');
+    router.put('me', '#controllers/users_controller.updateMe').as('users.updateMe');
+    router.delete('me', '#controllers/users_controller.destroy').as('users.destroy');
+  }).prefix('users');
 
   router.group(() => {
     router.get('', '#controllers/settings_controller.index').as('settings.index');

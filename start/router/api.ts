@@ -1,145 +1,92 @@
-import { middleware } from '#start/kernel';
-import router from '@adonisjs/core/services/router';
+import { middleware } from '#start/kernel'
+import router from '@adonisjs/core/services/router'
 
-router.group(() => {
-  // Auth Routes
-  router
-    .group(() => {
-      router.get('csrf-token', '#controllers/api/auth_controller.csrfToken').as('csrf.token'); // CSRF Token Route
-      router.post('register', '#controllers/api/auth_controller.register').as('auth.register');
-      router.post('otp', '#controllers/api/auth_controller.otp').as('auth.otp');
-      router.post('login', '#controllers/api/auth_controller.store').as('auth.login');
-    })
-    .prefix('auth');
+router
+  .group(() => {
+    // Auth routes
+    router
+      .group(() => {
+        router.get('csrf-token', '#controllers/api/auth_controller.csrfToken').as('csrfToken')
+        router.post('register', '#controllers/api/auth_controller.register').as('register')
+        router.post('otp', '#controllers/api/auth_controller.otp').as('otp')
+        router.post('login', '#controllers/api/auth_controller.store').as('login')
+      })
+      .prefix('auth')
+      .as('auth')
 
-  // Activity Routes
-  router
-    .group(() => {
-      router
-        .resource('activity', '#controllers/api/activities_controller')
-        .apiOnly()
-        .as('activity');
-    })
-    .use(
-      middleware.auth({
-        guards: ['web', 'api']
-      })
-    )
+    // Authenticated routes
+    router
+      .group(() => {
+        // Users
+        router
+          .group(() => {
+            router.get('me', '#controllers/api/users_controller.me').as('users.me')
+            router.put('me', '#controllers/api/users_controller.updateMe').as('users.updateMe')
+            router.delete('me', '#controllers/api/users_controller.destroy').as('users.destroy')
+          })
+          .prefix('users')
+          .as('users')
 
-    
-  // Diets Routes
-  router
-    .group(() => {
-      router
-        .resource('diets', '#controllers/api/diets_controller')
-        .apiOnly()
-        .as('diets');
-    })
-    .use(
-      middleware.auth({
-        guards: ['web', 'api']
-      })
-    )
+        // Activities
+        router
+          .resource('activity', '#controllers/api/activities_controller')
+          .apiOnly()
+          .as('activity')
 
-   
-  // User-Specific Diets API Routes
-  router
-    .group(() => {
-      router.get('users/:userId/diets', '#controllers/api/diets_controller.index').as('userDiets.index');
-      router.post('users/:userId/diets', '#controllers/api/diets_controller.store').as('userDiets.store');
-      router.get('users/:userId/diets/:id', '#controllers/api/diets_controller.show').as('userDiets.show');
-      router.put('users/:userId/diets/:id', '#controllers/api/diets_controller.update').as('userDiets.update');
-      router.delete('users/:userId/diets/:id', '#controllers/api/diets_controller.destroy').as('userDiets.destroy');
-    })
-    .use(
-      middleware.auth({
-        guards: ['web', 'api']
-      })
-    )
-   
-  // Goal Routes
-  router
-    .group(() => {
-      router
-        .resource('goals', '#controllers/api/goals_controller')
-        .apiOnly()
-        .as('goals');
-    })
-    .use(
-      middleware.auth({
-        guards: ['web', 'api']
-      })
-    )
+        // Diets
+        router
+          .group(() => {
+            router.resource('diets', '#controllers/api/diets_controller').apiOnly().as('global')
+            
+            // User diets with custom param name
+            router.resource('users.diets', '#controllers/api/diets_controller')
+              .apiOnly()
+              .params({ users: 'userId' })
+              .as('userDiets')
+          })
+          .as('diets')
 
-  // User Goals Routes
-  router
-    .group(() => {
-      router.get('users/:user_id/goals', '#controllers/api/goals_controller.index').as('userGoals.index');
-      router.post('users/:user_id/goals', '#controllers/api/goals_controller.store').as('userGoals.store');
-      router.get('users/:user_id/goals/:id', '#controllers/api/goals_controller.show').as('userGoals.show');
-      router.put('users/:user_id/goals/:id', '#controllers/api/goals_controller.update').as('userGoals.update');
-      router.delete('users/:user_id/goals/:id', '#controllers/api/goals_controller.destroy').as('userGoals.destroy');
-    })
-    .use(
-      middleware.auth({
-        guards: ['web', 'api']
-      })
-    )
-  // Challenge Routes
-  router
-    .group(() => {
-      router
-        .resource('challenges', '#controllers/api/challenges_controller')
-        .apiOnly()
-        .as('challenges');
-    })
-    .use(
-      middleware.auth({
-        guards: ['web', 'api']
-      })
-    )
+        // Goals
+        router
+          .group(() => {
+            router.resource('goals', '#controllers/api/goals_controller').apiOnly().as('global')
+            
+            router.resource('users.goals', '#controllers/api/goals_controller')
+              .apiOnly()
+              .params({ users: 'userId' })
+              .as('userGoals')
+          })
+          .as('goals')
 
-  // User Challenge Routes
-  router
-    .group(() => {
-      router.get('users/:user_id/challenges', '#controllers/api/challenges_controller.index').as('userChallenges.index');
-      router.post('users/:user_id/challenges', '#controllers/api/challenges_controller.store').as('userChallenges.store');
-      router.get('users/:user_id/challenges/:id', '#controllers/api/challenges_controller.show').as('userChallenges.show');
-      router.put('users/:user_id/challenges/:id', '#controllers/api/challenges_controller.update').as('userChallenges.update');
-      router.delete('users/:user_id/challenges/:id', '#controllers/api/challenges_controller.destroy').as('userChallenges.destroy');
-    })
-    .use(
-      middleware.auth({
-        guards: ['web', 'api']
-      })
-    )
+        // Challenges
+        router
+          .group(() => {
+            router.resource('challenges', '#controllers/api/challenges_controller').apiOnly().as('global')
+            
+            router.resource('users.challenges', '#controllers/api/challenges_controller')
+              .apiOnly()
+              .params({ users: 'userId' })
+              .as('userChallenges')
+          })
+          .as('challenges')
 
-  // Settings Routes
-  router
-    .group(() => {
-      router
-        .resource('settings', '#controllers/api/settings_controller')
-        .only(['index', 'show', 'update'])
-        .as('settings');
-    })
-    .use(middleware.auth());
+        // Settings
+        router
+          .resource('settings', '#controllers/api/settings_controller')
+          .only(['index', 'show', 'update'])
+          .as('settings')
 
-  // Profile Routes
-  router
-    .group(() => {
-      router
-        .resource('profiles', '#controllers/api/profiles_controller')
-        .apiOnly()
-        .as('profiles');
-    })
-    .use(
-      middleware.auth({
-        guards: ['web', 'api']
-      })
-    )
-})
-.prefix('api/v1') // Version prefix for all API routes
-.as('api.v1');
+        // Profiles
+        router
+          .resource('profiles', '#controllers/api/profiles_controller')
+          .apiOnly()
+          .as('profiles')
+      })
+      .use(middleware.auth({ guards: ['web', 'api'] }))
+      .as('authenticated')
+  })
+  .prefix('api/v1')
+  .as('api.v1')
 
 // URLs for Postman Testing
 
@@ -147,6 +94,11 @@ router.group(() => {
 // POST /api/v1/auth/register
 // POST /api/v1/auth/otp
 // POST /api/v1/auth/login
+
+// User Routes
+// GET /api/v1/users/me
+// PUT /api/v1/users/me
+// DELETE /api/v1/users/me
 
 // Activity Routes
 // GET /api/v1/activity
