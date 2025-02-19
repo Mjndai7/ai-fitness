@@ -6,6 +6,7 @@ tmp
 # Sec
 .venv
 .env.local
+.env
 .env.production.local
 .env.development.local
 
