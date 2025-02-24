@@ -9,6 +9,7 @@ tmp
 .env
 .env.production.local
 .env.development.local
+venv
 
 # Frontend assets compiled code
 public/assets

@@ -13,7 +13,7 @@ export default class Goal extends compose(BaseModel, Filterable) {
   declare id: number;
 
   @column()
-  declare category: 'diet' | 'challenge';
+  declare category: 'diet' | 'challenge' | null;
 
   @column()
   declare dietId: number | null;
@@ -22,7 +22,7 @@ export default class Goal extends compose(BaseModel, Filterable) {
   declare challengeId: number | null;
 
   @column()
-  declare primaryFocus: 'lose weight' | 'build muscle' | 'keep fit';
+  declare primaryFocus: 'lose weight' | 'build muscle' | 'keep fit' | null;
 
   @column()
   declare targetCaloricIntake: number | null;

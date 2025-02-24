@@ -1,6 +1,9 @@
 import User from '#models/user';
 import Profile from '#models/profile';
 import Allergy from '#models/allergy';
+import User from '#models/user';
+import Profile from '#models/profile';
+import Allergy from '#models/allergy';
 import Diet from '#models/diet';
 import Challenge from '#models/challenge';
 import Goal from '#models/goal';
@@ -26,6 +29,9 @@ export default class RegisterController {
         const challengePayload = await request.validateUsing(createChallengeValidator);
         const goalPayload = await request.validateUsing(createGoalValidator);
 
+        // Log all incoming payloads (raw request body)
+        console.log('All incoming payloads:', request.all());
+
         // Validate phone numbers with country code
         const isValidPhoneNumber = (value: string): boolean => {
           try {
@@ -37,18 +43,23 @@ export default class RegisterController {
         };
 
         if (!isValidPhoneNumber(userPayload.whatsapp)) {
-          return response.status(400).json({ message: 'Invalid phone number format. Please include a valid country code.' });
+          return inertia.render('auth/register', {
+            errors: { whatsapp: 'Invalid phone number format. Please include a valid country code.' },
+          });
         }
 
-// Convert the dob to a DateTime object if it's a valid date
-let dob: DateTime | null = null;
-if (userPayload.dob) {
-  dob = DateTime.fromISO(userPayload.dob);
-  if (!dob.isValid) {
-    return response.status(400).json({ message: 'Invalid date format for dob' });
-  }
-}
-        // Create user
+        // Convert the dob to a DateTime object if it's a valid date
+        let dob: DateTime | null = null;
+        if (userPayload.dob) {
+          dob = DateTime.fromISO(userPayload.dob);
+          if (!dob.isValid) {
+            return inertia.render('auth/register', {
+              errors: { dob: 'Invalid date format for dob' },
+            });
+          }
+        }
+
+        // Create user and related entities
         const user = await User.create({
           firstName: userPayload.firstName,
           lastName: userPayload.lastName,
@@ -62,7 +73,7 @@ if (userPayload.dob) {
         });
 
         // Create profile
-        await Profile.create({
+        const profile = await Profile.create({
           userId: user.id,
           currentWeight: profilePayload.currentWeight,
           targetWeight: profilePayload.targetWeight,
@@ -74,43 +85,77 @@ if (userPayload.dob) {
           notes: profilePayload.notes,
         });
 
-        // Attach a single allergy
-            if (allergyPayload.foodAllergiesIntolerances) {
-              const allergies = await Allergy.query().where('foodAllergiesIntolerances', allergyPayload.foodAllergiesIntolerances);
-              await user.related('allergies').attach(allergies.map((allergy) => allergy.id));
-            }
-        // Attach diets
+        // Attach a single allergy (find or create)
+        let allergy = null;
+        if (allergyPayload.foodAllergiesIntolerances) {
+          allergy = await Allergy.findBy('foodAllergiesIntolerances', allergyPayload.foodAllergiesIntolerances);
+          if (!allergy) {
+            allergy = await Allergy.create({ foodAllergiesIntolerances: allergyPayload.foodAllergiesIntolerances });
+          }
+          await user.related('allergies').attach([allergy.id]);
+        }
+
+        // Attach a single nutrition challenge (find or create)
+        let nutritionChallenge = null;
         if (dietPayload.nutritionChallenges) {
-          const challenges = await Diet.query().where('nutritionChallenge', dietPayload.nutritionChallenges);
-          await user.related('diets').attach(challenges.map((challenge) => challenge.id));
+          nutritionChallenge = await Diet.findBy('nutritionChallenge', dietPayload.nutritionChallenges);
+          if (!nutritionChallenge) {
+            nutritionChallenge = await Diet.create({ nutritionChallenge: dietPayload.nutritionChallenges });
+          }
+          await user.related('diets').attach([nutritionChallenge.id]);
         }
 
+        // Attach a single dietary preference (find or create)
+        let dietaryPreference = null;
         if (dietPayload.dietaryPreferences) {
-          const preferences = await Diet.query().where('dietaryPreference', dietPayload.dietaryPreferences);
-          await user.related('diets').attach(preferences.map((preference) => preference.id));
+          dietaryPreference = await Diet.findBy('dietaryPreference', dietPayload.dietaryPreferences);
+          if (!dietaryPreference) {
+            dietaryPreference = await Diet.create({ dietaryPreference: dietPayload.dietaryPreferences });
+          }
+          await user.related('diets').attach([dietaryPreference.id]);
         }
 
-        // Attach challenges
+        // Attach challenges (find or create)
+        let challenge = null;
         if (challengePayload.preferredExercise) {
-          const exercises = await Challenge.query().where('preferredExercise', challengePayload.preferredExercise);
-          await user.related('challenges').attach(exercises.map((exercise) => exercise.id));
+          challenge = await Challenge.findBy('preferredExercise', challengePayload.preferredExercise);
+          if (!challenge) {
+            challenge = await Challenge.create({ preferredExercise: challengePayload.preferredExercise });
+          }
+          await user.related('challenges').attach([challenge.id]);
         }
 
-        // Attach goals
+        // Attach goals (find or create)
+        let goal = null;
         if (goalPayload.primaryFocus) {
-          const goals = await Goal.query().where('primaryFocus', goalPayload.primaryFocus);
-          await user.related('goals').attach(goals.map((goal) => goal.id));
+          goal = await Goal.findBy('primaryFocus', goalPayload.primaryFocus);
+          if (!goal) {
+            goal = await Goal.create({ primaryFocus: goalPayload.primaryFocus });
+          }
+          await user.related('goals').attach([goal.id]);
         }
 
-        // Log in the user
+        // Log in the user (optional, if you want immediate login)
         await auth.use('web').login(user);
 
-        // Redirect to a protected route
+        // Redirect to a protected route (e.g., dashboard)
         return response.redirect('/dashboard');
       } catch (error) {
-        return response.status(400).json({ message: 'Registration failed', error: error.messages });
+        if (error.messages) {
+          // Log validation errors and re-render the form with errors
+          console.error('Validation errors:', error.messages);
+          return inertia.render('auth/register', {
+            errors: error.messages,
+          });
+        }
+        // Handle other errors
+        console.error('Unexpected error:', error);
+        return inertia.render('auth/register', {
+          errors: { general: 'An unexpected error occurred during registration' },
+        });
       }
     } else {
+      // GET request: Render the registration form
       return inertia.render('auth/register');
     }
   }

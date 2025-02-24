@@ -13,13 +13,13 @@ export default class Challenge extends compose(BaseModel, Filterable) {
   declare id: number;
 
   @column()
-  declare name: string;
+  declare name: string | null;
 
   @column()
   declare details: string | null;
 
   @column()
-  declare preferredExercise: 'cardio' | 'strength training' | 'flexibility' | 'balance'
+  declare preferredExercise: 'cardio' | 'strength training' | 'flexibility' | 'balance' | null;
 
   @column()
   declare bodyPart: string | null;

@@ -6,10 +6,10 @@ export default class extends BaseSchema {
   async up() {
     this.schema.createTable(this.tableName, (table) => {
       table.increments('id');
-      table.enum('category', ['diet', 'challenge']).notNullable();
+      table.enum('category', ['diet', 'challenge']).nullable();
       table.integer('diet_id').unsigned().nullable().references('id').inTable('diets').onDelete('CASCADE');
       table.integer('challenge_id').unsigned().nullable().references('id').inTable('challenges').onDelete('CASCADE');
-      table.enum('primary_focus', ['lose weight', 'build muscle', 'keep fit']).notNullable();
+      table.enum('primary_focus', ['lose weight', 'build muscle', 'keep fit']).nullable();
       table.integer('target_caloric_intake').nullable();
       table.integer('target_caloric_deficit').nullable();
       table.integer('target_reps').nullable();

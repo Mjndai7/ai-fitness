@@ -27,6 +27,18 @@ router
           .prefix('users')
           .as('users')
 
+        // Allergies (New Routes Based on Second Change)
+        router
+          .group(() => {
+            router.get('allergies', '#controllers/api/allergies_controller.index').as('allergies.index')
+            router.post('allergies', '#controllers/api/allergies_controller.store').as('allergies.store')
+            router.get('allergies/show', '#controllers/api/allergies_controller.show').as('allergies.show')
+            router.put('allergies', '#controllers/api/allergies_controller.update').as('allergies.update')
+            router.delete('allergies', '#controllers/api/allergies_controller.destroy').as('allergies.destroy')
+          })
+          .prefix('users')
+          .as('allergies')
+
         // Activities
         router
           .resource('activity', '#controllers/api/activities_controller')
@@ -37,8 +49,6 @@ router
         router
           .group(() => {
             router.resource('diets', '#controllers/api/diets_controller').apiOnly().as('global')
-            
-            // User diets with custom param name
             router.resource('users.diets', '#controllers/api/diets_controller')
               .apiOnly()
               .params({ users: 'userId' })
@@ -50,7 +60,6 @@ router
         router
           .group(() => {
             router.resource('goals', '#controllers/api/goals_controller').apiOnly().as('global')
-            
             router.resource('users.goals', '#controllers/api/goals_controller')
               .apiOnly()
               .params({ users: 'userId' })
@@ -62,7 +71,6 @@ router
         router
           .group(() => {
             router.resource('challenges', '#controllers/api/challenges_controller').apiOnly().as('global')
-            
             router.resource('users.challenges', '#controllers/api/challenges_controller')
               .apiOnly()
               .params({ users: 'userId' })
@@ -88,7 +96,7 @@ router
   .prefix('api/v1')
   .as('api.v1')
 
-// URLs for Postman Testing
+// Updated URLs for Postman Testing
 
 // Auth Routes
 // POST /api/v1/auth/register
@@ -99,6 +107,13 @@ router
 // GET /api/v1/users/me
 // PUT /api/v1/users/me
 // DELETE /api/v1/users/me
+
+// Allergy Routes (New)
+// GET /api/v1/users/allergies - Fetch all allergies for the authenticated user
+// POST /api/v1/users/allergies - Add a new allergy association for the authenticated user
+// GET /api/v1/users/allergies/show?allergyName=dairy - Show a specific allergy for the authenticated user
+// PUT /api/v1/users/allergies?allergyName=dairy - Update an allergy association for the authenticated user
+// DELETE /api/v1/users/allergies?allergyName=dairy - Remove an allergy association for the authenticated user
 
 // Activity Routes
 // GET /api/v1/activity
@@ -129,11 +144,11 @@ router
 // DELETE /api/v1/goals/:id
 
 // User Goals Routes
-// GET /api/v1/users/:user_id/goals
-// POST /api/v1/users/:user_id/goals
-// GET /api/v1/users/:user_id/goals/:id
-// PUT /api/v1/users/:user_id/goals/:id
-// DELETE /api/v1/users/:user_id/goals/:id
+// GET /api/v1/users/:userId/goals
+// POST /api/v1/users/:userId/goals
+// GET /api/v1/users/:userId/goals/:id
+// PUT /api/v1/users/:userId/goals/:id
+// DELETE /api/v1/users/:userId/goals/:id
 
 // Challenge Routes
 // GET /api/v1/challenges
@@ -143,11 +158,11 @@ router
 // DELETE /api/v1/challenges/:id
 
 // User Challenge Routes
-// GET /api/v1/users/:user_id/challenges
-// POST /api/v1/users/:user_id/challenges
-// GET /api/v1/users/:user_id/challenges/:id
-// PUT /api/v1/users/:user_id/challenges/:id
-// DELETE /api/v1/users/:user_id/challenges/:id
+// GET /api/v1/users/:userId/challenges
+// POST /api/v1/users/:userId/challenges
+// GET /api/v1/users/:userId/challenges/:id
+// PUT /api/v1/users/:userId/challenges/:id
+// DELETE /api/v1/users/:userId/challenges/:id
 
 // Settings Routes
 // GET /api/v1/settings

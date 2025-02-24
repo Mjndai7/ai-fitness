@@ -13,14 +13,12 @@ export default class Diet extends compose(BaseModel, Filterable) {
   declare id: number;
 
   @column()
-  declare name: string;
-
+  declare name: string | null; // Nullable
   @column()
   declare details: string | null;
 
   @column()
-  declare mealType: 'breakfast' | 'lunch' | 'dinner' | 'snack';
-
+  declare mealType: 'breakfast' | 'lunch' | 'dinner' | 'snack' | null; // Nullable
   @column.date({
     prepare: (value: string | DateTime | null) =>
       value instanceof DateTime ? value.toISODate() : value ? DateTime.fromISO(value).toISODate() : null,
@@ -29,8 +27,8 @@ export default class Diet extends compose(BaseModel, Filterable) {
   declare day: DateTime | null;
 
   @column()
-  declare calories: number;
-
+  declare calories: number | null; // Nullable
+  
   @column()
   declare proteins: number | null;
 
@@ -41,14 +39,14 @@ export default class Diet extends compose(BaseModel, Filterable) {
   declare fats: number | null;
 
   @column()
-  declare nutritionChallenge: 'weight loss' | 'muscle gain' | 'maintain weight' | 'increase fiber' | 'low sodium' | 'low sugar' | 'increase iron';
-
+  declare nutritionChallenge: 'weight loss' | 'muscle gain' | 'maintain weight' | 'increase fiber' | 'low sodium' | 'low sugar' | 'increase iron' | null; // Nullable
+  
   @column()
-  declare dietaryPreference: 'balance diet' | 'lowcarb' | 'high protein' | 'vegetarian' | 'vegan' | 'paleo' | 'keto';
-
+  declare dietaryPreference: 'balance diet' | 'lowcarb' | 'high protein' | 'vegetarian' | 'vegan' | 'paleo' | 'keto' | null; // Nullable
+  
   @column()
-  declare waterIntake: number;
-
+  declare waterIntake: number | null;
+  
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime;
 

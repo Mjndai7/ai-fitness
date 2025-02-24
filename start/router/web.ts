@@ -26,7 +26,6 @@ router.group(() => {
   router.group(() => {
     router.any('', '#controllers/register_controller.index');
   }).prefix('register');
-
 }).use(middleware.guest());
 
 router.get('/', '#controllers/home_controller.index');
@@ -40,10 +39,22 @@ router.group(() => {
     router.delete('me', '#controllers/users_controller.destroy').as('users.destroy');
   }).prefix('users');
 
+  // Settings Controller Routes
   router.group(() => {
     router.get('', '#controllers/settings_controller.index').as('settings.index');
     router.get(':page', '#controllers/settings_controller.show').as('settings.show');
   }).prefix('settings').as('settings');
+
+  // Allergies Controller Routes 
+  router.group(() => {
+    router.get('', '#controllers/allergies_controller.index').as('allergies.index');
+    router.get('create', '#controllers/allergies_controller.create').as('allergies.create');
+    router.post('', '#controllers/allergies_controller.store').as('allergies.store');
+    router.get('show', '#controllers/allergies_controller.show').as('allergies.show'); // Uses ?allergyName=
+    router.get('edit', '#controllers/allergies_controller.edit').as('allergies.edit'); // Uses ?allergyName=
+    router.patch('update', '#controllers/allergies_controller.update').as('allergies.update'); // Uses ?allergyName=
+    router.delete('destroy', '#controllers/allergies_controller.destroy').as('allergies.destroy'); // Uses ?allergyName=
+  }).prefix('allergies');
 
   // Goals Controller Routes
   router.group(() => {
