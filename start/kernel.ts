@@ -8,9 +8,7 @@ import server from '@adonisjs/core/services/server'
 server.errorHandler(() => import('#exceptions/handler'))
 
 /**
- * The server middleware stack runs middleware on all the HTTP
- * requests, even if there is no route registered for
- * the request URL.
+ * Server middleware - runs on all HTTP requests
  */
 server.use([
   () => import('#middleware/container_bindings_middleware'),
@@ -18,28 +16,37 @@ server.use([
   () => import('@adonisjs/cors/cors_middleware'),
   () => import('@adonisjs/vite/vite_middleware'),
   () => import('@adonisjs/inertia/inertia_middleware'),
-  () => import('#middleware/forceJsonResponse'), // Ensures JSON response for API
+  () => import('#middleware/forceJsonResponse'),
 ])
 
 /**
- * The router middleware stack runs middleware on all the HTTP
- * requests with a registered route.
+ * Router middleware - runs only on routes with registered handlers
  */
 router.use([
+  // Global middleware for all routes
   () => import('@adonisjs/core/bodyparser_middleware'),
-  () => import('@adonisjs/session/session_middleware'),
-  () => import('@adonisjs/shield/shield_middleware'),
   () => import('@adonisjs/auth/initialize_auth_middleware'),
 ])
 
 /**
- * Named middleware collection must be explicitly assigned to
- * the routes or the routes group.
+ * Named middleware groups for specific route types
  */
 export const middleware = router.named({
+  // Web-specific middleware (session + CSRF)
+  web: [
+    () => import('@adonisjs/session/session_middleware'),
+    () => import('@adonisjs/shield/shield_middleware')
+  ],
+
+  // API-specific middleware (if any)
+  api: [
+    // Add API-specific middleware here if needed
+  ],
+
+  // Your existing named middleware
   roleOrPermission: () => import('adonis-lucid-permission/role_or_permission_middleware'),
   permission: () => import('adonis-lucid-permission/permission_middleware'),
   role: () => import('adonis-lucid-permission/role_middleware'),
   guest: () => import('#middleware/guest_middleware'),
-  auth: () => import('#middleware/auth_middleware'), // Ensure this imports the updated auth middleware
+  auth: () => import('#middleware/auth_middleware'),
 })

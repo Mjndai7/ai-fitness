@@ -8,12 +8,13 @@ export default class AllergiesController {
     const user = await auth.user as User;
     if (!user) {
       return inertia.render('auth/login', {
-        errors: { serverError: 'You must be logged in to view allergies.' }
+        errors: { serverError: 'You must be logged in to view allergies.' },
       });
     }
 
     const { page = 1, per = 10, sort = 'createdAt', order = 'desc' } = request.qs();
-    const allergies = await user.related('allergies')
+    const allergies = await user
+      .related('allergies')
       .query()
       .orderBy(sort, order)
       .paginate(page, per);
@@ -25,18 +26,18 @@ export default class AllergiesController {
     const user = await auth.user as User;
     if (!user) {
       return inertia.render('auth/login', {
-        errors: { serverError: 'You must be logged in to add an allergy.' }
+        errors: { serverError: 'You must be logged in to add an allergy.' },
       });
     }
 
     return inertia.render('allergies/create');
   }
 
-  public async store({ auth, request, inertia }: HttpContext) {
+  public async store({ auth, request, response, inertia }: HttpContext) {
     const user = await auth.user as User;
     if (!user) {
       return inertia.render('auth/login', {
-        errors: { serverError: 'You must be logged in to add an allergy.' }
+        errors: { serverError: 'You must be logged in to add an allergy.' },
       });
     }
 
@@ -49,31 +50,29 @@ export default class AllergiesController {
         allergy = await Allergy.create({ foodAllergiesIntolerances: allergyType });
       }
 
-      const alreadyAssociated = await user.related('allergies')
+      const alreadyAssociated = await user
+        .related('allergies')
         .query()
         .where('foodAllergiesIntolerances', allergyType)
         .first();
 
       if (alreadyAssociated) {
         return inertia.render('allergies/create', {
-          errors: { serverError: 'This allergy is already associated with your account.' }
+          errors: { serverError: 'This allergy is already associated with your account.' },
         });
       }
 
       await user.related('allergies').attach([allergy.id]);
 
-      return inertia.render('allergies/index', {
-        allergies: await user.related('allergies').query().paginate(1, 10),
-        flash: { success: 'Allergy added successfully.' }
-      });
+      return response.redirect('/allergies', { flash: { success: 'Allergy added successfully.' } });
     } catch (error) {
       if (error.code === 'E_VALIDATION_FAILURE') {
         return inertia.render('allergies/create', {
-          errors: error.messages
+          errors: error.messages,
         });
       }
       return inertia.render('allergies/create', {
-        errors: { serverError: 'Failed to add allergy: ' + error.message }
+        errors: { serverError: 'Failed to add allergy: ' + error.message },
       });
     }
   }
@@ -82,19 +81,20 @@ export default class AllergiesController {
     const user = await auth.user as User;
     if (!user) {
       return inertia.render('auth/login', {
-        errors: { serverError: 'You must be logged in to view an allergy.' }
+        errors: { serverError: 'You must be logged in to view an allergy.' },
       });
     }
 
-    const { allergyName } = request.qs();
+    const allergyName = request.param('allergyName'); // Changed from request.qs()
     if (!allergyName) {
       return inertia.render('allergies/index', {
         allergies: await user.related('allergies').query().paginate(1, 10),
-        errors: { serverError: 'Allergy name is required.' }
+        errors: { serverError: 'Allergy name is required.' },
       });
     }
 
-    const allergy = await user.related('allergies')
+    const allergy = await user
+      .related('allergies')
       .query()
       .where('foodAllergiesIntolerances', allergyName)
       .first();
@@ -102,7 +102,7 @@ export default class AllergiesController {
     if (!allergy) {
       return inertia.render('allergies/index', {
         allergies: await user.related('allergies').query().paginate(1, 10),
-        errors: { serverError: 'Allergy not found.' }
+        errors: { serverError: 'Allergy not found.' },
       });
     }
 
@@ -113,19 +113,20 @@ export default class AllergiesController {
     const user = await auth.user as User;
     if (!user) {
       return inertia.render('auth/login', {
-        errors: { serverError: 'You must be logged in to edit an allergy.' }
+        errors: { serverError: 'You must be logged in to edit an allergy.' },
       });
     }
 
-    const { allergyName } = request.qs();
+    const allergyName = request.param('allergyName'); // Changed from request.qs()
     if (!allergyName) {
       return inertia.render('allergies/index', {
         allergies: await user.related('allergies').query().paginate(1, 10),
-        errors: { serverError: 'Allergy name is required.' }
+        errors: { serverError: 'Allergy name is required.' },
       });
     }
 
-    const allergy = await user.related('allergies')
+    const allergy = await user
+      .related('allergies')
       .query()
       .where('foodAllergiesIntolerances', allergyName)
       .first();
@@ -133,29 +134,30 @@ export default class AllergiesController {
     if (!allergy) {
       return inertia.render('allergies/index', {
         allergies: await user.related('allergies').query().paginate(1, 10),
-        errors: { serverError: 'Allergy not found.' }
+        errors: { serverError: 'Allergy not found.' },
       });
     }
 
     return inertia.render('allergies/edit', { allergy });
   }
 
-  public async update({ auth, request, inertia }: HttpContext) {
+  public async update({ auth, request, response, inertia }: HttpContext) {
     const user = await auth.user as User;
     if (!user) {
       return inertia.render('auth/login', {
-        errors: { serverError: 'You must be logged in to update an allergy.' }
+        errors: { serverError: 'You must be logged in to update an allergy.' },
       });
     }
 
-    const { allergyName } = request.qs();
+    const allergyName = request.param('allergyName'); // Changed from request.qs()
     if (!allergyName) {
       return inertia.render('allergies/edit', {
-        errors: { serverError: 'Allergy name is required.' }
+        errors: { serverError: 'Allergy name is required.' },
       });
     }
 
-    const allergy = await user.related('allergies')
+    const allergy = await user
+      .related('allergies')
       .query()
       .where('foodAllergiesIntolerances', allergyName)
       .first();
@@ -163,7 +165,7 @@ export default class AllergiesController {
     if (!allergy) {
       return inertia.render('allergies/index', {
         allergies: await user.related('allergies').query().paginate(1, 10),
-        errors: { serverError: 'Allergy not found.' }
+        errors: { serverError: 'Allergy not found.' },
       });
     }
 
@@ -180,47 +182,42 @@ export default class AllergiesController {
         await user.related('allergies').detach([allergy.id]);
         await user.related('allergies').attach([newAllergy.id]);
 
-        return inertia.render('allergies/index', {
-          allergies: await user.related('allergies').query().paginate(1, 10),
-          flash: { success: 'Allergy updated successfully.' }
-        });
+        return response.redirect('/allergies', { flash: { success: 'Allergy updated successfully.' } });
       }
 
-      return inertia.render('allergies/index', {
-        allergies: await user.related('allergies').query().paginate(1, 10),
-        flash: { info: 'No changes made to allergy.' }
-      });
+      return response.redirect('/allergies', { flash: { info: 'No changes made to allergy.' } });
     } catch (error) {
       if (error.code === 'E_VALIDATION_FAILURE') {
         return inertia.render('allergies/edit', {
           allergy,
-          errors: error.messages
+          errors: error.messages,
         });
       }
       return inertia.render('allergies/edit', {
         allergy,
-        errors: { serverError: 'Failed to update allergy: ' + error.message }
+        errors: { serverError: 'Failed to update allergy: ' + error.message },
       });
     }
   }
 
-  public async destroy({ auth, request, inertia }: HttpContext) {
+  public async destroy({ auth, request, response, inertia }: HttpContext) {
     const user = await auth.user as User;
     if (!user) {
       return inertia.render('auth/login', {
-        errors: { serverError: 'You must be logged in to remove an allergy.' }
+        errors: { serverError: 'You must be logged in to remove an allergy.' },
       });
     }
 
-    const { allergyName } = request.qs();
+    const allergyName = request.param('allergyName'); // Changed from request.qs()
     if (!allergyName) {
       return inertia.render('allergies/index', {
         allergies: await user.related('allergies').query().paginate(1, 10),
-        errors: { serverError: 'Allergy name is required.' }
+        errors: { serverError: 'Allergy name is required.' },
       });
     }
 
-    const allergy = await user.related('allergies')
+    const allergy = await user
+      .related('allergies')
       .query()
       .where('foodAllergiesIntolerances', allergyName)
       .first();
@@ -228,21 +225,18 @@ export default class AllergiesController {
     if (!allergy) {
       return inertia.render('allergies/index', {
         allergies: await user.related('allergies').query().paginate(1, 10),
-        errors: { serverError: 'Allergy not found.' }
+        errors: { serverError: 'Allergy not found.' },
       });
     }
 
     try {
       await user.related('allergies').detach([allergy.id]);
 
-      return inertia.render('allergies/index', {
-        allergies: await user.related('allergies').query().paginate(1, 10),
-        flash: { success: 'Allergy removed successfully.' }
-      });
+      return response.redirect('/allergies', { flash: { success: 'Allergy removed successfully.' } });
     } catch (error) {
       return inertia.render('allergies/index', {
         allergies: await user.related('allergies').query().paginate(1, 10),
-        errors: { serverError: 'Failed to remove allergy: ' + error.message }
+        errors: { serverError: 'Failed to remove allergy: ' + error.message },
       });
     }
   }

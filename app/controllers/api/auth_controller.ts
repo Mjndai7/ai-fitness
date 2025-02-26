@@ -34,6 +34,7 @@ export default class AuthController {
       const challengePayload = await request.validateUsing(createChallengeValidator);
       const goalPayload = await request.validateUsing(createGoalValidator);
 
+
       console.log('All incoming payloads:', request.all()); // Log raw request body
       
       // Validate phone numbers with country code
@@ -97,8 +98,8 @@ export default class AuthController {
 
       // Attach a single nutrition challenge (find or create)
       let nutritionChallenge = null;
-      if (dietPayload.nutritionChallenges) {
-        nutritionChallenge = await Diet.findBy('nutritionChallenge', dietPayload.nutritionChallenges);
+      if (dietPayload.nutritionChallenge) {
+        nutritionChallenge = await Diet.findBy('nutritionChallenge', dietPayload.nutritionChallenge);
         if (!nutritionChallenge) {
           nutritionChallenge = await Diet.create({ nutritionChallenge: dietPayload.nutritionChallenges });
         }
@@ -107,10 +108,10 @@ export default class AuthController {
 
       // Attach a single dietary preference (find or create)
       let dietaryPreference = null;
-      if (dietPayload.dietaryPreferences) {
-        dietaryPreference = await Diet.findBy('dietaryPreference', dietPayload.dietaryPreferences);
+      if (dietPayload.dietaryPreference) {
+        dietaryPreference = await Diet.findBy('dietaryPreference', dietPayload.dietaryPreference);
         if (!dietaryPreference) {
-          dietaryPreference = await Diet.create({ dietaryPreference: dietPayload.dietaryPreferences });
+          dietaryPreference = await Diet.create({ dietaryPreference: dietPayload.dietaryPreference });
         }
         await user.related('diets').attach([dietaryPreference.id]);
       }

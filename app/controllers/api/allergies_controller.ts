@@ -21,7 +21,6 @@ export default class AllergiesController {
         .orderBy(sort, order)
         .paginate(page, per);
 
-      // Optional: Log for debugging to confirm data retrieval
       console.log(`Fetched allergies for user ${user.id}:`, allergies.toJSON());
 
       return response.json({
@@ -103,7 +102,7 @@ export default class AllergiesController {
         });
       }
 
-      const { allergyName } = request.qs();
+      const allergyName = request.param('allergyName');
       if (!allergyName) {
         return response.status(400).json({
           status: 'error',
@@ -148,7 +147,7 @@ export default class AllergiesController {
         });
       }
 
-      const { allergyName } = request.qs();
+      const allergyName = request.param('allergyName'); // Changed from request.qs()
       if (!allergyName) {
         return response.status(400).json({
           status: 'error',
@@ -220,7 +219,7 @@ export default class AllergiesController {
         });
       }
 
-      const { allergyName } = request.qs();
+      const allergyName = request.param('allergyName'); // Changed from request.qs()
       if (!allergyName) {
         return response.status(400).json({
           status: 'error',
