@@ -30,18 +30,10 @@ export default class Challenge extends compose(BaseModel, Filterable) {
   })
   declare duration: string | null;
 
-  @column.date({
-    prepare: (value: string | DateTime | null) =>
-      value instanceof DateTime ? value.toISODate() : value ? DateTime.fromISO(value).toISODate() : null,
-    consume: (value: string | null) => (value ? DateTime.fromISO(value) : null),
-  })
+  @column.date()
   declare scheduledDay: DateTime | null;
 
-  @column({
-    prepare: (value: string | DateTime | null) =>
-      typeof value === 'string' ? value : value ? value.toFormat('HH:mm') : null,
-    consume: (value: string | null) => (value ? DateTime.fromFormat(value, 'HH:mm') : null),
-  })
+  @column()
   declare scheduledTime: DateTime | null;
 
   @column.dateTime({ autoCreate: true })

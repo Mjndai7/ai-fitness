@@ -58,16 +58,15 @@ router
           .apiOnly()
           .as('activity');
 
-        // Goals
+        // Goals (Updated to be user-specific, similar to diets)
         router
           .group(() => {
-            router.resource('goals', '#controllers/api/goals_controller').apiOnly().as('global');
             router
-              .resource('users.goals', '#controllers/api/goals_controller')
+              .resource('goals', '#controllers/api/goals_controller')
               .apiOnly()
-              .params({ users: 'userId' })
               .as('userGoals');
           })
+          .prefix('users')
           .as('goals');
 
         // Challenges

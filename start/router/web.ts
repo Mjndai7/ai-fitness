@@ -63,11 +63,13 @@ router.group(() => {
     router.delete('destroy/:allergyName', '#controllers/allergies_controller.destroy').as('allergies.destroy')
   }).prefix('allergies')
 
-  // Goals Tracking
+  // Goals Management (Updated for Inertia)
   router.group(() => {
     router.get('', '#controllers/goals_controller.index').as('goals.index')
+    router.get('create', '#controllers/goals_controller.create').as('goals.create')
     router.post('', '#controllers/goals_controller.store').as('goals.store')
     router.get(':id', '#controllers/goals_controller.show').as('goals.show')
+    router.get(':id/edit', '#controllers/goals_controller.edit').as('goals.edit')
     router.put(':id', '#controllers/goals_controller.update').as('goals.update')
     router.delete(':id', '#controllers/goals_controller.destroy').as('goals.destroy')
   }).prefix('goals')
@@ -92,11 +94,13 @@ router.group(() => {
     router.delete(':id', '#controllers/profiles_controller.destroy').as('profiles.destroy')
   }).prefix('profiles')
 
-  // Challenges
+  // Challenges Management (Updated for Inertia)
   router.group(() => {
     router.get('', '#controllers/challenges_controller.index').as('challenges.index')
+    router.get('create', '#controllers/challenges_controller.create').as('challenges.create')
     router.post('', '#controllers/challenges_controller.store').as('challenges.store')
     router.get(':id', '#controllers/challenges_controller.show').as('challenges.show')
+    router.get(':id/edit', '#controllers/challenges_controller.edit').as('challenges.edit')
     router.put(':id', '#controllers/challenges_controller.update').as('challenges.update')
     router.delete(':id', '#controllers/challenges_controller.destroy').as('challenges.destroy')
   }).prefix('challenges')

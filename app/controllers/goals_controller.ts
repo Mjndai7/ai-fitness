@@ -1,97 +1,275 @@
+import type { HttpContext } from '@adonisjs/core/http'
 import Goal from '#models/goal'
 import User from '#models/user'
 import { createGoalValidator, updateGoalValidator } from '#validators/goal'
-import type { HttpContext } from '@adonisjs/core/http'
 
 export default class GoalsController {
   /**
-   * @index
-   *
-   * @summary Get all goals or user-specific goals
-   * @description Retrieve a paginated list of goals, optionally filtered, sorted, and ordered. If a user_id is provided, fetch goals specific to that user.
-   *
-   * @paramQuery user_id - Optional user ID to filter goals by user
-   * @paramQuery page {number} - Page number
-   * @paramQuery per {number} - Number of goals per page
-   * @paramQuery sort - Sort by createdAt or updatedAt
-   * @paramQuery order - Order by asc or desc
-   *
-   * @responseBody 200 - Paginated list of goals
-   **/
-  public async index({ request, inertia }: HttpContext) {
-    const { user_id, page = 1, per = 10, sort = 'createdAt', order = 'desc', ...filters } = request.qs()
+   * Display a listing of the user's goals
+   */
+  public async index({ auth, request, inertia }: HttpContext) {
+    try {
+      const user = await auth.user
+      if (!user) {
+        return inertia.render('auth/login', {
+          errors: { message: 'User not authenticated' },
+        })
+      }
 
-    let goalsQuery;
-    if (user_id) {
-      const user = await User.findOrFail(user_id)
-      goalsQuery = user.related('goals').query()
-    } else {
-      goalsQuery = Goal.query()
+      const { page = 1, per = 10, sort = 'createdAt', order = 'desc', ...filters } = request.qs()
+      let goalsQuery = user.related('goals').query()
+      goalsQuery = Goal.filter(filters)
+      const goals = await goalsQuery.orderBy(sort, order).paginate(page, per)
+
+      return inertia.render('goals/index', {
+        goals: goals.toJSON(), // Pass paginated goals as props
+      })
+    } catch (error) {
+      console.error('Error fetching goals:', error)
+      return inertia.render('goals/index', {
+        errors: { message: 'Failed to fetch goals', detail: error.message },
+      })
     }
-
-    goalsQuery = Goal.filter(filters)
-    const goals = await goalsQuery.orderBy(sort, order).paginate(page, per)
-
-    return inertia.render('components/Exercise/02/components-fitness-goals', { goals })
   }
 
-  public async store({ request, inertia }: HttpContext) {
-    const user_id = request.input('user_id')
+  /**
+   * Show the form for creating a new goal
+   */
+  public async create({ auth, inertia }: HttpContext) {
+    const user = await auth.user
+    if (!user) {
+      return inertia.render('auth/login', {
+        errors: { message: 'User not authenticated' },
+      })
+    }
 
-    if (user_id) {
-      const { goalIds } = request.all()
-      const user = await User.findOrFail(user_id)
+    return inertia.render('goals/create')
+  }
 
-      await user.related('goals').attach(goalIds)
-      await user.load('goals')
+  /**
+   * Store a newly created goal
+   */
+  public async store({ auth, request, response, inertia }: HttpContext) {
+    try {
+      const user = await auth.user
+      if (!user) {
+        return inertia.render('auth/login', {
+          errors: { message: 'User not authenticated' },
+        })
+      }
 
-      return inertia.render('components/Exercise/02/components-fitness-goals', { user })
-    } else {
       const payload = await request.validateUsing(createGoalValidator)
-      const goal = await Goal.create(payload)
+      console.log('Store Payload:', payload) // Debug log
 
-      return inertia.render('components/Exercise/02/components-fitness-goals', { goal })
+      const goal = await Goal.create({
+        category: payload.category,
+        dietId: payload.dietId,
+        challengeId: payload.challengeId,
+        primaryFocus: payload.primaryFocus,
+        targetCaloricIntake: payload.targetCaloricIntake,
+        targetCaloricDeficit: payload.targetCaloricDeficit,
+        targetReps: payload.targetReps,
+        targetDistanceKm: payload.targetDistanceKm,
+        timeframeDays: payload.timeframeDays,
+      })
+
+      console.log('Created Goal:', goal.toJSON()) // Debug log
+      await user.related('goals').attach([goal.id])
+
+      return response.redirect().toRoute('goals.index', [], {
+        flash: { status: 'success', message: 'Goal added successfully' },
+      })
+    } catch (error) {
+      if (error.code === 'E_VALIDATION_FAILURE') {
+        return inertia.render('goals/create', {
+          errors: error.messages,
+          formData: request.all(),
+        })
+      }
+      console.error('Error adding goal:', error)
+      return inertia.render('goals/create', {
+        errors: { message: 'Failed to add goal', detail: error.message },
+        formData: request.all(),
+      })
     }
   }
 
-  public async show({ params, inertia }: HttpContext) {
-    const goal = await Goal.findOrFail(params.id)
-    return inertia.render('components/Exercise/02/components-fitness-goals', { goal })
+  /**
+   * Display a specific goal
+   */
+  public async show({ auth, params, inertia }: HttpContext) {
+    try {
+      const user = await auth.user
+      if (!user) {
+        return inertia.render('auth/login', {
+          errors: { message: 'User not authenticated' },
+        })
+      }
+
+      const goalId = params.id
+      if (!goalId || isNaN(Number(goalId))) {
+        return inertia.render('goals/index', {
+          errors: { message: 'Valid goal ID is required in the URL' },
+        })
+      }
+
+      const goal = await user.related('goals').query().where('goals.id', Number(goalId)).first()
+      console.log('Fetched Goal:', goal ? goal.toJSON() : 'Not found') // Debug log
+
+      if (!goal) {
+        return inertia.render('goals/index', {
+          errors: { message: 'Goal not found for this user' },
+        })
+      }
+
+      return inertia.render('goals/show', {
+        goal: goal.toJSON(), // Pass goal as props
+      })
+    } catch (error) {
+      console.error('Error fetching goal:', error)
+      return inertia.render('goals/index', {
+        errors: { message: 'Failed to fetch goal', detail: error.message },
+      })
+    }
   }
 
-  public async update({ request, inertia, params }: HttpContext) {
-    const user_id = request.input('user_id')
+  /**
+   * Show the form for editing a goal
+   */
+  public async edit({ auth, params, inertia }: HttpContext) {
+    try {
+      const user = await auth.user
+      if (!user) {
+        return inertia.render('auth/login', {
+          errors: { message: 'User not authenticated' },
+        })
+      }
 
-    if (user_id) {
-      const { goalIds } = request.all()
-      const user = await User.findOrFail(user_id)
+      const goalId = params.id
+      if (!goalId || isNaN(Number(goalId))) {
+        return inertia.render('goals/index', {
+          errors: { message: 'Valid goal ID is required in the URL' },
+        })
+      }
 
-      await user.related('goals').sync(goalIds)
-      await user.load('goals')
+      const goal = await user.related('goals').query().where('goals.id', Number(goalId)).first()
+      if (!goal) {
+        return inertia.render('goals/index', {
+          errors: { message: 'Goal not found for this user' },
+        })
+      }
 
-      return inertia.render('components/Exercise/02/components-fitness-goals', { user })
-    } else {
-      const goal = await Goal.findOrFail(params.id)
+      return inertia.render('goals/edit', {
+        goal: goal.toJSON(), // Pass goal as props for pre-filling form
+      })
+    } catch (error) {
+      console.error('Error fetching goal for edit:', error)
+      return inertia.render('goals/index', {
+        errors: { message: 'Failed to fetch goal for editing', detail: error.message },
+      })
+    }
+  }
+
+  /**
+   * Update a specific goal
+   */
+  public async update({ auth, request, response, params, inertia }: HttpContext) {
+    try {
+      const user = await auth.user
+      if (!user) {
+        return inertia.render('auth/login', {
+          errors: { message: 'User not authenticated' },
+        })
+      }
+
+      const goalId = params.id
+      if (!goalId || isNaN(Number(goalId))) {
+        return inertia.render('goals/edit', {
+          errors: { message: 'Valid goal ID is required in the URL' },
+          formData: request.all(),
+        })
+      }
+
+      const goal = await user.related('goals').query().where('goals.id', Number(goalId)).first()
+      if (!goal) {
+        return inertia.render('goals/index', {
+          errors: { message: 'Goal not found for this user' },
+        })
+      }
+
       const payload = await request.validateUsing(updateGoalValidator)
+      console.log('Update Payload:', payload) // Debug log
 
-      await goal.merge(payload).save()
-      return inertia.render('components/Exercise/02/components-fitness-goals', { goal })
+      await goal.merge({
+        category: payload.category || goal.category,
+        dietId: payload.dietId !== undefined ? payload.dietId : goal.dietId,
+        challengeId: payload.challengeId !== undefined ? payload.challengeId : goal.challengeId,
+        primaryFocus: payload.primaryFocus || goal.primaryFocus,
+        targetCaloricIntake: payload.targetCaloricIntake !== undefined ? payload.targetCaloricIntake : goal.targetCaloricIntake,
+        targetCaloricDeficit: payload.targetCaloricDeficit !== undefined ? payload.targetCaloricDeficit : goal.targetCaloricDeficit,
+        targetReps: payload.targetReps !== undefined ? payload.targetReps : goal.targetReps,
+        targetDistanceKm: payload.targetDistanceKm !== undefined ? payload.targetDistanceKm : goal.targetDistanceKm,
+        timeframeDays: payload.timeframeDays !== undefined ? payload.timeframeDays : goal.timeframeDays,
+      }).save()
+
+      console.log('Updated Goal:', goal.toJSON()) // Debug log
+
+      return response.redirect().toRoute('goals.index', [], {
+        flash: { status: 'success', message: 'Goal updated successfully' },
+      })
+    } catch (error) {
+      if (error.code === 'E_VALIDATION_FAILURE') {
+        return inertia.render('goals/edit', {
+          errors: error.messages,
+          formData: request.all(),
+          goal: { id: params.id }, // Pass goal ID to re-fetch on error
+        })
+      }
+      console.error('Error updating goal:', error)
+      return inertia.render('goals/edit', {
+        errors: { message: 'Failed to update goal', detail: error.message },
+        formData: request.all(),
+        goal: { id: params.id },
+      })
     }
   }
 
-  public async destroy({ params, request, inertia }: HttpContext) {
-    const user_id = request.input('user_id')
+  /**
+   * Remove a specific goal
+   */
+  public async destroy({ auth, params, response, inertia }: HttpContext) {
+    try {
+      const user = await auth.user
+      if (!user) {
+        return inertia.render('auth/login', {
+          errors: { message: 'User not authenticated' },
+        })
+      }
 
-    if (user_id) {
-      const user = await User.findOrFail(user_id)
-      await user.related('goals').detach([params.id])
+      const goalId = params.id
+      if (!goalId || isNaN(Number(goalId))) {
+        return inertia.render('goals/index', {
+          errors: { message: 'Valid goal ID is required in the URL' },
+        })
+      }
 
-      return inertia.render('components/Exercise/02/components-fitness-goals', { message: 'Goal detached successfully', user })
-    } else {
-      const goal = await Goal.findOrFail(params.id)
-      await goal.delete()
+      const goal = await user.related('goals').query().where('goals.id', Number(goalId)).first()
+      if (!goal) {
+        return inertia.render('goals/index', {
+          errors: { message: 'Goal not found for this user' },
+        })
+      }
 
-      return inertia.render('components/Exercise/02/components-fitness-goals', { message: 'Goal deleted successfully' })
+      await user.related('goals').detach([Number(goalId)])
+
+      return response.redirect().toRoute('goals.index', [], {
+        flash: { status: 'success', message: 'Goal removed successfully' },
+      })
+    } catch (error) {
+      console.error('Error removing goal:', error)
+      return inertia.render('goals/index', {
+        errors: { message: 'Failed to remove goal', detail: error.message },
+      })
     }
   }
 }

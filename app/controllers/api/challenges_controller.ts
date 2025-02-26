@@ -1,107 +1,304 @@
-import User from '#models/user';
-import Challenge from '#models/challenge';
-import { createChallengeValidator, updateChallengeValidator } from '#validators/challenge';
-import { HttpContext } from '@adonisjs/core/http';
-import { DateTime } from 'luxon';
+import type { HttpContext } from '@adonisjs/core/http'
+import Challenge from '#models/challenge'
+import User from '#models/user'
+import { createChallengeValidator, updateChallengeValidator } from '#validators/challenge'
+import { DateTime } from 'luxon'
 
 export default class ChallengesController {
-  public async index({ request, response }: HttpContext) {
-    const { user_id, page = 1, per = 10, sort = 'createdAt', order = 'desc', ...filters } = request.qs();
+  /**
+   * Display a listing of the user's challenges
+   */
+  public async index({ auth, request, response }: HttpContext) {
+    try {
+      const user = await auth.user
+      if (!user) {
+        return response.status(401).json({
+          status: 'error',
+          message: 'User not authenticated',
+        })
+      }
 
-    let challengesQuery;
-    if (user_id) {
-      const user = await User.findOrFail(user_id);
-      challengesQuery = user.related('challenges').query();
-    } else {
-      challengesQuery = Challenge.query();
-    }
+      const { page = 1, per = 10, sort = 'createdAt', order = 'desc' } = request.qs()
+      const challenges = await user
+        .related('challenges' as const)
+        .query()
+        .orderBy(sort, order)
+        .paginate(page, per)
 
-    challengesQuery = Challenge.filter(filters);
-    const challenges = await challengesQuery.orderBy(sort, order).paginate(page, per);
-
-    return response.json({ challenges });
-  }
-  public async store({ request, response }: HttpContext) {
-    const user_id = request.input('user_id');
-
-    if (user_id) {
-      const { challengeIds } = request.all();
-      const user = await User.findOrFail(user_id);
-
-      await user.related('challenges').attach(challengeIds);
-      await user.load('challenges');
-
-      return response.json({ user });
-    } else {
-      const payload = await request.validateUsing(createChallengeValidator);
-      const challengeData = {
-        name: payload.name,
-        details: payload.details,
-        exerciseType: payload.preferredExercise,
-        bodyPart: payload.bodyPart,
-        duration: payload.duration,
-        scheduledDay: payload.scheduledDay ? DateTime.fromISO(payload.scheduledDay) : null,
-        scheduledTime: payload.scheduledTime ? DateTime.fromFormat(payload.scheduledTime, 'HH:mm') : null,
-      };
-      const challenge = await Challenge.create(challengeData);
-
-      return response.status(201).json({ challenge });
+      return response.json({
+        status: 'success',
+        data: challenges,
+      })
+    } catch (error) {
+      console.error('Error fetching challenges:', error)
+      return response.status(500).json({
+        status: 'error',
+        message: 'Failed to fetch challenges',
+        error: error.message,
+      })
     }
   }
 
-  public async show({ params, request, response }: HttpContext) {
-    const user_id = request.input('user_id');
+  /**
+   * Store a newly created challenge
+   */
+  public async store({ auth, request, response }: HttpContext) {
+    try {
+      const user = await auth.user
+      if (!user) {
+        return response.status(401).json({
+          status: 'error',
+          message: 'User not authenticated',
+        })
+      }
 
-    if (user_id) {
-      const user = await User.findOrFail(user_id);
-      const challenge = await user.related('challenges').query().where('id', params.id).firstOrFail();
-      return response.json({ challenge });
-    } else {
-      const challenge = await Challenge.findOrFail(params.id);
-      return response.json({ challenge });
+      const payload = await request.validateUsing(createChallengeValidator)
+
+      let scheduledDayInstance: DateTime | null = null
+      if (payload.scheduledDay) {
+        scheduledDayInstance = DateTime.fromFormat(payload.scheduledDay, 'yyyy-MM-dd')
+        if (!scheduledDayInstance.isValid) {
+          return response.status(400).json({
+            status: 'error',
+            message: 'Invalid date format for scheduledDay. Use YYYY-MM-DD',
+          })
+        }
+        scheduledDayInstance = scheduledDayInstance.startOf('day')
+      }
+
+      let scheduledTimeInstance: DateTime | null = null
+      if (payload.scheduledTime) {
+        scheduledTimeInstance = DateTime.fromFormat(payload.scheduledTime, 'HH:mm')
+        if (!scheduledTimeInstance.isValid) {
+          return response.status(400).json({
+            status: 'error',
+            message: 'Invalid time format for scheduledTime. Use HH:mm',
+          })
+        }
+      }
+
+      const challenge = await Challenge.create({
+        name: payload.name || null,
+        details: payload.details || null,
+        preferredExercise: payload.preferredExercise,
+        bodyPart: payload.bodyPart || null,
+        duration: payload.duration || null,
+        scheduledDay: scheduledDayInstance,
+        scheduledTime: scheduledTimeInstance ? scheduledTimeInstance.toFormat('HH:mm') : null, // Store as string
+      })
+
+      await user.related('challenges' as const).attach([challenge.id])
+
+      return response.status(201).json({
+        status: 'success',
+        data: challenge,
+        message: 'Challenge added successfully',
+      })
+    } catch (error) {
+      if (error.code === 'E_VALIDATION_FAILURE') {
+        return response.status(400).json({
+          status: 'error',
+          message: 'Validation failed',
+          errors: error.messages,
+        })
+      }
+      console.error('Error adding challenge:', error)
+      return response.status(500).json({
+        status: 'error',
+        message: 'Failed to add challenge',
+        error: error.message,
+      })
     }
   }
 
-  public async update({ request, response, params }: HttpContext) {
-    const user_id = request.input('user_id');
+  /**
+   * Display a specific challenge
+   */
+  public async show({ auth, request, response }: HttpContext) {
+    try {
+      const user = await auth.user
+      if (!user) {
+        return response.status(401).json({
+          status: 'error',
+          message: 'User not authenticated',
+        })
+      }
 
-    if (user_id) {
-      const { challengeIds } = request.all();
-      const user = await User.findOrFail(user_id);
+      const challengeId = request.param('id')
+      if (!challengeId || isNaN(Number(challengeId))) {
+        return response.status(400).json({
+          status: 'error',
+          message: 'Valid challenge ID is required in the URL',
+        })
+      }
 
-      await user.related('challenges').sync(challengeIds);
-      await user.load('challenges');
+      const challenge = await user
+        .related('challenges' as const)
+        .query()
+        .where('challenges.id', Number(challengeId)) // Qualified with table name
+        .first()
 
-      return response.json({ user });
-    } else {
-      const challenge = await Challenge.findOrFail(params.id);
-      const payload = await request.validateUsing(updateChallengeValidator);
+      if (!challenge) {
+        return response.status(404).json({
+          status: 'error',
+          message: 'Challenge not found for this user',
+        })
+      }
 
-      const updatedData = {
-        ...payload,
-        scheduledDay: payload.scheduledDay ? DateTime.fromISO(payload.scheduledDay) : null,
-        scheduledTime: payload.scheduledTime,
-        duration: payload.duration,
-      };
-
-      await challenge.merge(updatedData).save();
-      return response.json({ challenge });
+      return response.json({
+        status: 'success',
+        data: challenge,
+      })
+    } catch (error) {
+      console.error('Error fetching challenge:', error)
+      return response.status(500).json({
+        status: 'error',
+        message: 'Failed to fetch challenge',
+        error: error.message,
+      })
     }
   }
 
-  public async destroy({ params, request, response }: HttpContext) {
-    const user_id = request.input('user_id');
+  /**
+   * Update a specific challenge
+   */
+  public async update({ auth, request, response }: HttpContext) {
+    try {
+      const user = await auth.user
+      if (!user) {
+        return response.status(401).json({
+          status: 'error',
+          message: 'User not authenticated',
+        })
+      }
 
-    if (user_id) {
-      const user = await User.findOrFail(user_id);
-      await user.related('challenges').detach([params.id]);
+      const challengeId = request.param('id')
+      if (!challengeId || isNaN(Number(challengeId))) {
+        return response.status(400).json({
+          status: 'error',
+          message: 'Valid challenge ID is required in the URL',
+        })
+      }
 
-      return response.json({ message: 'Challenge detached successfully', user });
-    } else {
-      const challenge = await Challenge.findOrFail(params.id);
-      await challenge.delete();
+      const challenge = await user
+        .related('challenges' as const)
+        .query()
+        .where('challenges.id', Number(challengeId))
+        .first()
 
-      return response.json({ message: 'Challenge deleted successfully' });
+      if (!challenge) {
+        return response.status(404).json({
+          status: 'error',
+          message: 'Challenge not found for this user',
+        })
+      }
+
+      const payload = await request.validateUsing(updateChallengeValidator)
+
+      let scheduledDayInstance: DateTime | null = challenge.scheduledDay
+      if (payload.scheduledDay) {
+        scheduledDayInstance = DateTime.fromFormat(payload.scheduledDay, 'yyyy-MM-dd')
+        if (!scheduledDayInstance.isValid) {
+          return response.status(400).json({
+            status: 'error',
+            message: 'Invalid date format for scheduledDay. Use YYYY-MM-DD',
+          })
+        }
+        scheduledDayInstance = scheduledDayInstance.startOf('day')
+      }
+
+      let scheduledTimeInstance: DateTime | null = challenge.scheduledTime
+        ? DateTime.fromFormat(challenge.scheduledTime, 'HH:mm')
+        : null
+      if (payload.scheduledTime) {
+        scheduledTimeInstance = DateTime.fromFormat(payload.scheduledTime, 'HH:mm')
+        if (!scheduledTimeInstance.isValid) {
+          return response.status(400).json({
+            status: 'error',
+            message: 'Invalid time format for scheduledTime. Use HH:mm',
+          })
+        }
+      }
+
+      const updatedChallenge = await challenge.merge({
+        name: payload.name || challenge.name,
+        details: payload.details || challenge.details,
+        preferredExercise: payload.preferredExercise || challenge.preferredExercise,
+        bodyPart: payload.bodyPart || challenge.bodyPart,
+        duration: payload.duration || challenge.duration,
+        scheduledDay: scheduledDayInstance,
+        scheduledTime: scheduledTimeInstance ? scheduledTimeInstance.toFormat('HH:mm') : null,
+      }).save()
+
+      return response.json({
+        status: 'success',
+        data: updatedChallenge,
+        message: 'Challenge updated successfully',
+      })
+    } catch (error) {
+      if (error.code === 'E_VALIDATION_FAILURE') {
+        return response.status(400).json({
+          status: 'error',
+          message: 'Validation failed',
+          errors: error.messages,
+        })
+      }
+      console.error('Error updating challenge:', error)
+      return response.status(500).json({
+        status: 'error',
+        message: 'Failed to update challenge',
+        error: error.message,
+      })
+    }
+  }
+
+  /**
+   * Remove a specific challenge
+   */
+  public async destroy({ auth, request, response }: HttpContext) {
+    try {
+      const user = await auth.user
+      if (!user) {
+        return response.status(401).json({
+          status: 'error',
+          message: 'User not authenticated',
+        })
+      }
+
+      const challengeId = request.param('id')
+      if (!challengeId || isNaN(Number(challengeId))) {
+        return response.status(400).json({
+          status: 'error',
+          message: 'Valid challenge ID is required in the URL',
+        })
+      }
+
+      const challenge = await user
+        .related('challenges' as const)
+        .query()
+        .where('challenges.id', Number(challengeId))
+        .first()
+
+      if (!challenge) {
+        return response.status(404).json({
+          status: 'error',
+          message: 'Challenge not found for this user',
+        })
+      }
+
+      await user.related('challenges' as const).detach([challenge.id])
+
+      return response.json({
+        status: 'success',
+        message: 'Challenge removed successfully',
+      })
+    } catch (error) {
+      console.error('Error removing challenge:', error)
+      return response.status(500).json({
+        status: 'error',
+        message: 'Failed to remove challenge',
+        error: error.message,
+      })
     }
   }
 }
