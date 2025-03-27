@@ -7,7 +7,7 @@ import { DateTime } from 'luxon'
 export default class DietsController {
   public async index({ auth, request, response }: HttpContext) {
     try {
-      const user = await auth.user
+      const user = await auth.user as User | undefined; // Explicitly type user
       if (!user) {
         return response.status(401).json({
           status: 'error',
@@ -17,7 +17,7 @@ export default class DietsController {
 
       const { page = 1, per = 10, sort = 'createdAt', order = 'desc' } = request.qs()
       const diets = await user
-        .related('diets' as const)
+        .related('diets')
         .query()
         .orderBy(sort, order)
         .paginate(page, per)
@@ -38,7 +38,7 @@ export default class DietsController {
 
   public async store({ auth, request, response }: HttpContext) {
     try {
-      const user = await auth.user
+      const user = await auth.user as User | undefined; // Explicitly type user
       if (!user) {
         return response.status(401).json({
           status: 'error',
@@ -74,7 +74,7 @@ export default class DietsController {
         waterIntake: payload.waterIntake || null,
       })
 
-      await user.related('diets' as const).attach([diet.id])
+      await user.related('diets').attach([diet.id])
 
       return response.status(201).json({
         status: 'success',
@@ -100,7 +100,7 @@ export default class DietsController {
 
   public async show({ auth, request, response }: HttpContext) {
     try {
-      const user = await auth.user
+      const user = await auth.user as User | undefined; // Explicitly type user
       if (!user) {
         return response.status(401).json({
           status: 'error',
@@ -117,7 +117,7 @@ export default class DietsController {
       }
 
       const diet = await user
-        .related('diets' as const)
+        .related('diets')
         .query()
         .where('diets.id', Number(dietId)) // Qualified with table name
         .first()
@@ -145,7 +145,7 @@ export default class DietsController {
 
   public async update({ auth, request, response }: HttpContext) {
     try {
-      const user = await auth.user
+      const user = await auth.user as User | undefined; // Explicitly type user
       if (!user) {
         return response.status(401).json({
           status: 'error',
@@ -162,7 +162,7 @@ export default class DietsController {
       }
 
       const diet = await user
-        .related('diets' as const)
+        .related('diets')
         .query()
         .where('diets.id', Number(dietId)) // Qualified with table name
         .first()
@@ -228,7 +228,7 @@ export default class DietsController {
 
   public async destroy({ auth, request, response }: HttpContext) {
     try {
-      const user = await auth.user
+      const user = await auth.user as User | undefined; // Explicitly type user
       if (!user) {
         return response.status(401).json({
           status: 'error',
@@ -245,7 +245,7 @@ export default class DietsController {
       }
 
       const diet = await user
-        .related('diets' as const)
+        .related('diets')
         .query()
         .where('diets.id', Number(dietId)) // Qualified with table name
         .first()

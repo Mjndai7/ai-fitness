@@ -1,8 +1,8 @@
-import type { HttpContext } from '@adonisjs/core/http'
-import Challenge from '#models/challenge'
-import User from '#models/user'
-import { createChallengeValidator, updateChallengeValidator } from '#validators/challenge'
-import { DateTime } from 'luxon'
+import type { HttpContext } from '@adonisjs/core/http';
+import Challenge from '#models/challenge';
+import User from '#models/user';
+import { createChallengeValidator, updateChallengeValidator } from '#validators/challenge';
+import { DateTime } from 'luxon';
 
 export default class ChallengesController {
   /**
@@ -10,32 +10,32 @@ export default class ChallengesController {
    */
   public async index({ auth, request, response }: HttpContext) {
     try {
-      const user = await auth.user
+      const user = (await auth.user) as User | undefined;
       if (!user) {
         return response.status(401).json({
           status: 'error',
           message: 'User not authenticated',
-        })
+        });
       }
 
-      const { page = 1, per = 10, sort = 'createdAt', order = 'desc' } = request.qs()
+      const { page = 1, per = 10, sort = 'createdAt', order = 'desc' } = request.qs();
       const challenges = await user
-        .related('challenges' as const)
+        .related('challenges')
         .query()
         .orderBy(sort, order)
-        .paginate(page, per)
+        .paginate(page, per);
 
       return response.json({
         status: 'success',
         data: challenges,
-      })
+      });
     } catch (error) {
-      console.error('Error fetching challenges:', error)
+      console.error('Error fetching challenges:', error);
       return response.status(500).json({
         status: 'error',
         message: 'Failed to fetch challenges',
         error: error.message,
-      })
+      });
     }
   }
 
@@ -44,37 +44,44 @@ export default class ChallengesController {
    */
   public async store({ auth, request, response }: HttpContext) {
     try {
-      const user = await auth.user
+      const user = (await auth.user) as User | undefined;
       if (!user) {
         return response.status(401).json({
           status: 'error',
           message: 'User not authenticated',
-        })
+        });
       }
 
-      const payload = await request.validateUsing(createChallengeValidator)
+      const payload = await request.validateUsing(createChallengeValidator);
 
-      let scheduledDayInstance: DateTime | null = null
+      let scheduledDayInstance: DateTime | null = null;
       if (payload.scheduledDay) {
-        scheduledDayInstance = DateTime.fromFormat(payload.scheduledDay, 'yyyy-MM-dd')
+        scheduledDayInstance = DateTime.fromFormat(payload.scheduledDay, 'yyyy-MM-dd');
         if (!scheduledDayInstance.isValid) {
           return response.status(400).json({
             status: 'error',
             message: 'Invalid date format for scheduledDay. Use YYYY-MM-DD',
-          })
+          });
         }
-        scheduledDayInstance = scheduledDayInstance.startOf('day')
+        scheduledDayInstance = scheduledDayInstance.startOf('day');
       }
 
-      let scheduledTimeInstance: DateTime | null = null
+      let scheduledTimeInstance: DateTime | null = null;
       if (payload.scheduledTime) {
-        scheduledTimeInstance = DateTime.fromFormat(payload.scheduledTime, 'HH:mm')
-        if (!scheduledTimeInstance.isValid) {
+        const time = DateTime.fromFormat(payload.scheduledTime, 'HH:mm');
+        if (!time.isValid) {
           return response.status(400).json({
             status: 'error',
             message: 'Invalid time format for scheduledTime. Use HH:mm',
-          })
+          });
         }
+        // Use scheduledDay if provided, otherwise default to today
+        scheduledTimeInstance = (scheduledDayInstance || DateTime.local()).set({
+          hour: time.hour,
+          minute: time.minute,
+          second: 0,
+          millisecond: 0,
+        });
       }
 
       const challenge = await Challenge.create({
@@ -84,30 +91,30 @@ export default class ChallengesController {
         bodyPart: payload.bodyPart || null,
         duration: payload.duration || null,
         scheduledDay: scheduledDayInstance,
-        scheduledTime: scheduledTimeInstance ? scheduledTimeInstance.toFormat('HH:mm') : null, // Store as string
-      })
+        scheduledTime: scheduledTimeInstance, // Store as DateTime
+      });
 
-      await user.related('challenges' as const).attach([challenge.id])
+      await user.related('challenges').attach([challenge.id]);
 
       return response.status(201).json({
         status: 'success',
         data: challenge,
         message: 'Challenge added successfully',
-      })
+      });
     } catch (error) {
       if (error.code === 'E_VALIDATION_FAILURE') {
         return response.status(400).json({
           status: 'error',
           message: 'Validation failed',
           errors: error.messages,
-        })
+        });
       }
-      console.error('Error adding challenge:', error)
+      console.error('Error adding challenge:', error);
       return response.status(500).json({
         status: 'error',
         message: 'Failed to add challenge',
         error: error.message,
-      })
+      });
     }
   }
 
@@ -116,46 +123,46 @@ export default class ChallengesController {
    */
   public async show({ auth, request, response }: HttpContext) {
     try {
-      const user = await auth.user
+      const user = (await auth.user) as User | undefined;
       if (!user) {
         return response.status(401).json({
           status: 'error',
           message: 'User not authenticated',
-        })
+        });
       }
 
-      const challengeId = request.param('id')
+      const challengeId = request.param('id');
       if (!challengeId || isNaN(Number(challengeId))) {
         return response.status(400).json({
           status: 'error',
           message: 'Valid challenge ID is required in the URL',
-        })
+        });
       }
 
       const challenge = await user
-        .related('challenges' as const)
+        .related('challenges')
         .query()
-        .where('challenges.id', Number(challengeId)) // Qualified with table name
-        .first()
+        .where('challenges.id', Number(challengeId))
+        .first();
 
       if (!challenge) {
         return response.status(404).json({
           status: 'error',
           message: 'Challenge not found for this user',
-        })
+        });
       }
 
       return response.json({
         status: 'success',
         data: challenge,
-      })
+      });
     } catch (error) {
-      console.error('Error fetching challenge:', error)
+      console.error('Error fetching challenge:', error);
       return response.status(500).json({
         status: 'error',
         message: 'Failed to fetch challenge',
         error: error.message,
-      })
+      });
     }
   }
 
@@ -164,60 +171,65 @@ export default class ChallengesController {
    */
   public async update({ auth, request, response }: HttpContext) {
     try {
-      const user = await auth.user
+      const user = (await auth.user) as User | undefined;
       if (!user) {
         return response.status(401).json({
           status: 'error',
           message: 'User not authenticated',
-        })
+        });
       }
 
-      const challengeId = request.param('id')
+      const challengeId = request.param('id');
       if (!challengeId || isNaN(Number(challengeId))) {
         return response.status(400).json({
           status: 'error',
           message: 'Valid challenge ID is required in the URL',
-        })
+        });
       }
 
       const challenge = await user
-        .related('challenges' as const)
+        .related('challenges')
         .query()
         .where('challenges.id', Number(challengeId))
-        .first()
+        .first();
 
       if (!challenge) {
         return response.status(404).json({
           status: 'error',
           message: 'Challenge not found for this user',
-        })
+        });
       }
 
-      const payload = await request.validateUsing(updateChallengeValidator)
+      const payload = await request.validateUsing(updateChallengeValidator);
 
-      let scheduledDayInstance: DateTime | null = challenge.scheduledDay
+      let scheduledDayInstance: DateTime | null = challenge.scheduledDay;
       if (payload.scheduledDay) {
-        scheduledDayInstance = DateTime.fromFormat(payload.scheduledDay, 'yyyy-MM-dd')
+        scheduledDayInstance = DateTime.fromFormat(payload.scheduledDay, 'yyyy-MM-dd');
         if (!scheduledDayInstance.isValid) {
           return response.status(400).json({
             status: 'error',
             message: 'Invalid date format for scheduledDay. Use YYYY-MM-DD',
-          })
+          });
         }
-        scheduledDayInstance = scheduledDayInstance.startOf('day')
+        scheduledDayInstance = scheduledDayInstance.startOf('day');
       }
 
-      let scheduledTimeInstance: DateTime | null = challenge.scheduledTime
-        ? DateTime.fromFormat(challenge.scheduledTime, 'HH:mm')
-        : null
+      let scheduledTimeInstance: DateTime | null = challenge.scheduledTime;
       if (payload.scheduledTime) {
-        scheduledTimeInstance = DateTime.fromFormat(payload.scheduledTime, 'HH:mm')
-        if (!scheduledTimeInstance.isValid) {
+        const time = DateTime.fromFormat(payload.scheduledTime, 'HH:mm');
+        if (!time.isValid) {
           return response.status(400).json({
             status: 'error',
             message: 'Invalid time format for scheduledTime. Use HH:mm',
-          })
+          });
         }
+        // Use scheduledDay if provided, otherwise default to existing date or today
+        scheduledTimeInstance = (scheduledDayInstance || challenge.scheduledTime || DateTime.local()).set({
+          hour: time.hour,
+          minute: time.minute,
+          second: 0,
+          millisecond: 0,
+        });
       }
 
       const updatedChallenge = await challenge.merge({
@@ -227,28 +239,28 @@ export default class ChallengesController {
         bodyPart: payload.bodyPart || challenge.bodyPart,
         duration: payload.duration || challenge.duration,
         scheduledDay: scheduledDayInstance,
-        scheduledTime: scheduledTimeInstance ? scheduledTimeInstance.toFormat('HH:mm') : null,
-      }).save()
+        scheduledTime: scheduledTimeInstance, // Store as DateTime
+      }).save();
 
       return response.json({
         status: 'success',
         data: updatedChallenge,
         message: 'Challenge updated successfully',
-      })
+      });
     } catch (error) {
       if (error.code === 'E_VALIDATION_FAILURE') {
         return response.status(400).json({
           status: 'error',
           message: 'Validation failed',
           errors: error.messages,
-        })
+        });
       }
-      console.error('Error updating challenge:', error)
+      console.error('Error updating challenge:', error);
       return response.status(500).json({
         status: 'error',
         message: 'Failed to update challenge',
         error: error.message,
-      })
+      });
     }
   }
 
@@ -257,48 +269,48 @@ export default class ChallengesController {
    */
   public async destroy({ auth, request, response }: HttpContext) {
     try {
-      const user = await auth.user
+      const user = (await auth.user) as User | undefined;
       if (!user) {
         return response.status(401).json({
           status: 'error',
           message: 'User not authenticated',
-        })
+        });
       }
 
-      const challengeId = request.param('id')
+      const challengeId = request.param('id');
       if (!challengeId || isNaN(Number(challengeId))) {
         return response.status(400).json({
           status: 'error',
           message: 'Valid challenge ID is required in the URL',
-        })
+        });
       }
 
       const challenge = await user
-        .related('challenges' as const)
+        .related('challenges')
         .query()
         .where('challenges.id', Number(challengeId))
-        .first()
+        .first();
 
       if (!challenge) {
         return response.status(404).json({
           status: 'error',
           message: 'Challenge not found for this user',
-        })
+        });
       }
 
-      await user.related('challenges' as const).detach([challenge.id])
+      await user.related('challenges').detach([challenge.id]);
 
       return response.json({
         status: 'success',
         message: 'Challenge removed successfully',
-      })
+      });
     } catch (error) {
-      console.error('Error removing challenge:', error)
+      console.error('Error removing challenge:', error);
       return response.status(500).json({
         status: 'error',
         message: 'Failed to remove challenge',
         error: error.message,
-      })
+      });
     }
   }
 }

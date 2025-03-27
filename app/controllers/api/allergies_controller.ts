@@ -1,12 +1,12 @@
 import type { HttpContext } from '@adonisjs/core/http';
 import Allergy from '#models/allergy';
-import User from '#models/user';
+import User from '#models/user'; // Ensure this import is present
 import { createAllergyValidator, updateAllergyValidator } from '#validators/allergy';
 
 export default class AllergiesController {
   public async index({ auth, request, response }: HttpContext) {
     try {
-      const user = await auth.user;
+      const user = await auth.user as User | undefined; // Explicitly type user
       if (!user) {
         return response.status(401).json({
           status: 'error',
@@ -16,7 +16,7 @@ export default class AllergiesController {
 
       const { page = 1, per = 10, sort = 'createdAt', order = 'desc' } = request.qs();
       const allergies = await user
-        .related('allergies' as const)
+        .related('allergies')
         .query()
         .orderBy(sort, order)
         .paginate(page, per);
@@ -39,7 +39,7 @@ export default class AllergiesController {
 
   public async store({ auth, request, response }: HttpContext) {
     try {
-      const user = await auth.user;
+      const user = await auth.user as User | undefined; // Explicitly type user
       if (!user) {
         return response.status(401).json({
           status: 'error',
@@ -56,7 +56,7 @@ export default class AllergiesController {
       }
 
       const alreadyAssociated = await user
-        .related('allergies' as const)
+        .related('allergies')
         .query()
         .where('foodAllergiesIntolerances', allergyType)
         .first();
@@ -68,7 +68,7 @@ export default class AllergiesController {
         });
       }
 
-      await user.related('allergies' as const).attach([allergy.id]);
+      await user.related('allergies').attach([allergy.id]);
 
       return response.status(201).json({
         status: 'success',
@@ -94,7 +94,7 @@ export default class AllergiesController {
 
   public async show({ auth, request, response }: HttpContext) {
     try {
-      const user = await auth.user;
+      const user = await auth.user as User | undefined; // Explicitly type user
       if (!user) {
         return response.status(401).json({
           status: 'error',
@@ -111,7 +111,7 @@ export default class AllergiesController {
       }
 
       const allergy = await user
-        .related('allergies' as const)
+        .related('allergies')
         .query()
         .where('foodAllergiesIntolerances', allergyName)
         .first();
@@ -139,7 +139,7 @@ export default class AllergiesController {
 
   public async update({ auth, request, response }: HttpContext) {
     try {
-      const user = await auth.user;
+      const user = await auth.user as User | undefined; // Explicitly type user
       if (!user) {
         return response.status(401).json({
           status: 'error',
@@ -147,7 +147,7 @@ export default class AllergiesController {
         });
       }
 
-      const allergyName = request.param('allergyName'); // Changed from request.qs()
+      const allergyName = request.param('allergyName');
       if (!allergyName) {
         return response.status(400).json({
           status: 'error',
@@ -156,7 +156,7 @@ export default class AllergiesController {
       }
 
       const allergy = await user
-        .related('allergies' as const)
+        .related('allergies')
         .query()
         .where('foodAllergiesIntolerances', allergyName)
         .first();
@@ -177,8 +177,8 @@ export default class AllergiesController {
           newAllergy = await Allergy.create({ foodAllergiesIntolerances: newAllergyType });
         }
 
-        await user.related('allergies' as const).detach([allergy.id]);
-        await user.related('allergies' as const).attach([newAllergy.id]);
+        await user.related('allergies').detach([allergy.id]);
+        await user.related('allergies').attach([newAllergy.id]);
 
         return response.json({
           status: 'success',
@@ -211,7 +211,7 @@ export default class AllergiesController {
 
   public async destroy({ auth, request, response }: HttpContext) {
     try {
-      const user = await auth.user;
+      const user = await auth.user as User | undefined; // Explicitly type user
       if (!user) {
         return response.status(401).json({
           status: 'error',
@@ -219,7 +219,7 @@ export default class AllergiesController {
         });
       }
 
-      const allergyName = request.param('allergyName'); // Changed from request.qs()
+      const allergyName = request.param('allergyName');
       if (!allergyName) {
         return response.status(400).json({
           status: 'error',
@@ -228,7 +228,7 @@ export default class AllergiesController {
       }
 
       const allergy = await user
-        .related('allergies' as const)
+        .related('allergies')
         .query()
         .where('foodAllergiesIntolerances', allergyName)
         .first();
@@ -240,7 +240,7 @@ export default class AllergiesController {
         });
       }
 
-      await user.related('allergies' as const).detach([allergy.id]);
+      await user.related('allergies').detach([allergy.id]);
 
       return response.json({
         status: 'success',

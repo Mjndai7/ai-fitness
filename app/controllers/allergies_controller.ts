@@ -5,7 +5,7 @@ import { createAllergyValidator, updateAllergyValidator } from '#validators/alle
 
 export default class AllergiesController {
   public async index({ auth, request, inertia }: HttpContext) {
-    const user = await auth.user as User;
+    const user = (await auth.user) as User;
     if (!user) {
       return inertia.render('auth/login', {
         errors: { serverError: 'You must be logged in to view allergies.' },
@@ -23,7 +23,7 @@ export default class AllergiesController {
   }
 
   public async create({ auth, inertia }: HttpContext) {
-    const user = await auth.user as User;
+    const user = (await auth.user) as User;
     if (!user) {
       return inertia.render('auth/login', {
         errors: { serverError: 'You must be logged in to add an allergy.' },
@@ -33,8 +33,8 @@ export default class AllergiesController {
     return inertia.render('allergies/create');
   }
 
-  public async store({ auth, request, response, inertia }: HttpContext) {
-    const user = await auth.user as User;
+  public async store({ auth, request, response, session, inertia }: HttpContext) {
+    const user = (await auth.user) as User;
     if (!user) {
       return inertia.render('auth/login', {
         errors: { serverError: 'You must be logged in to add an allergy.' },
@@ -64,7 +64,8 @@ export default class AllergiesController {
 
       await user.related('allergies').attach([allergy.id]);
 
-      return response.redirect('/allergies', { flash: { success: 'Allergy added successfully.' } });
+      session.flash('success', 'Allergy added successfully.');
+      return response.redirect('/allergies');
     } catch (error) {
       if (error.code === 'E_VALIDATION_FAILURE') {
         return inertia.render('allergies/create', {
@@ -78,14 +79,14 @@ export default class AllergiesController {
   }
 
   public async show({ auth, request, inertia }: HttpContext) {
-    const user = await auth.user as User;
+    const user = (await auth.user) as User;
     if (!user) {
       return inertia.render('auth/login', {
         errors: { serverError: 'You must be logged in to view an allergy.' },
       });
     }
 
-    const allergyName = request.param('allergyName'); // Changed from request.qs()
+    const allergyName = request.param('allergyName');
     if (!allergyName) {
       return inertia.render('allergies/index', {
         allergies: await user.related('allergies').query().paginate(1, 10),
@@ -110,14 +111,14 @@ export default class AllergiesController {
   }
 
   public async edit({ auth, request, inertia }: HttpContext) {
-    const user = await auth.user as User;
+    const user = (await auth.user) as User;
     if (!user) {
       return inertia.render('auth/login', {
         errors: { serverError: 'You must be logged in to edit an allergy.' },
       });
     }
 
-    const allergyName = request.param('allergyName'); // Changed from request.qs()
+    const allergyName = request.param('allergyName');
     if (!allergyName) {
       return inertia.render('allergies/index', {
         allergies: await user.related('allergies').query().paginate(1, 10),
@@ -141,15 +142,15 @@ export default class AllergiesController {
     return inertia.render('allergies/edit', { allergy });
   }
 
-  public async update({ auth, request, response, inertia }: HttpContext) {
-    const user = await auth.user as User;
+  public async update({ auth, request, response, session, inertia }: HttpContext) {
+    const user = (await auth.user) as User;
     if (!user) {
       return inertia.render('auth/login', {
         errors: { serverError: 'You must be logged in to update an allergy.' },
       });
     }
 
-    const allergyName = request.param('allergyName'); // Changed from request.qs()
+    const allergyName = request.param('allergyName');
     if (!allergyName) {
       return inertia.render('allergies/edit', {
         errors: { serverError: 'Allergy name is required.' },
@@ -182,10 +183,12 @@ export default class AllergiesController {
         await user.related('allergies').detach([allergy.id]);
         await user.related('allergies').attach([newAllergy.id]);
 
-        return response.redirect('/allergies', { flash: { success: 'Allergy updated successfully.' } });
+        session.flash('success', 'Allergy updated successfully.');
+        return response.redirect('/allergies');
       }
 
-      return response.redirect('/allergies', { flash: { info: 'No changes made to allergy.' } });
+      session.flash('info', 'No changes made to allergy.');
+      return response.redirect('/allergies');
     } catch (error) {
       if (error.code === 'E_VALIDATION_FAILURE') {
         return inertia.render('allergies/edit', {
@@ -200,15 +203,15 @@ export default class AllergiesController {
     }
   }
 
-  public async destroy({ auth, request, response, inertia }: HttpContext) {
-    const user = await auth.user as User;
+  public async destroy({ auth, request, response, session, inertia }: HttpContext) {
+    const user = (await auth.user) as User;
     if (!user) {
       return inertia.render('auth/login', {
         errors: { serverError: 'You must be logged in to remove an allergy.' },
       });
     }
 
-    const allergyName = request.param('allergyName'); // Changed from request.qs()
+    const allergyName = request.param('allergyName');
     if (!allergyName) {
       return inertia.render('allergies/index', {
         allergies: await user.related('allergies').query().paginate(1, 10),
@@ -232,7 +235,8 @@ export default class AllergiesController {
     try {
       await user.related('allergies').detach([allergy.id]);
 
-      return response.redirect('/allergies', { flash: { success: 'Allergy removed successfully.' } });
+      session.flash('success', 'Allergy removed successfully.');
+      return response.redirect('/allergies');
     } catch (error) {
       return inertia.render('allergies/index', {
         allergies: await user.related('allergies').query().paginate(1, 10),

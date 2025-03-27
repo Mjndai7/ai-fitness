@@ -1,19 +1,19 @@
-import { middleware } from '#start/kernel';
-import router from '@adonisjs/core/services/router';
+import { middleware } from '#start/kernel'
+import router from '@adonisjs/core/services/router'
 
 // API Routes under /api/v1
 router
   .group(() => {
-    // Auth routes
+    // Auth routes (Public)
     router
       .group(() => {
-        router.get('csrf-token', '#controllers/api/auth_controller.csrfToken').as('csrfToken');
-        router.post('register', '#controllers/api/auth_controller.register').as('register');
-        router.post('otp', '#controllers/api/auth_controller.otp').as('otp');
-        router.post('login', '#controllers/api/auth_controller.store').as('login');
+        router.get('csrf-token', '#controllers/api/auth_controller.csrfToken').as('csrfToken')
+        router.post('register', '#controllers/api/auth_controller.register').as('register')
+        router.post('otp', '#controllers/api/auth_controller.otp').as('otp')
+        router.post('login', '#controllers/api/auth_controller.store').as('login')
       })
       .prefix('auth')
-      .as('auth');
+      .as('auth')
 
     // Authenticated routes (using only 'api' guard)
     router
@@ -21,83 +21,83 @@ router
         // Users
         router
           .group(() => {
-            router.get('me', '#controllers/api/users_controller.me').as('users.me');
-            router.put('me', '#controllers/api/users_controller.updateMe').as('users.updateMe');
-            router.delete('me', '#controllers/api/users_controller.destroy').as('users.destroy');
+            router.get('me', '#controllers/api/users_controller.me').as('users.me')
+            router.put('me', '#controllers/api/users_controller.updateMe').as('users.updateMe')
+            router.delete('me', '#controllers/api/users_controller.destroy').as('users.destroy')
           })
           .prefix('users')
-          .as('users');
+          .as('users')
 
         // Allergies
         router
           .group(() => {
-            router.get('allergies', '#controllers/api/allergies_controller.index').as('allergies.index');
-            router.post('allergies', '#controllers/api/allergies_controller.store').as('allergies.store');
-            router.get('allergies/show/:allergyName', '#controllers/api/allergies_controller.show').as('allergies.show');
-            router.put('allergies/update/:allergyName', '#controllers/api/allergies_controller.update').as('allergies.update');
-            router.delete('allergies/destroy/:allergyName', '#controllers/api/allergies_controller.destroy').as('allergies.destroy');
+            router.get('allergies', '#controllers/api/allergies_controller.index').as('allergies.index')
+            router.post('allergies', '#controllers/api/allergies_controller.store').as('allergies.store')
+            router.get('allergies/show/:allergyName', '#controllers/api/allergies_controller.show').as('allergies.show')
+            router.put('allergies/update/:allergyName', '#controllers/api/allergies_controller.update').as('allergies.update')
+            router.delete('allergies/destroy/:allergyName', '#controllers/api/allergies_controller.destroy').as('allergies.destroy')
           })
           .prefix('users')
-          .as('allergies');
+          .as('allergies')
 
-        // Diets (Updated to use nutritionChallenge as route parameter)
+        // Diets
         router
           .group(() => {
-            router.get('diets', '#controllers/api/diets_controller.index').as('diets.index');
-            router.post('diets', '#controllers/api/diets_controller.store').as('diets.store');
-            router.get('diets/show/:id', '#controllers/api/diets_controller.show').as('diets.show');
-            router.put('diets/update/:id', '#controllers/api/diets_controller.update').as('diets.update');
-            router.delete('diets/destroy/:id', '#controllers/api/diets_controller.destroy').as('diets.destroy');
+            router.get('diets', '#controllers/api/diets_controller.index').as('diets.index')
+            router.post('diets', '#controllers/api/diets_controller.store').as('diets.store')
+            router.get('diets/show/:id', '#controllers/api/diets_controller.show').as('diets.show')
+            router.put('diets/update/:id', '#controllers/api/diets_controller.update').as('diets.update')
+            router.delete('diets/destroy/:id', '#controllers/api/diets_controller.destroy').as('diets.destroy')
           })
           .prefix('users')
-          .as('diets');
+          .as('diets')
 
         // Activities
         router
           .resource('activity', '#controllers/api/activities_controller')
           .apiOnly()
-          .as('activity');
+          .as('activity')
 
-        // Goals (Updated to be user-specific, similar to diets)
+        // Goals
         router
           .group(() => {
             router
               .resource('goals', '#controllers/api/goals_controller')
               .apiOnly()
-              .as('userGoals');
+              .as('userGoals')
           })
           .prefix('users')
-          .as('goals');
+          .as('goals')
 
-        // Challenges
+        // Challenges (Updated to be user-specific only)
         router
           .group(() => {
-            router.resource('challenges', '#controllers/api/challenges_controller').apiOnly().as('global');
-            router
-              .resource('users.challenges', '#controllers/api/challenges_controller')
-              .apiOnly()
-              .params({ users: 'userId' })
-              .as('userChallenges');
+            router.get('challenges', '#controllers/api/challenges_controller.index').as('challenges.index')
+            router.post('challenges', '#controllers/api/challenges_controller.store').as('challenges.store')
+            router.get('challenges/:id', '#controllers/api/challenges_controller.show').as('challenges.show')
+            router.put('challenges/:id', '#controllers/api/challenges_controller.update').as('challenges.update')
+            router.delete('challenges/:id', '#controllers/api/challenges_controller.destroy').as('challenges.destroy')
           })
-          .as('challenges');
+          .prefix('users')
+          .as('challenges')
 
         // Settings
         router
           .resource('settings', '#controllers/api/settings_controller')
           .only(['index', 'show', 'update'])
-          .as('settings');
+          .as('settings')
 
         // Profiles
         router
           .resource('profiles', '#controllers/api/profiles_controller')
           .apiOnly()
-          .as('profiles');
+          .as('profiles')
       })
       .use(middleware.auth({ guards: ['api'] }))
-      .as('authenticated');
+      .as('authenticated')
   })
   .prefix('api/v1')
-  .as('api.v1');
+  .as('api.v1')
 
 // Updated URLs for Postman Testing (No CSRF Required)
 
