@@ -1,21 +1,18 @@
 import User from '#models/user';
 import Profile from '#models/profile';
 import Allergy from '#models/allergy';
-import User from '#models/user';
-import Profile from '#models/profile';
-import Allergy from '#models/allergy';
 import Diet from '#models/diet';
 import Challenge from '#models/challenge';
 import Goal from '#models/goal';
 import { HttpContext } from '@adonisjs/core/http';
-import { DateTime } from 'luxon';
-import { parsePhoneNumberWithError } from 'libphonenumber-js';
 import { createUserValidator } from '#validators/user';
 import { createProfileValidator } from '#validators/profile';
 import { createAllergyValidator } from '#validators/allergy';
 import { dietValidator } from '#validators/diet';
 import { createChallengeValidator } from '#validators/challenge';
 import { createGoalValidator } from '#validators/goal';
+import { DateTime } from 'luxon';
+import { parsePhoneNumberWithError } from 'libphonenumber-js';
 
 export default class RegisterController {
   async index({ auth, request, response, inertia }: HttpContext) {
@@ -97,20 +94,20 @@ export default class RegisterController {
 
         // Attach a single nutrition challenge (find or create)
         let nutritionChallenge = null;
-        if (dietPayload.nutritionChallenges) {
-          nutritionChallenge = await Diet.findBy('nutritionChallenge', dietPayload.nutritionChallenges);
+        if (dietPayload.nutritionChallenge) {
+          nutritionChallenge = await Diet.findBy('nutritionChallenge', dietPayload.nutritionChallenge);
           if (!nutritionChallenge) {
-            nutritionChallenge = await Diet.create({ nutritionChallenge: dietPayload.nutritionChallenges });
+            nutritionChallenge = await Diet.create({ nutritionChallenge: dietPayload.nutritionChallenge });
           }
           await user.related('diets').attach([nutritionChallenge.id]);
         }
 
         // Attach a single dietary preference (find or create)
         let dietaryPreference = null;
-        if (dietPayload.dietaryPreferences) {
-          dietaryPreference = await Diet.findBy('dietaryPreference', dietPayload.dietaryPreferences);
+        if (dietPayload.dietaryPreference) {
+          dietaryPreference = await Diet.findBy('dietaryPreference', dietPayload.dietaryPreference);
           if (!dietaryPreference) {
-            dietaryPreference = await Diet.create({ dietaryPreference: dietPayload.dietaryPreferences });
+            dietaryPreference = await Diet.create({ dietaryPreference: dietPayload.dietaryPreference });
           }
           await user.related('diets').attach([dietaryPreference.id]);
         }

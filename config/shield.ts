@@ -17,11 +17,14 @@ const shieldConfig = defineConfig({
    */
   csrf: {
     enabled: true,
-    exceptRoutes: ['/api/v1/*'], // ✅ Explicit API exclusion
+    exceptRoutes: [
+      '/api/v1/*', // 👈 Exact API path exclusion
+      '/swagger', // Swagger docs
+      '/api-docs' // Swagger UI
+    ],
     enableXsrfCookie: true,
-    methods: ['POST', 'PUT', 'PATCH', 'DELETE'],
+    methods: ['POST', 'PUT', 'PATCH', 'DELETE']
   },
-
   /**
    * Control how your website should be embedded inside
    * iFrames

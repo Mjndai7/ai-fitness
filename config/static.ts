@@ -1,17 +1,12 @@
 import { defineConfig } from '@adonisjs/static'
 
-/**
- * Configuration options to tweak the static files middleware.
- * The complete set of options are documented on the
- * official documentation website.
- *
- * https://docs.adonisjs.com/guides/static-assets
- */
-const staticServerConfig = defineConfig({
+const staticConfig = defineConfig({
   enabled: true,
+  dotFiles: 'ignore',
   etag: true,
   lastModified: true,
-  dotFiles: 'ignore',
+  maxAge: 0, // Set to 0 to disable caching in development
+  immutable: false
 })
 
-export default staticServerConfig
+export default staticConfig

@@ -101,7 +101,7 @@ export default class AuthController {
       if (dietPayload.nutritionChallenge) {
         nutritionChallenge = await Diet.findBy('nutritionChallenge', dietPayload.nutritionChallenge);
         if (!nutritionChallenge) {
-          nutritionChallenge = await Diet.create({ nutritionChallenge: dietPayload.nutritionChallenges });
+          nutritionChallenge = await Diet.create({ nutritionChallenge: dietPayload.nutritionChallenge });
         }
         await user.related('diets').attach([nutritionChallenge.id]);
       }
