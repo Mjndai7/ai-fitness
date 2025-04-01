@@ -4,7 +4,7 @@ import { compose } from '@adonisjs/core/helpers';
 import { Filterable } from 'adonis-lucid-filter';
 import ChallengeFilter from './filters/challenge_filter.js';
 import type { ManyToMany } from '@adonisjs/lucid/types/relations';
-import User from './user.js'
+import User from './user.js';
 
 export default class Challenge extends compose(BaseModel, Filterable) {
   static $filter = () => ChallengeFilter;
@@ -33,8 +33,11 @@ export default class Challenge extends compose(BaseModel, Filterable) {
   @column.date()
   declare scheduledDay: DateTime | null;
 
-  @column()
-  declare scheduledTime: DateTime | null;
+  @column({
+    prepare: (value: string | null) => value, // Ensure the value is a string when saving
+    consume: (value: string) => value, // Return as string when retrieving
+  })
+  declare scheduledTime: string | null; // Changed to string | null
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime;
@@ -42,10 +45,9 @@ export default class Challenge extends compose(BaseModel, Filterable) {
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime;
 
-  // Many-to-Many Relationship with Users
   @manyToMany(() => User, {
     pivotTable: 'user_challenges',
-    pivotTimestamps: true
+    pivotTimestamps: true,
   })
-  declare users: ManyToMany<typeof User>
+  declare users: ManyToMany<typeof User>;
 }

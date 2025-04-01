@@ -3,61 +3,114 @@ import type { HttpContext } from '@adonisjs/core/http';
 import { updateSettingValidator } from '#validators/setting';
 
 export default class SettingsController {
-  // Fetch all settings
+  // Fetches all global settings
   async index({ response }: HttpContext) {
     try {
       const settings = await Setting.all();
-      return response.json(settings);
+      return response.json({
+        status: 'success',
+        data: settings,
+        message: 'Settings retrieved successfully',
+      });
     } catch (error) {
-      return response.status(500).json({ error: 'Failed to fetch settings' });
+      console.error('Error fetching settings:', error);
+      return response.status(500).json({
+        status: 'error',
+        message: 'Failed to fetch settings',
+        error: error.message,
+      });
     }
   }
 
-  // Show a specific setting
+  // Shows a specific global setting by name
   async show({ response, params }: HttpContext) {
-    const page = params.page;
     try {
-      const setting = await Setting.findBy('name', page);
-      if (!setting) {
-        return response.status(404).json({ error: 'Setting not found' });
-      }
-      return response.json(setting);
+      const setting = await Setting.findBy('name', params.name);
+      if (!setting) return response.status(404).json({ status: 'error', message: 'Setting not found' });
+      return response.json({
+        status: 'success',
+        data: setting,
+        message: 'Setting retrieved successfully',
+      });
     } catch (error) {
-      return response.status(500).json({ error: 'Failed to fetch setting' });
+      console.error('Error fetching setting:', error);
+      return response.status(500).json({
+        status: 'error',
+        message: 'Failed to fetch setting',
+        error: error.message,
+      });
     }
   }
 
-  // Update a specific setting
-  async update({ request, response, params }: HttpContext) {
-    const page = params.page;
-
+  // Creates a new global setting
+  async store({ request, response }: HttpContext) {
     try {
-      // Validate the request data using the updateSettingValidator
-      const payload = await updateSettingValidator.validate(request.body());
-
-      switch (page) {
-        case 'profile':
-          // Ensure payload.details is an object
-          const details = typeof payload.details === 'string' ? { info: payload.details } : payload.details;
-
-          await Setting.updateOrCreate(
-            { name: page },
-            { name: payload.name, options: details }
-          );
-          return response.json({ message: 'Profile updated successfully' });
-
-        case 'password':
-          // Handle password update logic
-          return response.json({ message: 'Password updated successfully' });
-
-        default:
-          return response.status(400).json({ error: 'Invalid setting page' });
-      }
+      const payload = await request.validateUsing(updateSettingValidator);
+      const { name } = request.only(['name']);
+      const setting = await Setting.create({
+        name,
+        options: payload.options,
+      });
+      return response.status(201).json({
+        status: 'success',
+        data: setting,
+        message: 'Setting created successfully',
+      });
     } catch (error) {
-      if (error.messages) {
-        return response.status(400).json({ errors: error.messages });
-      }
-      return response.status(500).json({ error: 'Failed to update setting' });
+      if (error.code === 'E_VALIDATION_FAILURE') return response.status(400).json({ status: 'error', message: 'Validation failed', errors: error.messages });
+      console.error('Error creating setting:', error);
+      return response.status(500).json({
+        status: 'error',
+        message: 'Failed to create setting',
+        error: error.message,
+      });
+    }
+  }
+
+  // Updates a global setting
+  async update({ request, response, params }: HttpContext) {
+    try {
+      const payload = await request.validateUsing(updateSettingValidator);
+      const setting = await Setting.updateOrCreate(
+        { name: params.name },
+        {
+          name: params.name,
+          options: payload.options,
+        }
+      );
+      return response.json({
+        status: 'success',
+        data: setting,
+        message: 'Setting updated successfully',
+      });
+    } catch (error) {
+      if (error.code === 'E_VALIDATION_FAILURE') return response.status(400).json({ status: 'error', message: 'Validation failed', errors: error.messages });
+      console.error('Error updating setting:', error);
+      return response.status(500).json({
+        status: 'error',
+        message: 'Failed to update setting',
+        error: error.message,
+      });
+    }
+  }
+
+  // Deletes a global setting
+  async destroy({ params, response }: HttpContext) {
+    try {
+      const setting = await Setting.findBy('name', params.name);
+      if (!setting) return response.status(404).json({ status: 'error', message: 'Setting not found' });
+      await setting.delete();
+      return response.json({
+        status: 'success',
+        message: 'Setting deleted successfully',
+      });
+    } catch (error) {
+      console.error('Error deleting setting:', error);
+      return response.status(500).json({
+        status: 'error',
+        message: 'Failed to delete setting',
+        error: error.message,
+      });
     }
   }
 }

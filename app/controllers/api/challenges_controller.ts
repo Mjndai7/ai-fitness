@@ -66,7 +66,7 @@ export default class ChallengesController {
         scheduledDayInstance = scheduledDayInstance.startOf('day');
       }
 
-      let scheduledTimeInstance: DateTime | null = null;
+      let scheduledTimeString: string | null = null;
       if (payload.scheduledTime) {
         const time = DateTime.fromFormat(payload.scheduledTime, 'HH:mm');
         if (!time.isValid) {
@@ -75,13 +75,7 @@ export default class ChallengesController {
             message: 'Invalid time format for scheduledTime. Use HH:mm',
           });
         }
-        // Use scheduledDay if provided, otherwise default to today
-        scheduledTimeInstance = (scheduledDayInstance || DateTime.local()).set({
-          hour: time.hour,
-          minute: time.minute,
-          second: 0,
-          millisecond: 0,
-        });
+        scheduledTimeString = time.toFormat('HH:mm:ss'); // Format as HH:mm:ss for PostgreSQL time type
       }
 
       const challenge = await Challenge.create({
@@ -91,7 +85,7 @@ export default class ChallengesController {
         bodyPart: payload.bodyPart || null,
         duration: payload.duration || null,
         scheduledDay: scheduledDayInstance,
-        scheduledTime: scheduledTimeInstance, // Store as DateTime
+        scheduledTime: scheduledTimeString, // Store as string in HH:mm:ss
       });
 
       await user.related('challenges').attach([challenge.id]);
@@ -214,7 +208,7 @@ export default class ChallengesController {
         scheduledDayInstance = scheduledDayInstance.startOf('day');
       }
 
-      let scheduledTimeInstance: DateTime | null = challenge.scheduledTime;
+      let scheduledTimeString: string | null = challenge.scheduledTime;
       if (payload.scheduledTime) {
         const time = DateTime.fromFormat(payload.scheduledTime, 'HH:mm');
         if (!time.isValid) {
@@ -223,13 +217,7 @@ export default class ChallengesController {
             message: 'Invalid time format for scheduledTime. Use HH:mm',
           });
         }
-        // Use scheduledDay if provided, otherwise default to existing date or today
-        scheduledTimeInstance = (scheduledDayInstance || challenge.scheduledTime || DateTime.local()).set({
-          hour: time.hour,
-          minute: time.minute,
-          second: 0,
-          millisecond: 0,
-        });
+        scheduledTimeString = time.toFormat('HH:mm:ss'); // Format as HH:mm:ss for PostgreSQL time type
       }
 
       const updatedChallenge = await challenge.merge({
@@ -237,9 +225,9 @@ export default class ChallengesController {
         details: payload.details || challenge.details,
         preferredExercise: payload.preferredExercise || challenge.preferredExercise,
         bodyPart: payload.bodyPart || challenge.bodyPart,
-        duration: payload.duration || challenge.duration,
+        duration: payload.duration || null,
         scheduledDay: scheduledDayInstance,
-        scheduledTime: scheduledTimeInstance, // Store as DateTime
+        scheduledTime: scheduledTimeString, // Store as string in HH:mm:ss
       }).save();
 
       return response.json({

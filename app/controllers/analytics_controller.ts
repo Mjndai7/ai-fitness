@@ -30,7 +30,6 @@ export default class AnalyticsController {
     const startDateString = startDate.toISODate()!;
     const endDateString = endDate.toISODate()!;
 
-    // Fetch diet activities for the period
     const dietActivities = await Diet.query()
       .whereHas('users', (builder) => {
         builder.where('user_id', userId);
@@ -38,10 +37,8 @@ export default class AnalyticsController {
       .andWhere('day', '>=', startDateString)
       .andWhere('day', '<=', endDateString);
 
-    // Calculate total calories consumed
-    const caloriesConsumed = dietActivities.reduce((total, diet) => total + diet.calories, 0);
+    const caloriesConsumed = dietActivities.reduce((total, diet) => total + (diet.calories ?? 0), 0);
 
-    // Fetch challenge activities for the period
     const challengeActivities = await Challenge.query()
       .whereHas('users', (builder) => {
         builder.where('user_id', userId);
@@ -49,20 +46,17 @@ export default class AnalyticsController {
       .andWhere('scheduled_day', '>=', startDateString)
       .andWhere('scheduled_day', '<=', endDateString);
 
-    // Calculate calories burnt from challenges
     const caloriesBurnt = challengeActivities.reduce((total, challenge) => {
       const durationInMinutes = this.convertTimeToMinutes(challenge.duration);
       const caloriesPerMinute = this.getCaloriesPerMinute(challenge.preferredExercise);
       return total + (durationInMinutes * caloriesPerMinute);
     }, 0);
 
-    // Fetch user's goals
     const goals = await Goal.query()
       .whereHas('users', (builder) => {
         builder.where('user_id', userId);
       });
 
-    // Calculate target calories and remaining calories
     let targetCalories = 0;
     let remainingCalories = 0;
 
@@ -71,7 +65,6 @@ export default class AnalyticsController {
       remainingCalories = targetCalories - (caloriesConsumed - caloriesBurnt);
     }
 
-    // Prepare analytics data for graphing
     const analytics = {
       period,
       startDate: startDateString,
@@ -83,7 +76,6 @@ export default class AnalyticsController {
       dailyBreakdown: await this.getDailyBreakdown(userId, startDate, endDate),
     };
 
-    // Use Inertia to render the view with the analytics data
     return inertia.render('analytics/dashboard', { analytics });
   }
 
@@ -93,7 +85,7 @@ export default class AnalyticsController {
     return hours * 60 + minutes;
   }
 
-  private getCaloriesPerMinute(exerciseType: string): number {
+  private getCaloriesPerMinute(exerciseType: string | null | undefined): number {
     switch (exerciseType) {
       case 'cardio':
         return 10;

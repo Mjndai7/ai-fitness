@@ -18,7 +18,7 @@ export default class ChallengesController {
 
     const { page = 1, per = 10, sort = 'createdAt', order = 'desc' } = request.qs();
     const challenges = await user
-      .related('challenges') // Removed 'as const'
+      .related('challenges')
       .query()
       .orderBy(sort, order)
       .paginate(page, per);
@@ -68,7 +68,7 @@ export default class ChallengesController {
         scheduledDayInstance = scheduledDayInstance.startOf('day');
       }
 
-      let scheduledTimeInstance: DateTime | null = null;
+      let scheduledTimeString: string | null = null;
       if (payload.scheduledTime) {
         const time = DateTime.fromFormat(payload.scheduledTime, 'HH:mm');
         if (!time.isValid) {
@@ -77,13 +77,7 @@ export default class ChallengesController {
             formData: payload,
           });
         }
-        // Use scheduledDay if provided, otherwise default to today
-        scheduledTimeInstance = (scheduledDayInstance || DateTime.local()).set({
-          hour: time.hour,
-          minute: time.minute,
-          second: 0,
-          millisecond: 0,
-        });
+        scheduledTimeString = time.toFormat('HH:mm:ss'); // Format as HH:mm:ss for PostgreSQL time type
       }
 
       const challenge = await Challenge.create({
@@ -93,10 +87,10 @@ export default class ChallengesController {
         bodyPart: payload.bodyPart || null,
         duration: payload.duration || null,
         scheduledDay: scheduledDayInstance,
-        scheduledTime: scheduledTimeInstance, // Store as DateTime
+        scheduledTime: scheduledTimeString, // Store as string in HH:mm:ss
       });
 
-      await user.related('challenges').attach([challenge.id]); // Removed 'as const'
+      await user.related('challenges').attach([challenge.id]);
 
       session.flash('success', 'Challenge added successfully');
       return response.redirect().toRoute('challenges.index');
@@ -135,7 +129,7 @@ export default class ChallengesController {
       }
 
       const challenge = await user
-        .related('challenges') // Removed 'as const'
+        .related('challenges')
         .query()
         .where('challenges.id', Number(challengeId))
         .first();
@@ -177,7 +171,7 @@ export default class ChallengesController {
       }
 
       const challenge = await user
-        .related('challenges') // Removed 'as const'
+        .related('challenges')
         .query()
         .where('challenges.id', Number(challengeId))
         .first();
@@ -220,7 +214,7 @@ export default class ChallengesController {
       }
 
       const challenge = await user
-        .related('challenges') // Removed 'as const'
+        .related('challenges')
         .query()
         .where('challenges.id', Number(challengeId))
         .first();
@@ -246,7 +240,7 @@ export default class ChallengesController {
         scheduledDayInstance = scheduledDayInstance.startOf('day');
       }
 
-      let scheduledTimeInstance: DateTime | null = challenge.scheduledTime;
+      let scheduledTimeString: string | null = challenge.scheduledTime;
       if (payload.scheduledTime) {
         const time = DateTime.fromFormat(payload.scheduledTime, 'HH:mm');
         if (!time.isValid) {
@@ -256,13 +250,7 @@ export default class ChallengesController {
             formData: payload,
           });
         }
-        // Use scheduledDay if provided, otherwise default to existing date or today
-        scheduledTimeInstance = (scheduledDayInstance || challenge.scheduledTime || DateTime.local()).set({
-          hour: time.hour,
-          minute: time.minute,
-          second: 0,
-          millisecond: 0,
-        });
+        scheduledTimeString = time.toFormat('HH:mm:ss'); // Format as HH:mm:ss for PostgreSQL time type
       }
 
       await challenge.merge({
@@ -272,7 +260,7 @@ export default class ChallengesController {
         bodyPart: payload.bodyPart || challenge.bodyPart,
         duration: payload.duration || challenge.duration,
         scheduledDay: scheduledDayInstance,
-        scheduledTime: scheduledTimeInstance, // Store as DateTime
+        scheduledTime: scheduledTimeString, // Store as string in HH:mm:ss
       }).save();
 
       session.flash('success', 'Challenge updated successfully');
@@ -314,7 +302,7 @@ export default class ChallengesController {
       }
 
       const challenge = await user
-        .related('challenges') // Removed 'as const'
+        .related('challenges')
         .query()
         .where('challenges.id', Number(challengeId))
         .first();
@@ -325,7 +313,7 @@ export default class ChallengesController {
         });
       }
 
-      await user.related('challenges').detach([challenge.id]); // Removed 'as const'
+      await user.related('challenges').detach([challenge.id]);
 
       session.flash('success', 'Challenge removed successfully');
       return response.redirect().toRoute('challenges.index');

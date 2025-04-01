@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
 import hash from '@adonisjs/core/services/hash';
 import { compose } from '@adonisjs/core/helpers';
-import { BaseModel, column, hasOne, manyToMany } from '@adonisjs/lucid/orm';
+import { BaseModel, column, hasOne, manyToMany, hasMany } from '@adonisjs/lucid/orm';
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid';
 import { withAuthorizable } from 'adonis-lucid-permission';
 import { DbRememberMeTokensProvider } from '@adonisjs/auth/session';
@@ -11,9 +11,10 @@ import Allergy from './allergy.js';
 import Diet from './diet.js';
 import Challenge from './challenge.js';
 import Goal from './goal.js';
+import Activity from './activity.js'; // Add Activity import
 import { Filterable } from 'adonis-lucid-filter';
 import UserFilter from './filters/user_filter.js';
-import type { HasOne, ManyToMany } from '@adonisjs/lucid/types/relations';
+import type { HasOne, ManyToMany, HasMany } from '@adonisjs/lucid/types/relations';
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
   uids: ['email', 'whatsapp'],
@@ -105,4 +106,7 @@ export default class User extends compose(BaseModel, AuthFinder, Filterable, Has
     pivotTable: 'user_challenges',
   })
   declare challenges: ManyToMany<typeof Challenge>;
+
+  @hasMany(() => Activity)
+  declare activities: HasMany<typeof Activity>; // Added one-to-many relationship with Activity
 }

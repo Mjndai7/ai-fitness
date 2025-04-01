@@ -1,164 +1,300 @@
-import Activity from '#models/activity';
 import type { HttpContext } from '@adonisjs/core/http';
+import Activity from '#models/activity';
+import User from '#models/user';
+import { createActivityValidator, updateActivityValidator } from '#validators/activity';
 
 export default class ActivitiesController {
   /**
-   * @index
-   *
-   * @summary Get all activities
-   * @description Get all activities for the user
-   *
-   * @paramQuery page {number} - Page number
-   * @paramQuery per {number} - Number of activities per page
-   * @paramQuery sort - Sort by createdAt or updatedAt
-   * @paramQuery order - Order by asc or desc
-   *
-   * @responseBody 200 - <Activity>.paginated()
-   **/
-  async index({ request, response }: HttpContext) {
-    const { page = 1, per = 10, sort = 'createdAt', order = 'desc', ...filters } = request.qs();
+   * Display a listing of the user's activities
+   */
+  public async index({ auth, request, response }: HttpContext) {
+    try {
+      const user = (await auth.user) as User | undefined;
+      if (!user) {
+        return response.status(401).json({
+          status: 'error',
+          message: 'User not authenticated',
+        });
+      }
 
-    const activityQuery = Activity.filter(filters);
+      const { page = 1, per = 10, sort = 'createdAt', order = 'desc' } = request.qs();
+      const activities = await user
+        .related('activities')
+        .query()
+        .orderBy(sort, order)
+        .paginate(page, per);
 
-    const activities = await activityQuery.orderBy(sort, order).paginate(page, per);
-
-    return response.json({ activities });
+      return response.json({
+        status: 'success',
+        data: activities,
+      });
+    } catch (error) {
+      console.error('Error fetching activities:', error);
+      return response.status(500).json({
+        status: 'error',
+        message: 'Failed to fetch activities',
+        error: error.message,
+      });
+    }
   }
 
+  
+
   /**
-   * @dailySummary
-   *
-   * @summary Get daily summary
-   * @description Get a daily summary of activities for the user
-   *
-   * @paramQuery user_id {number} - User ID
-   * @paramQuery date {string} - Date in YYYY-MM-DD format
-   *
-   * @responseBody 200 - Summary of activities
-   **/
-  async dailySummary({ request, response }: HttpContext) {
-    const userId = request.input('user_id');
-    const date = request.input('date', new Date().toISOString().split('T')[0]); // Default to today
+   * Get a daily summary of the user's activities
+   */
+  public async dailySummary({ auth, request, response }: HttpContext) {
+    try {
+      const user = (await auth.user) as User | undefined;
+      if (!user) {
+        return response.status(401).json({
+          status: 'error',
+          message: 'User not authenticated',
+        });
+      }
 
-    const activities = await Activity.query()
-      .where('user_id', userId)
-      .andWhereRaw('DATE(created_at) = ?', [date])
-      .preload('diet')
-      .preload('challenge');
+      const date = request.input('date', new Date().toISOString().split('T')[0]); // Default to today
 
-    const summary = activities.map((activity) => {
-      return {
+      const activities = await user
+        .related('activities')
+        .query()
+        .whereRaw('DATE(created_at) = ?', [date])
+        .preload('diet')
+        .preload('challenge');
+
+      const summary = activities.map((activity) => ({
         id: activity.id,
         category: activity.category,
         details: activity.details,
         diet: activity.diet ? activity.diet.name : null,
         challenge: activity.challenge ? activity.challenge.name : null,
         meta: activity.meta,
-      };
-    });
+      }));
 
-    return response.json({ summary });
+      return response.json({
+        status: 'success',
+        data: summary,
+      });
+    } catch (error) {
+      console.error('Error fetching daily summary:', error);
+      return response.status(500).json({
+        status: 'error',
+        message: 'Failed to fetch daily summary',
+        error: error.message,
+      });
+    }
   }
 
   /**
-   * @create
-   *
-   * @summary Create activity
-   * @description Create a new activity for the user
-   *
-   * @requestBody {"userId": "", "category": "", "details": "", "meta": {}}
-   * @responseBody 200 - <Activity>
+   * Store a new activity for the authenticated user
    */
-  async create({ response }: HttpContext) {
-    return response.json({ message: 'Create activity endpoint' });
+  public async store({ auth, request, response }: HttpContext) {
+    try {
+      const user = (await auth.user) as User | undefined;
+      if (!user) {
+        return response.status(401).json({
+          status: 'error',
+          message: 'User not authenticated',
+        });
+      }
+
+      const payload = await request.validateUsing(createActivityValidator);
+
+      // Override userId to ensure it’s the authenticated user
+      const activity = await user.related('activities').create({
+        userId: user.id, // Ignore payload.userId for security
+        category: payload.category,
+        details: payload.details,
+        meta: payload.meta || null, // Ensure undefined becomes null
+        dietId: payload.dietId || null,
+        challengeId: payload.challengeId || null,
+      });
+
+      return response.status(201).json({
+        status: 'success',
+        data: activity,
+        message: 'Activity added successfully',
+      });
+    } catch (error) {
+      if (error.code === 'E_VALIDATION_FAILURE') {
+        return response.status(400).json({
+          status: 'error',
+          message: 'Validation failed',
+          errors: error.messages,
+        });
+      }
+      console.error('Error adding activity:', error);
+      return response.status(500).json({
+        status: 'error',
+        message: 'Failed to add activity',
+        error: error.message,
+      });
+    }
   }
 
   /**
-   * @store
-   *
-   * @summary Create activity
-   * @description Create a new activity for the user
-   *
-   * @requestBody {"userId": "", "category": "", "details": "", "meta": {}}
-   * @responseBody 200 - <Activity>
+   * Display a specific activity for the authenticated user
    */
-  async store({ request, response }: HttpContext) {
-    const { userId, category, details, meta } = request.only(['userId', 'category', 'details', 'meta']);
+  public async show({ auth, request, response }: HttpContext) {
+    try {
+      const user = (await auth.user) as User | undefined;
+      if (!user) {
+        return response.status(401).json({
+          status: 'error',
+          message: 'User not authenticated',
+        });
+      }
 
-    const activity = await Activity.create({ userId, category, details, meta });
+      const activityId = request.param('id');
+      if (!activityId || isNaN(Number(activityId))) {
+        return response.status(400).json({
+          status: 'error',
+          message: 'Valid activity ID is required in the URL',
+        });
+      }
 
-    return response.json({ activity });
+      const activity = await user
+        .related('activities')
+        .query()
+        .where('id', Number(activityId))
+        .first();
+
+      if (!activity) {
+        return response.status(404).json({
+          status: 'error',
+          message: 'Activity not found for this user',
+        });
+      }
+
+      return response.json({
+        status: 'success',
+        data: activity,
+      });
+    } catch (error) {
+      console.error('Error fetching activity:', error);
+      return response.status(500).json({
+        status: 'error',
+        message: 'Failed to fetch activity',
+        error: error.message,
+      });
+    }
   }
 
   /**
-   * @show
-   *
-   * @summary Get activity
-   * @description Get a single activity for the user
-   *
-   * @paramPath id - Activity id
-   *
-   * @responseBody 200 - <Activity>
+   * Update a specific activity for the authenticated user
    */
-  async show({ params, response }: HttpContext) {
-    const activity = await Activity.findOrFail(params.id);
+  public async update({ auth, request, response }: HttpContext) {
+    try {
+      const user = (await auth.user) as User | undefined;
+      if (!user) {
+        return response.status(401).json({
+          status: 'error',
+          message: 'User not authenticated',
+        });
+      }
 
-    return response.json({ activity });
+      const activityId = request.param('id');
+      if (!activityId || isNaN(Number(activityId))) {
+        return response.status(400).json({
+          status: 'error',
+          message: 'Valid activity ID is required in the URL',
+        });
+      }
+
+      const activity = await user
+        .related('activities')
+        .query()
+        .where('id', Number(activityId))
+        .first();
+
+      if (!activity) {
+        return response.status(404).json({
+          status: 'error',
+          message: 'Activity not found for this user',
+        });
+      }
+
+      const payload = await request.validateUsing(updateActivityValidator);
+
+      // Merge only provided fields, preserving existing values if not specified
+      const updatedActivity = await activity.merge({
+        category: payload.category !== undefined ? payload.category : activity.category,
+        details: payload.details !== undefined ? payload.details : activity.details,
+        meta: payload.meta !== undefined ? payload.meta : activity.meta,
+        dietId: payload.dietId !== undefined ? payload.dietId : activity.dietId,
+        challengeId: payload.challengeId !== undefined ? payload.challengeId : activity.challengeId,
+        // userId is not updated as it’s immutable once set
+      }).save();
+
+      return response.json({
+        status: 'success',
+        data: updatedActivity,
+        message: 'Activity updated successfully',
+      });
+    } catch (error) {
+      if (error.code === 'E_VALIDATION_FAILURE') {
+        return response.status(400).json({
+          status: 'error',
+          message: 'Validation failed',
+          errors: error.messages,
+        });
+      }
+      console.error('Error updating activity:', error);
+      return response.status(500).json({
+        status: 'error',
+        message: 'Failed to update activity',
+        error: error.message,
+      });
+    }
   }
 
   /**
-   * @edit
-   *
-   * @summary Edit activity
-   * @description Edit an existing activity for the user
-   *
-   * @paramPath id - Activity id
-   *
-   * @requestBody {"userId": "", "category": "", "details": "", "meta": {}}
-   * @responseBody 200 - <Activity>
+   * Remove a specific activity for the authenticated user
    */
-  async edit({ params, response }: HttpContext) {
-    const activity = await Activity.findOrFail(params.id);
+  public async destroy({ auth, request, response }: HttpContext) {
+    try {
+      const user = (await auth.user) as User | undefined;
+      if (!user) {
+        return response.status(401).json({
+          status: 'error',
+          message: 'User not authenticated',
+        });
+      }
 
-    return response.json({ activity });
-  }
+      const activityId = request.param('id');
+      if (!activityId || isNaN(Number(activityId))) {
+        return response.status(400).json({
+          status: 'error',
+          message: 'Valid activity ID is required in the URL',
+        });
+      }
 
-  /**
-   * @update
-   *
-   * @summary Update activity
-   * @description Update an existing activity for the user
-   *
-   * @paramPath id - Activity id
-   *
-   * @requestBody {"userId": "", "category": "", "details": "", "meta": {}}
-   * @responseBody 200 - <Activity>
-   */
-  async update({ request, response, params }: HttpContext) {
-    const { userId, category, details, meta } = request.only(['userId', 'category', 'details', 'meta']);
+      const activity = await user
+        .related('activities')
+        .query()
+        .where('id', Number(activityId))
+        .first();
 
-    const activity = await Activity.findOrFail(params.id);
+      if (!activity) {
+        return response.status(404).json({
+          status: 'error',
+          message: 'Activity not found for this user',
+        });
+      }
 
-    await activity.merge({ userId, category, details, meta }).save();
+      await activity.delete();
 
-    return response.json({ activity });
-  }
-
-  /**
-   * @destroy
-   *
-   * @summary Delete activity
-   * @description Delete an existing activity for the user
-   *
-   * @paramPath id - Activity id
-   *
-   * @responseBody 200 - <Activity>
-   */
-  async destroy({ params, response }: HttpContext) {
-    const activity = await Activity.findOrFail(params.id);
-
-    await activity.delete();
-
-    return response.json({ message: 'Activity deleted successfully' });
+      return response.json({
+        status: 'success',
+        message: 'Activity removed successfully',
+      });
+    } catch (error) {
+      console.error('Error removing activity:', error);
+      return response.status(500).json({
+        status: 'error',
+        message: 'Failed to remove activity',
+        error: error.message,
+      });
+    }
   }
 }

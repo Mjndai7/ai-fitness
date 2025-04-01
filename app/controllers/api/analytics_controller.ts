@@ -1,136 +1,142 @@
 import { DateTime } from 'luxon';
-import Diet from '#models/diet';
-import Goal from '#models/goal';
-import Challenge from '#models/challenge';
-import { HttpContext } from '@adonisjs/core/http';
+import type { HttpContext } from '@adonisjs/core/http';
+import User from '#models/user';
 
-// Define an interface for the sum result
 interface SumResult {
   total: number | null;
 }
 
 export default class AnalyticsController {
-  async analytics({ request, response }: HttpContext) {
-    const userId = request.input('user_id');
-    const period = request.input('period', 'day'); // Default to daily
-    const startDateInput = request.input('date', new Date().toISOString().split('T')[0]);
-    const startDate = DateTime.fromISO(startDateInput);
+  public async analytics({ auth, request, response }: HttpContext) {
+    try {
+      const user = (await auth.user) as User | undefined;
+      if (!user) {
+        return response.status(401).json({
+          status: 'error',
+          message: 'User not authenticated',
+        });
+      }
 
-    let endDate: DateTime;
-    switch (period) {
-      case 'week':
-        endDate = startDate.endOf('week');
-        break;
-      case 'month':
-        endDate = startDate.endOf('month');
-        break;
-      default:
-        endDate = startDate;
-    }
+      const period = request.input('period', 'day');
+      const startDateInput = request.input('date', new Date().toISOString().split('T')[0]);
+      const startDate = DateTime.fromISO(startDateInput);
+      if (!startDate.isValid) {
+        return response.status(400).json({
+          status: 'error',
+          message: 'Invalid date format. Use YYYY-MM-DD',
+        });
+      }
 
-    const startDateString = startDate.toISODate()!;
-    const endDateString = endDate.toISODate()!;
+      let endDate: DateTime;
+      switch (period) {
+        case 'week':
+          endDate = startDate.endOf('week');
+          break;
+        case 'month':
+          endDate = startDate.endOf('month');
+          break;
+        default:
+          endDate = startDate;
+      }
 
-    // Fetch diet activities for the period
-    const dietActivities = await Diet.query()
-      .whereHas('users', (builder) => {
-        builder.where('user_id', userId);
-      })
-      .andWhere('day', '>=', startDateString)
-      .andWhere('day', '<=', endDateString);
+      const startDateString = startDate.toISODate()!;
+      const endDateString = endDate.toISODate()!;
 
-    // Calculate total calories consumed
-    const caloriesConsumed = dietActivities.reduce((total, diet) => total + diet.calories, 0);
+      const dietActivities = await user
+        .related('diets')
+        .query()
+        .where('day', '>=', startDateString)
+        .andWhere('day', '<=', endDateString);
 
-    // Fetch challenge activities for the period
-    const challengeActivities = await Challenge.query()
-      .whereHas('users', (builder) => {
-        builder.where('user_id', userId);
-      })
-      .andWhere('scheduled_day', '>=', startDateString)
-      .andWhere('scheduled_day', '<=', endDateString);
+      const caloriesConsumed = dietActivities.reduce((total, diet) => total + (diet.calories || 0), 0);
 
-    // Calculate calories burnt from challenges
-    const caloriesBurnt = challengeActivities.reduce((total, challenge) => {
-      const durationInMinutes = this.convertTimeToMinutes(challenge.duration);
-      const caloriesPerMinute = this.getCaloriesPerMinute(challenge.preferredExercise);
-      return total + (durationInMinutes * caloriesPerMinute);
-    }, 0);
+      const challengeActivities = await user
+        .related('challenges')
+        .query()
+        .where('scheduled_day', '>=', startDateString)
+        .andWhere('scheduled_day', '<=', endDateString);
 
-    // Fetch user's goals
-    const goals = await Goal.query()
-      .whereHas('users', (builder) => {
-        builder.where('user_id', userId);
+      const caloriesBurnt = challengeActivities.reduce((total, challenge) => {
+        const durationInMinutes = this.convertTimeToMinutes(challenge.duration);
+        const caloriesPerMinute = this.getCaloriesPerMinute(challenge.preferredExercise);
+        return total + (durationInMinutes * caloriesPerMinute);
+      }, 0);
+
+      const goals = await user.related('goals').query();
+
+      let targetCalories = 0;
+      let remainingCalories = 0;
+      if (goals.length > 0) {
+        targetCalories = goals[0].targetCaloricIntake || 0;
+        remainingCalories = targetCalories - (caloriesConsumed - caloriesBurnt);
+      }
+
+      const analytics = {
+        period,
+        startDate: startDateString,
+        endDate: endDateString,
+        targetCalories,
+        caloriesConsumed,
+        caloriesBurnt,
+        remainingCalories,
+        dailyBreakdown: await this.getDailyBreakdown(user, startDate, endDate),
+      };
+
+      return response.json({
+        status: 'success',
+        data: analytics,
+        message: 'Analytics retrieved successfully',
       });
-
-    // Calculate target calories and remaining calories
-    let targetCalories = 0;
-    let remainingCalories = 0;
-
-    if (goals.length > 0) {
-      targetCalories = goals[0].targetCaloricIntake || 0;
-      remainingCalories = targetCalories - (caloriesConsumed - caloriesBurnt);
+    } catch (error) {
+      console.error('Error fetching analytics:', error);
+      return response.status(500).json({
+        status: 'error',
+        message: 'Failed to fetch analytics',
+        error: error.message,
+      });
     }
-
-    // Prepare analytics data for graphing
-    const analytics = {
-      period,
-      startDate: startDateString,
-      endDate: endDateString,
-      targetCalories,
-      caloriesConsumed,
-      caloriesBurnt,
-      remainingCalories,
-      dailyBreakdown: await this.getDailyBreakdown(userId, startDate, endDate),
-    };
-
-    return response.json({ analytics });
   }
 
   private convertTimeToMinutes(time: string | null): number {
-    if (!time) return 0; // Handle null duration
+    if (!time) return 0;
     const [hours, minutes] = time.split(':').map(Number);
     return hours * 60 + minutes;
   }
 
-  private getCaloriesPerMinute(exerciseType: string): number {
+  private getCaloriesPerMinute(exerciseType: string | null | undefined): number {
     switch (exerciseType) {
       case 'cardio':
-        return 10; // Example value
+        return 10;
       case 'strength training':
-        return 8; // Example value
+        return 8;
       case 'flexibility':
-        return 5; // Example value
+        return 5;
       case 'balance':
-        return 4; // Example value
+        return 4;
       default:
         return 0;
     }
   }
 
-  private async getDailyBreakdown(userId: number, startDate: DateTime, endDate: DateTime) {
+  private async getDailyBreakdown(user: User, startDate: DateTime, endDate: DateTime) {
     const dailyBreakdown = [];
     let currentDate = startDate;
 
     while (currentDate <= endDate) {
       const currentDateString = currentDate.toISODate()!;
 
-      // Perform the sum query and specify an alias for the result
-      const dailyCaloriesConsumedResult = await Diet.query()
-        .whereHas('users', (builder) => {
-          builder.where('user_id', userId);
-        })
-        .andWhere('day', currentDateString)
+      const dailyCaloriesConsumedResult = await user
+        .related('diets')
+        .query()
+        .where('day', currentDateString)
         .sum('calories as total');
 
-      // Correctly assert the type of the result
       const dailyCaloriesConsumed = (dailyCaloriesConsumedResult[0] as unknown as SumResult).total || 0;
 
-      const challengeActivities = await Challenge.query()
-        .whereHas('users', (builder) => {
-          builder.where('user_id', userId);
-        })
-        .andWhere('scheduled_day', currentDateString);
+      const challengeActivities = await user
+        .related('challenges')
+        .query()
+        .where('scheduled_day', currentDateString);
 
       const dailyCaloriesBurnt = challengeActivities.reduce((total, challenge) => {
         const durationInMinutes = this.convertTimeToMinutes(challenge.duration);
