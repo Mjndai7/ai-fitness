@@ -8,10 +8,10 @@ export default class Plans extends BaseSchema {
       table.increments('id');
       table.integer('user_id').unsigned().references('id').inTable('users').onDelete('CASCADE');
       table.integer('profile_id').unsigned().references('id').inTable('profiles').onDelete('SET NULL');
-      table.enum('type', ['meal', 'exercise']).notNullable(); // Plan type
+      table.enum('type', ['meal', 'exercise']).notNullable();
       table.string('name', 255).notNullable();
       table.text('details').nullable();
-      table.integer('duration').notNullable(); // Duration in days or minutes
+      table.integer('duration').notNullable();
       table.boolean('has_health_issues').defaultTo(false);
       table.string('health_issues_details', 255).nullable();
       table.integer('diet_id').unsigned().references('id').inTable('diets').onDelete('SET NULL');
@@ -19,8 +19,6 @@ export default class Plans extends BaseSchema {
       table.integer('goal_id').unsigned().references('id').inTable('goals').onDelete('SET NULL');
       table.integer('challenge_id').unsigned().references('id').inTable('challenges').onDelete('SET NULL');
       table.timestamp('created_at').defaultTo(this.now()).notNullable();
-      table.integer('meal_log_id').unsigned().references('id').inTable('meal_logs').onDelete('SET NULL');
-      table.integer('exercise_log_id').unsigned().references('id').inTable('exercise_logs').onDelete('SET NULL');
       table.timestamp('updated_at').defaultTo(this.now()).nullable();
     });
   }

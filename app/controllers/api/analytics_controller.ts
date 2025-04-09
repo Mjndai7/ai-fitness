@@ -1,6 +1,9 @@
 import { DateTime } from 'luxon';
 import type { HttpContext } from '@adonisjs/core/http';
 import User from '#models/user';
+import Diet from '#models/diet';
+import Challenge from '#models/challenge';
+import Goal from '#models/goal';
 
 interface SumResult {
   total: number | null;
@@ -17,7 +20,18 @@ export default class AnalyticsController {
         });
       }
 
-      const period = request.input('period', 'day');
+      // Validate period
+      const validPeriods = ['day', 'week', 'month'] as const;
+      type Period = typeof validPeriods[number];
+      const period = (request.input('period', 'day') as string).toLowerCase();
+      if (!validPeriods.includes(period as Period)) {
+        return response.status(400).json({
+          status: 'error',
+          message: 'Invalid period. Must be "day", "week", or "month"',
+        });
+      }
+
+      // Parse and validate date
       const startDateInput = request.input('date', new Date().toISOString().split('T')[0]);
       const startDate = DateTime.fromISO(startDateInput);
       if (!startDate.isValid) {
@@ -27,6 +41,7 @@ export default class AnalyticsController {
         });
       }
 
+      // Calculate end date based on period
       let endDate: DateTime;
       switch (period) {
         case 'week':
@@ -42,19 +57,23 @@ export default class AnalyticsController {
       const startDateString = startDate.toISODate()!;
       const endDateString = endDate.toISODate()!;
 
-      const dietActivities = await user
-        .related('diets')
-        .query()
-        .where('day', '>=', startDateString)
-        .andWhere('day', '<=', endDateString);
+      // Fetch diet activities through many-to-many relationship
+      const dietActivities = await Diet.query()
+        .join('user_diets', 'diets.id', 'user_diets.diet_id')
+        .where('user_diets.user_id', user.id)
+        .whereNotNull('diets.day')
+        .whereRaw('diets.day >= ?', [startDateString])
+        .whereRaw('diets.day <= ?', [endDateString]);
 
       const caloriesConsumed = dietActivities.reduce((total, diet) => total + (diet.calories || 0), 0);
 
-      const challengeActivities = await user
-        .related('challenges')
-        .query()
-        .where('scheduled_day', '>=', startDateString)
-        .andWhere('scheduled_day', '<=', endDateString);
+      // Fetch challenge activities through many-to-many relationship
+      const challengeActivities = await Challenge.query()
+        .join('user_challenges', 'challenges.id', 'user_challenges.challenge_id')
+        .where('user_challenges.user_id', user.id)
+        .whereNotNull('challenges.scheduled_day')
+        .whereRaw('challenges.scheduled_day >= ?', [startDateString])
+        .whereRaw('challenges.scheduled_day <= ?', [endDateString]);
 
       const caloriesBurnt = challengeActivities.reduce((total, challenge) => {
         const durationInMinutes = this.convertTimeToMinutes(challenge.duration);
@@ -62,24 +81,40 @@ export default class AnalyticsController {
         return total + (durationInMinutes * caloriesPerMinute);
       }, 0);
 
-      const goals = await user.related('goals').query();
+      // Fetch active goal through many-to-many relationship
+      const goals = await Goal.query()
+        .join('user_goals', 'goals.id', 'user_goals.goal_id')
+        .where('user_goals.user_id', user.id)
+        .where(q => {
+          q.whereNull('goals.timeframe_days')
+            .orWhereRaw('DATE_ADD(goals.created_at, INTERVAL goals.timeframe_days DAY) >= ?', [startDateString]);
+        })
+        .andWhere('goals.created_at', '<=', endDateString)
+        .orderBy('goals.created_at', 'desc');
 
-      let targetCalories = 0;
+      let targetCaloricIntake = 0;
       let remainingCalories = 0;
       if (goals.length > 0) {
-        targetCalories = goals[0].targetCaloricIntake || 0;
-        remainingCalories = targetCalories - (caloriesConsumed - caloriesBurnt);
+        const activeGoal = goals[0];
+        targetCaloricIntake = activeGoal.targetCaloricIntake || 0;
+        remainingCalories = targetCaloricIntake - (caloriesConsumed - caloriesBurnt);
       }
+
+      // Pagination for daily breakdown
+      const page = Math.max(1, request.input('page', 1));
+      const perPage = Math.max(1, request.input('perPage', 7));
+      const dailyBreakdown = await this.getDailyBreakdown(user, startDate, endDate, page, perPage);
 
       const analytics = {
         period,
         startDate: startDateString,
         endDate: endDateString,
-        targetCalories,
+        targetCaloricIntake,
         caloriesConsumed,
         caloriesBurnt,
+        netCalories: caloriesConsumed - caloriesBurnt,
         remainingCalories,
-        dailyBreakdown: await this.getDailyBreakdown(user, startDate, endDate),
+        dailyBreakdown,
       };
 
       return response.json({
@@ -100,7 +135,7 @@ export default class AnalyticsController {
   private convertTimeToMinutes(time: string | null): number {
     if (!time) return 0;
     const [hours, minutes] = time.split(':').map(Number);
-    return hours * 60 + minutes;
+    return isNaN(hours) || isNaN(minutes) ? 0 : hours * 60 + minutes;
   }
 
   private getCaloriesPerMinute(exerciseType: string | null | undefined): number {
@@ -114,30 +149,40 @@ export default class AnalyticsController {
       case 'balance':
         return 4;
       default:
-        return 0;
+        console.warn(`Unknown exercise type: ${exerciseType}, using fallback rate`);
+        return 6; // General activity fallback
     }
   }
 
-  private async getDailyBreakdown(user: User, startDate: DateTime, endDate: DateTime) {
+  private async getDailyBreakdown(
+    user: User,
+    startDate: DateTime,
+    endDate: DateTime,
+    page: number,
+    perPage: number
+  ) {
+    const totalDays = endDate.diff(startDate, 'days').days + 1;
+    const offset = (page - 1) * perPage;
+    const currentDate = startDate.plus({ days: offset });
+    const endPageDate = currentDate.plus({ days: perPage - 1 }).startOf('day');
+    const effectiveEndDate = endPageDate > endDate ? endDate : endPageDate;
+
     const dailyBreakdown = [];
-    let currentDate = startDate;
+    let date = currentDate;
+    while (date <= effectiveEndDate) {
+      const currentDateString = date.toISODate()!;
 
-    while (currentDate <= endDate) {
-      const currentDateString = currentDate.toISODate()!;
-
-      const dailyCaloriesConsumedResult = await user
-        .related('diets')
-        .query()
-        .where('day', currentDateString)
-        .sum('calories as total');
-
+      const dailyCaloriesConsumedResult = await Diet.query()
+        .join('user_diets', 'diets.id', 'user_diets.diet_id')
+        .where('user_diets.user_id', user.id)
+        .whereRaw('diets.day = ?', [currentDateString])
+        .sum('diets.calories as total');
       const dailyCaloriesConsumed = (dailyCaloriesConsumedResult[0] as unknown as SumResult).total || 0;
 
-      const challengeActivities = await user
-        .related('challenges')
-        .query()
-        .where('scheduled_day', currentDateString);
-
+      const challengeActivities = await Challenge.query()
+        .join('user_challenges', 'challenges.id', 'user_challenges.challenge_id')
+        .where('user_challenges.user_id', user.id)
+        .whereRaw('challenges.scheduled_day = ?', [currentDateString]);
       const dailyCaloriesBurnt = challengeActivities.reduce((total, challenge) => {
         const durationInMinutes = this.convertTimeToMinutes(challenge.duration);
         const caloriesPerMinute = this.getCaloriesPerMinute(challenge.preferredExercise);
@@ -147,12 +192,20 @@ export default class AnalyticsController {
       dailyBreakdown.push({
         date: currentDateString,
         caloriesConsumed: dailyCaloriesConsumed,
-        caloriesBurnt: dailyCaloriesBurnt || 0,
+        caloriesBurnt: dailyCaloriesBurnt,
       });
 
-      currentDate = currentDate.plus({ days: 1 });
+      date = date.plus({ days: 1 });
     }
 
-    return dailyBreakdown;
+    return {
+      data: dailyBreakdown,
+      meta: {
+        page,
+        perPage,
+        total: totalDays,
+        lastPage: Math.ceil(totalDays / perPage),
+      },
+    };
   }
 }

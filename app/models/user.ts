@@ -14,6 +14,10 @@ import Goal from './goal.js';
 import Activity from './activity.js'; // Add Activity import
 import { Filterable } from 'adonis-lucid-filter';
 import UserFilter from './filters/user_filter.js';
+import MealLog from './meal_log.js'
+import ExerciseLog from './exercise_log.js';
+import Plan from './plan.js';
+
 import type { HasOne, ManyToMany, HasMany } from '@adonisjs/lucid/types/relations';
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
@@ -86,6 +90,15 @@ export default class User extends compose(BaseModel, AuthFinder, Filterable, Has
 
   @hasOne(() => Profile)
   declare profile: HasOne<typeof Profile>;
+
+  @hasMany(() => MealLog)
+  declare mealLogs: HasMany<typeof MealLog>;
+
+  @hasMany(() => )
+  declare exerciseLogs: HasMany<typeof ExerciseLog>;
+
+  @hasMany(() => Plan)
+  declare plans: HasMany<typeof Plan>;
 
   @manyToMany(() => Allergy, {
     pivotTable: 'user_allergies',

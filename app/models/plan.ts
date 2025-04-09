@@ -9,8 +9,6 @@ import Diet from '#models/diet';
 import Allergy from '#models/allergy';
 import Goal from '#models/goal';
 import Challenge from '#models/challenge';
-import MealLog from '#models/meal_log';
-import ExerciseLog from '#models/exercise_log'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations';
 
 export default class Plan extends compose(BaseModel, Filterable) {
@@ -55,12 +53,6 @@ export default class Plan extends compose(BaseModel, Filterable) {
   @column()
   declare challengeId: number;
 
-  @column()
-  declare mealLogId: number;
-
-  @column()
-  declare exerciseLogId: number;
-
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime;
 
@@ -84,10 +76,4 @@ export default class Plan extends compose(BaseModel, Filterable) {
 
   @belongsTo(() => Challenge)
   declare challenge: BelongsTo<typeof Challenge>;
-
-  @belongsTo(() => MealLog)
-  declare mealLog: BelongsTo<typeof MealLog>; 
-
-  @belongsTo(() => ExerciseLog)
-  declare exerciseLog: BelongsTo<typeof ExerciseLog>;
 }
