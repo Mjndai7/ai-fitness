@@ -94,7 +94,7 @@ export default class User extends compose(BaseModel, AuthFinder, Filterable, Has
   @hasMany(() => MealLog)
   declare mealLogs: HasMany<typeof MealLog>;
 
-  @hasMany(() => )
+  @hasMany(() => ExerciseLog)
   declare exerciseLogs: HasMany<typeof ExerciseLog>;
 
   @hasMany(() => Plan)
