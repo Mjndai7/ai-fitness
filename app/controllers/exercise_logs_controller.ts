@@ -34,6 +34,15 @@ export default class ExerciseLogsController {
     try {
       const user = await auth.authenticate();
       const data = await request.validateUsing(createExerciseLogValidator);
+<<<<<<< HEAD:app/controllers/exercise_log_controller.ts
+=======
+      const exerciseLogData = {
+        ...data,
+        date: DateTime.fromJSDate(data.date), // Transform Date to DateTime
+      };
+
+      await user.related('exerciseLogs').create(exerciseLogData);
+>>>>>>> a75c6ecc0600df424ea708fbc0f05bebe6f53aa3:app/controllers/exercise_logs_controller.ts
 
       const exerciseLog = new ExerciseLog();
       exerciseLog.fill(data);
@@ -58,9 +67,18 @@ export default class ExerciseLogsController {
         .where('id', params.id)
         .firstOrFail();
 
+<<<<<<< HEAD:app/controllers/exercise_log_controller.ts
       exerciseLog.merge(data);
       await exerciseLog.save();
 
+=======
+      const updateData = {
+        ...data,
+        ...(data.date && { date: DateTime.fromJSDate(data.date) }), // Only convert if date is present
+      };
+
+      await exerciseLog.merge(updateData).save();
+>>>>>>> a75c6ecc0600df424ea708fbc0f05bebe6f53aa3:app/controllers/exercise_logs_controller.ts
       return response.redirect().toRoute('exercise_logs.index');
     } catch (error) {
       return inertia.render('errors/unauthorized', {
@@ -88,16 +106,48 @@ export default class ExerciseLogsController {
     }
   }
 
+<<<<<<< HEAD:app/controllers/exercise_log_controller.ts
   public async analyzeExerciseLogsAgainstPlan({ auth, inertia }: HttpContext) {
+=======
+  public async getExercisePlan({ request, auth, inertia }: HttpContext) {
+>>>>>>> a75c6ecc0600df424ea708fbc0f05bebe6f53aa3:app/controllers/exercise_logs_controller.ts
     try {
       const user = await auth.authenticate();
 
+<<<<<<< HEAD:app/controllers/exercise_log_controller.ts
       const goal = await Goal.query().where('user_id', user.id).firstOrFail();
       const exerciseLogs = await ExerciseLog.query()
         .where('user_id', user.id)
         .where('goal_id', goal.id)
         .where('date', new Date())
         .exec();
+=======
+      const dateInput = request.input('date', DateTime.now().toISODate());
+      const date = DateTime.fromISO(dateInput);
+      if (!date.isValid) {
+        return inertia.render('exercise_logs/analyze', { errors: { message: 'Invalid date format. Use YYYY-MM-DD' } });
+      }
+
+      const goals = await user
+        .related('goals')
+        .query()
+        .where('category', 'challenge')
+        .orderBy('created_at', 'desc')
+        .limit(1);
+      if (!goals.length) {
+        return inertia.render('exercise_logs/analyze', { errors: { message: 'No challenge-related goal found for user' } });
+      }
+
+      const challenges = await user.related('challenges').query().orderBy('created_at', 'desc').limit(1);
+
+      const exerciseLogs = await user
+        .related('exerciseLogs')
+        .query()
+        .where('date', date.toISODate()!)
+        .where('goal_id', goals[0].id)
+        .preload('challenge')
+        .preload('goal');
+>>>>>>> a75c6ecc0600df424ea708fbc0f05bebe6f53aa3:app/controllers/exercise_logs_controller.ts
 
       const totalCaloriesBurnt = exerciseLogs.reduce((sum, log) => sum + log.caloriesBurnt, 0);
       const totalDuration = exerciseLogs.reduce((sum, log) => sum + log.durationMinutes, 0);
@@ -114,6 +164,7 @@ export default class ExerciseLogsController {
       ];
 
       return inertia.render('exercise_logs/analyze', {
+<<<<<<< HEAD:app/controllers/exercise_log_controller.ts
         goal: goal,
         exerciseLogs: exerciseLogs,
         totalCaloriesBurnt: totalCaloriesBurnt,
@@ -125,6 +176,21 @@ export default class ExerciseLogsController {
     } catch (error) {
       return inertia.render('errors/unauthorized', {
         message: 'You must be logged in to analyze exercise logs against your plan',
+=======
+        goal: goals[0],
+        challenge: challenges[0] || null,
+        exerciseLogs,
+        totalCaloriesBurnt,
+        totalDuration,
+        targetCaloriesBurnt,
+        progress,
+        recommendations,
+      });
+    } catch (error) {
+      console.error('Error analyzing exercise logs:', error);
+      return inertia.render('exercise_logs/analyze', {
+        errors: { message: 'Failed to analyze exercise logs', detail: error.message },
+>>>>>>> a75c6ecc0600df424ea708fbc0f05bebe6f53aa3:app/controllers/exercise_logs_controller.ts
       });
     }
   }

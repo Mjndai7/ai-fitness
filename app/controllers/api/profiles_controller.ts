@@ -6,9 +6,14 @@ import { createProfileValidator, updateProfileValidator } from '#validators/prof
 export default class ProfilesController {
   async index({ auth, response }: HttpContext) {
     try {
-      const user = await auth.getUserOrFail();
+      const user = await auth.user;
+      if (!user) {
+        return response.status(401).json({
+          status: 'error',
+          message: 'User not authenticated',
+        });
+      }
       const profile = await user.related('profile').query().first();
-
       return response.json({
         status: 'success',
         data: profile || null,
@@ -26,21 +31,25 @@ export default class ProfilesController {
 
   async store({ auth, request, response }: HttpContext) {
     try {
-      const user = await auth.getUserOrFail();
+      const user = await auth.user;
+      if (!user) {
+        return response.status(401).json({
+          status: 'error',
+          message: 'User not authenticated',
+        });
+      }
       const existingProfile = await user.related('profile').query().first();
       if (existingProfile) {
         return response.status(400).json({
           status: 'error',
-          message: 'Profile already exists for user',
+          message: 'You already have a profile',
         });
       }
-
       const payload = await request.validateUsing(createProfileValidator);
       const profile = await user.related('profile').create({
         ...payload,
         userId: user.id,
       });
-
       return response.status(201).json({
         status: 'success',
         data: profile,
@@ -63,35 +72,20 @@ export default class ProfilesController {
     }
   }
 
+  // Show method can be removed or kept for future use if needed
   async show({ auth, response }: HttpContext) {
-    try {
-      const user = await auth.getUserOrFail();
-      const profile = await user.related('profile').query().first();
-      if (!profile) {
-        return response.status(404).json({
-          status: 'error',
-          message: 'Profile not found for user',
-        });
-      }
-
-      return response.json({
-        status: 'success',
-        data: profile,
-        message: 'Profile retrieved successfully',
-      });
-    } catch (error) {
-      console.error('Error fetching profile:', error);
-      return response.status(500).json({
-        status: 'error',
-        message: 'Failed to fetch profile',
-        error: error.message,
-      });
-    }
+    return this.index({ auth, response }); // Delegate to index for now
   }
 
   async update({ auth, request, response }: HttpContext) {
     try {
-      const user = await auth.getUserOrFail();
+      const user = await auth.user;
+      if (!user) {
+        return response.status(401).json({
+          status: 'error',
+          message: 'User not authenticated',
+        });
+      }
       const profile = await user.related('profile').query().first();
       if (!profile) {
         return response.status(404).json({
@@ -99,10 +93,8 @@ export default class ProfilesController {
           message: 'Profile not found for user',
         });
       }
-
       const payload = await request.validateUsing(updateProfileValidator);
       await profile.merge(payload).save();
-
       return response.json({
         status: 'success',
         data: profile,
@@ -127,7 +119,13 @@ export default class ProfilesController {
 
   async destroy({ auth, response }: HttpContext) {
     try {
-      const user = await auth.getUserOrFail();
+      const user = await auth.user;
+      if (!user) {
+        return response.status(401).json({
+          status: 'error',
+          message: 'User not authenticated',
+        });
+      }
       const profile = await user.related('profile').query().first();
       if (!profile) {
         return response.status(404).json({
@@ -135,7 +133,6 @@ export default class ProfilesController {
           message: 'Profile not found for user',
         });
       }
-
       await profile.delete();
       return response.json({
         status: 'success',

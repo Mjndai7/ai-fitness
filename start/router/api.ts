@@ -38,12 +38,12 @@ router
         router.delete('diets/:id', '#controllers/api/diets_controller.destroy').as('diets.destroy');
 
         // Activities
+        router.get('activities/daily-summary', '#controllers/api/activities_controller.dailySummary').as('activities.dailySummary');
         router.get('activities', '#controllers/api/activities_controller.index').as('activities.index');
         router.post('activities', '#controllers/api/activities_controller.store').as('activities.store');
         router.get('activities/:id', '#controllers/api/activities_controller.show').as('activities.show');
         router.patch('activities/:id', '#controllers/api/activities_controller.update').as('activities.update');
         router.delete('activities/:id', '#controllers/api/activities_controller.destroy').as('activities.destroy');
-        router.get('activities/daily-summary', '#controllers/api/activities_controller.dailySummary').as('activities.dailySummary');
 
         // Goals
         router
@@ -59,35 +59,34 @@ router
         router.delete('challenges/:id', '#controllers/api/challenges_controller.destroy').as('challenges.destroy');
 
         // Plans
+        router.get('plans/analyze-meal-logs', '#controllers/api/plans_controller.analyzeMealLogsAgainstPlan').as('plans.analyzeMealLogs');
+        router.get('plans/analyze-exercise-logs', '#controllers/api/plans_controller.analyzeExerciseLogsAgainstPlan').as('plans.analyzeExerciseLogs');
         router.get('plans', '#controllers/api/plans_controller.index').as('plans.index');
         router.post('plans', '#controllers/api/plans_controller.store').as('plans.store');
         router.get('plans/:id', '#controllers/api/plans_controller.show').as('plans.show');
         router.patch('plans/:id', '#controllers/api/plans_controller.update').as('plans.update');
         router.delete('plans/:id', '#controllers/api/plans_controller.destroy').as('plans.destroy');
-        router.get('plans/analyze-meal-logs', '#controllers/api/plans_controller.analyzeMealLogsAgainstPlan').as('plans.analyzeMealLogs');
-        router.get('plans/analyze-exercise-logs', '#controllers/api/plans_controller.analyzeExerciseLogsAgainstPlan').as('plans.analyzeExerciseLogs');
 
         // Meal Logs
+        router.get('meal-logs/meal-plan', '#controllers/api/meal_logs_controller.getMealPlan').as('mealLogs.mealPlan');
+        router.get('meal-logs/nutrition-facts', '#controllers/api/meal_logs_controller.getNutritionFacts').as('mealLogs.nutritionFacts');
         router.get('meal-logs', '#controllers/api/meal_logs_controller.index').as('mealLogs.index');
         router.post('meal-logs', '#controllers/api/meal_logs_controller.store').as('mealLogs.store');
         router.get('meal-logs/:id', '#controllers/api/meal_logs_controller.show').as('mealLogs.show');
         router.patch('meal-logs/:id', '#controllers/api/meal_logs_controller.update').as('mealLogs.update');
         router.delete('meal-logs/:id', '#controllers/api/meal_logs_controller.destroy').as('mealLogs.destroy');
-        router.get('meal-logs/meal-plan', '#controllers/api/meal_logs_controller.getMealPlan').as('mealLogs.mealPlan');
-        router.get('meal-logs/nutrition-facts', '#controllers/api/meal_logs_controller.getNutritionFacts').as('mealLogs.nutritionFacts');
 
         // Exercise Logs
+        router.get('exercise-logs/analyze', '#controllers/api/exercise_logs_controller.getExercisePlan').as('exerciseLogs.exercisePlan');
         router.get('exercise-logs', '#controllers/api/exercise_logs_controller.index').as('exerciseLogs.index');
         router.post('exercise-logs', '#controllers/api/exercise_logs_controller.store').as('exerciseLogs.store');
         router.get('exercise-logs/:id', '#controllers/api/exercise_logs_controller.show').as('exerciseLogs.show');
         router.patch('exercise-logs/:id', '#controllers/api/exercise_logs_controller.update').as('exerciseLogs.update');
         router.delete('exercise-logs/:id', '#controllers/api/exercise_logs_controller.destroy').as('exerciseLogs.destroy');
-        router.get('exercise-logs/analyze', '#controllers/api/exercise_logs_controller.analyzeExerciseLogsAgainstPlan').as('exerciseLogs.analyze');
 
-        // Profiles
-        router.get('profiles', '#controllers/api/profiles_controller.index').as('profiles.index');
+        // Profiles (Adjusted)
+        router.get('profiles', '#controllers/api/profiles_controller.index').as('profiles.index'); // Also serves as "show"
         router.post('profiles', '#controllers/api/profiles_controller.store').as('profiles.store');
-        router.get('profiles/show', '#controllers/api/profiles_controller.show').as('profiles.show');
         router.patch('profiles', '#controllers/api/profiles_controller.update').as('profiles.update');
         router.delete('profiles', '#controllers/api/profiles_controller.destroy').as('profiles.destroy');
 

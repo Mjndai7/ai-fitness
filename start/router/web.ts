@@ -37,12 +37,16 @@ router
       })
       .prefix('users');
 
-    // Settings
+    // Settings (Updated to include all controller methods)
     router
       .group(() => {
         router.get('', '#controllers/settings_controller.index').as('settings.index');
-        router.get(':page', '#controllers/settings_controller.show').as('settings.show');
-        router.patch(':page', '#controllers/settings_controller.update').as('settings.update');
+        router.get('create', '#controllers/settings_controller.create').as('settings.create');
+        router.post('', '#controllers/settings_controller.store').as('settings.store');
+        router.get(':name', '#controllers/settings_controller.show').as('settings.show');
+        router.get(':name/edit', '#controllers/settings_controller.edit').as('settings.edit');
+        router.patch(':name', '#controllers/settings_controller.update').as('settings.update');
+        router.delete(':name', '#controllers/settings_controller.destroy').as('settings.destroy');
       })
       .prefix('settings');
 
@@ -112,7 +116,7 @@ router
     // Activities
     router
       .resource('activity', '#controllers/activities_controller')
-      .only(['index', 'create', 'store', 'show', 'edit', 'patch', 'destroy'])
+      .only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])
       .as('activity');
 
     router
@@ -122,44 +126,44 @@ router
     // Plans
     router
       .group(() => {
-        router.get('', '#controllers/plans_inertia_controller.index').as('plans.index');
-        router.get('create', '#controllers/plans_inertia_controller.create').as('plans.create');
-        router.post('', '#controllers/plans_inertia_controller.store').as('plans.store');
-        router.get(':id', '#controllers/plans_inertia_controller.show').as('plans.show');
-        router.get(':id/edit', '#controllers/plans_inertia_controller.edit').as('plans.edit');
-        router.patch(':id', '#controllers/plans_inertia_controller.update').as('plans.update');
-        router.delete(':id', '#controllers/plans_inertia_controller.destroy').as('plans.destroy');
-        router.get('analyze-meal-logs', '#controllers/plans_inertia_controller.analyzeMealLogsAgainstPlan').as('plans.analyze_meal_logs');
-        router.get('analyze-exercise-logs', '#controllers/plans_inertia_controller.analyzeExerciseLogsAgainstPlan').as('plans.analyze_exercise_logs');
+        router.get('analyze-meal-logs', '#controllers/plans_controller.analyzeMealLogsAgainstPlan').as('plans.analyze_meal_logs');
+        router.get('analyze-exercise-logs', '#controllers/plans_controller.analyzeExerciseLogsAgainstPlan').as('plans.analyze_exercise_logs');
+        router.get('', '#controllers/plans_controller.index').as('plans.index');
+        router.get('create', '#controllers/plans_controller.create').as('plans.create');
+        router.post('', '#controllers/plans_controller.store').as('plans.store');
+        router.get(':id', '#controllers/plans_controller.show').as('plans.show');
+        router.get(':id/edit', '#controllers/plans_controller.edit').as('plans.edit');
+        router.patch(':id', '#controllers/plans_controller.update').as('plans.update');
+        router.delete(':id', '#controllers/plans_controller.destroy').as('plans.destroy');
       })
       .prefix('plans');
 
     // Meal Logs
     router
       .group(() => {
-        router.get('', '#controllers/meal_logs_inertia_controller.index').as('meal_logs.index');
-        router.get('create', '#controllers/meal_logs_inertia_controller.create').as('meal_logs.create');
-        router.post('', '#controllers/meal_logs_inertia_controller.store').as('meal_logs.store');
-        router.get(':id', '#controllers/meal_logs_inertia_controller.show').as('meal_logs.show');
-        router.get(':id/edit', '#controllers/meal_logs_inertia_controller.edit').as('meal_logs.edit');
-        router.patch(':id', '#controllers/meal_logs_inertia_controller.update').as('meal_logs.update');
-        router.delete(':id', '#controllers/meal_logs_inertia_controller.destroy').as('meal_logs.destroy');
-        router.get('meal-plan', '#controllers/meal_logs_inertia_controller.getMealPlan').as('meal_logs.meal_plan');
-        router.get('nutrition-facts', '#controllers/meal_logs_inertia_controller.getNutritionFacts').as('meal_logs.nutrition_facts');
+        router.get('meal-plan', '#controllers/meal_logs_controller.getMealPlan').as('meal_logs.meal_plan');
+        router.get('nutrition-facts', '#controllers/meal_logs_controller.getNutritionFacts').as('meal_logs.nutrition_facts');
+        router.get('', '#controllers/meal_logs_controller.index').as('meal_logs.index');
+        router.get('create', '#controllers/meal_logs_controller.create').as('meal_logs.create');
+        router.post('', '#controllers/meal_logs_controller.store').as('meal_logs.store');
+        router.get(':id', '#controllers/meal_logs_controller.show').as('meal_logs.show');
+        router.get(':id/edit', '#controllers/meal_logs_controller.edit').as('meal_logs.edit');
+        router.patch(':id', '#controllers/meal_logs_controller.update').as('meal_logs.update');
+        router.delete(':id', '#controllers/meal_logs_controller.destroy').as('meal_logs.destroy');
       })
       .prefix('meal-logs');
 
     // Exercise Logs
     router
       .group(() => {
-        router.get('', '#controllers/exercise_logs_inertia_controller.index').as('exercise_logs.index');
-        router.get('create', '#controllers/exercise_logs_inertia_controller.create').as('exercise_logs.create');
-        router.post('', '#controllers/exercise_logs_inertia_controller.store').as('exercise_logs.store');
-        router.get(':id', '#controllers/exercise_logs_inertia_controller.show').as('exercise_logs.show');
-        router.get(':id/edit', '#controllers/exercise_logs_inertia_controller.edit').as('exercise_logs.edit');
-        router.patch(':id', '#controllers/exercise_logs_inertia_controller.update').as('exercise_logs.update');
-        router.delete(':id', '#controllers/exercise_logs_inertia_controller.destroy').as('exercise_logs.destroy');
-        router.get('analyze', '#controllers/exercise_logs_inertia_controller.analyzeExerciseLogsAgainstPlan').as('exercise_logs.analyze');
+        router.get('analyze', '#controllers/exercise_logs_controller.getExercisePlan').as('exercise_logs.analyze');
+        router.get('', '#controllers/exercise_logs_controller.index').as('exercise_logs.index');
+        router.get('create', '#controllers/exercise_logs_controller.create').as('exercise_logs.create');
+        router.post('', '#controllers/exercise_logs_controller.store').as('exercise_logs.store');
+        router.get(':id', '#controllers/exercise_logs_controller.show').as('exercise_logs.show');
+        router.get(':id/edit', '#controllers/exercise_logs_controller.edit').as('exercise_logs.edit');
+        router.patch(':id', '#controllers/exercise_logs_controller.update').as('exercise_logs.update');
+        router.delete(':id', '#controllers/exercise_logs_controller.destroy').as('exercise_logs.destroy');
       })
       .prefix('exercise-logs');
 
@@ -196,9 +200,13 @@ router
 // PATCH /users/me - Update user profile
 // DELETE /users/me - Delete user account
 
-// GET /settings - Main settings page
-// GET /settings/:page - Subpage (e.g., /settings/profile)
-// PATCH /settings/:page - Update settings for a specific page
+// GET /settings - List all settings
+// GET /settings/create - Show create setting form
+// POST /settings - Store a new setting
+// GET /settings/:name - Show a specific setting
+// GET /settings/:name/edit - Show edit form for a specific setting
+// PATCH /settings/:name - Update a specific setting
+// DELETE /settings/:name - Delete a specific setting
 
 // GET /allergies - List allergies
 // GET /allergies/create - Create allergy form

@@ -86,6 +86,18 @@ export default class User extends compose(BaseModel, AuthFinder, Filterable, Has
   @hasOne(() => Profile)
   declare profile: HasOne<typeof Profile>;
 
+<<<<<<< HEAD
+=======
+  @hasMany(() => MealLog)
+  declare mealLogs: HasMany<typeof MealLog>;
+
+  @hasMany(() => ExerciseLog)
+  declare exerciseLogs: HasMany<typeof ExerciseLog>;
+
+  @hasMany(() => Plan)
+  declare plans: HasMany<typeof Plan>;
+
+>>>>>>> a75c6ecc0600df424ea708fbc0f05bebe6f53aa3
   @manyToMany(() => Allergy, {
     pivotTable: 'user_allergies',
   })

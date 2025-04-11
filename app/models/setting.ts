@@ -6,10 +6,10 @@ export default class Setting extends BaseModel {
   declare id: number
 
   @column()
-  declare name: string
+  declare name: string | null
 
   @column()
-  declare options: Record<string, any>
+  declare status: 'active' | 'inactive' | 'pending' | null
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
