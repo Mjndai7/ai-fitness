@@ -4,7 +4,7 @@ import ExerciseLog from '#models/exercise_log';
 import User from '#models/user';
 import { createExerciseLogValidator, updateExerciseLogValidator } from '#validators/exercise_log';
 
-export default class ExerciseLogsInertiaController {
+export default class ExerciseLogsController {
   public async index({ request, auth, inertia }: HttpContext) {
     try {
       const user = (await auth.user) as User | undefined;
@@ -61,7 +61,12 @@ export default class ExerciseLogsInertiaController {
       }
 
       const data = await request.validateUsing(createExerciseLogValidator);
-      await user.related('exerciseLogs').create(data);
+      const exerciseLogData = {
+        ...data,
+        date: DateTime.fromJSDate(data.date), // Transform Date to DateTime
+      };
+
+      await user.related('exerciseLogs').create(exerciseLogData);
 
       return response.redirect().toRoute('exercise_logs.index');
     } catch (error) {
@@ -104,7 +109,12 @@ export default class ExerciseLogsInertiaController {
         .where('id', params.id)
         .firstOrFail();
 
-      await exerciseLog.merge(data).save();
+      const updateData = {
+        ...data,
+        ...(data.date && { date: DateTime.fromJSDate(data.date) }), // Only convert if date is present
+      };
+
+      await exerciseLog.merge(updateData).save();
       return response.redirect().toRoute('exercise_logs.index');
     } catch (error) {
       console.error('Error updating exercise log:', error);
@@ -133,23 +143,30 @@ export default class ExerciseLogsInertiaController {
     }
   }
 
-  public async analyzeExerciseLogsAgainstPlan({ request, auth, inertia }: HttpContext) {
+  public async getExercisePlan({ request, auth, inertia }: HttpContext) {
     try {
       const user = (await auth.user) as User | undefined;
       if (!user) {
         return inertia.render('auth/login', { errors: { message: 'User not authenticated' } });
       }
 
-      const dateInput = request.input('date', new Date().toISOString().split('T')[0]);
+      const dateInput = request.input('date', DateTime.now().toISODate());
       const date = DateTime.fromISO(dateInput);
       if (!date.isValid) {
         return inertia.render('exercise_logs/analyze', { errors: { message: 'Invalid date format. Use YYYY-MM-DD' } });
       }
 
-      const goals = await user.related('goals').query().orderBy('created_at', 'desc').limit(1);
+      const goals = await user
+        .related('goals')
+        .query()
+        .where('category', 'challenge')
+        .orderBy('created_at', 'desc')
+        .limit(1);
       if (!goals.length) {
-        return inertia.render('exercise_logs/analyze', { errors: { message: 'No goal found for user' } });
+        return inertia.render('exercise_logs/analyze', { errors: { message: 'No challenge-related goal found for user' } });
       }
+
+      const challenges = await user.related('challenges').query().orderBy('created_at', 'desc').limit(1);
 
       const exerciseLogs = await user
         .related('exerciseLogs')
@@ -177,6 +194,7 @@ export default class ExerciseLogsInertiaController {
 
       return inertia.render('exercise_logs/analyze', {
         goal: goals[0],
+        challenge: challenges[0] || null,
         exerciseLogs,
         totalCaloriesBurnt,
         totalDuration,
@@ -186,7 +204,9 @@ export default class ExerciseLogsInertiaController {
       });
     } catch (error) {
       console.error('Error analyzing exercise logs:', error);
-      return inertia.render('exercise_logs/analyze', { errors: { message: 'Failed to analyze exercise logs', detail: error.message } }).flash('error', 'Failed to analyze exercise logs');
+      return inertia.render('exercise_logs/analyze', {
+        errors: { message: 'Failed to analyze exercise logs', detail: error.message },
+      });
     }
   }
 }

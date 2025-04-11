@@ -57,7 +57,13 @@ export default class ExerciseLogsController {
       }
 
       const data = await request.validateUsing(createExerciseLogValidator);
-      const exerciseLog = await user.related('exerciseLogs').create(data);
+      // Convert validated date (JS Date) to luxon DateTime
+      const exerciseLogData = {
+        ...data,
+        date: DateTime.fromJSDate(data.date), // Transform Date to DateTime
+      };
+
+      const exerciseLog = await user.related('exerciseLogs').create(exerciseLogData);
 
       await exerciseLog.load('challenge');
       await exerciseLog.load('goal');
@@ -83,7 +89,13 @@ export default class ExerciseLogsController {
         .where('id', params.id)
         .firstOrFail();
 
-      await exerciseLog.merge(data).save();
+      // Convert date to DateTime if provided in the update data
+      const updateData = {
+        ...data,
+        ...(data.date && { date: DateTime.fromJSDate(data.date) }), // Only convert if date is present
+      };
+
+      await exerciseLog.merge(updateData).save();
       await exerciseLog.load('challenge');
       await exerciseLog.load('goal');
 
@@ -115,24 +127,28 @@ export default class ExerciseLogsController {
     }
   }
 
-  public async analyzeExerciseLogsAgainstPlan({ request, auth, response }: HttpContext) {
+  public async getExercisePlan({ request, auth, response }: HttpContext) {
     try {
       const user = (await auth.user) as User | undefined;
       if (!user) {
         return response.status(401).json({ status: 'error', message: 'User not authenticated' });
       }
-
-      const dateInput = request.input('date', new Date().toISOString().split('T')[0]);
+  
+      const dateInput = request.input('date', DateTime.now().toISODate());
       const date = DateTime.fromISO(dateInput);
+  
       if (!date.isValid) {
         return response.status(400).json({ status: 'error', message: 'Invalid date format. Use YYYY-MM-DD' });
       }
-
-      const goals = await user.related('goals').query().orderBy('created_at', 'desc').limit(1);
-      if (!goals.length) {
-        return response.status(404).json({ status: 'error', message: 'No goal found for user' });
-      }
-
+  
+      const goals = await user.related('goals')
+        .query()
+        .where('category', 'challenge')
+        .orderBy('created_at', 'desc')
+        .limit(1);
+  
+      const challenges = await user.related('challenges').query().orderBy('created_at', 'desc').limit(1);
+  
       const exerciseLogs = await user
         .related('exerciseLogs')
         .query()
@@ -140,27 +156,28 @@ export default class ExerciseLogsController {
         .where('goal_id', goals[0].id)
         .preload('challenge')
         .preload('goal');
-
+  
       const totalCaloriesBurnt = exerciseLogs.reduce((sum, log) => sum + log.caloriesBurnt, 0);
       const totalDuration = exerciseLogs.reduce((sum, log) => sum + log.durationMinutes, 0);
-
+  
       const targetCaloriesBurnt = goals[0].targetCaloricDeficit || 0;
-
+  
       const progress = {
         caloriesBurnt: targetCaloriesBurnt ? (totalCaloriesBurnt / targetCaloriesBurnt) * 100 : 0,
       };
-
+  
       const recommendations = [
         `You have burnt ${totalCaloriesBurnt} calories today. Your target is ${targetCaloriesBurnt} calories.`,
         totalCaloriesBurnt < targetCaloriesBurnt
           ? 'Consider increasing your exercise duration to meet your caloric deficit goals.'
           : 'Great job! You’ve met or exceeded your caloric deficit goal.',
       ];
-
+  
       return response.json({
         status: 'success',
         data: {
           goal: goals[0],
+          challenge: challenges[0] || null, // changed 'challenge' to 'challenges'
           exerciseLogs,
           totalCaloriesBurnt,
           totalDuration,
