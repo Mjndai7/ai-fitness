@@ -1,4 +1,5 @@
-import { toast } from "~/components/ui/use-toast"
+import { toast } from "sonner"
+
 
 const API_BASE_URL = 'http://127.0.0.1:3333/api/v1'
 const AUTH_BASE_URL = 'http://127.0.0.1:8000/auth/api/login/' 

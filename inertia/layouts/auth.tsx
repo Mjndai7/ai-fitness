@@ -1,20 +1,17 @@
-import { Link, usePage } from '@inertiajs/react';
-import { PropsWithChildren, useState } from 'react';
-import { BiHomeAlt2 } from 'react-icons/bi';
-import { MdOutlineTrackChanges } from 'react-icons/md';
-import { BiDumbbell } from 'react-icons/bi';
-import { SlCalender } from 'react-icons/sl';
-import { IoSettingsOutline } from 'react-icons/io5';
-import { CiLogout } from 'react-icons/ci';
-
-import 'bootstrap/dist/css/bootstrap.min.css';
+import { Link, usePage } from '@inertiajs/react'
+import { PropsWithChildren, useState } from 'react'
+import { BiHomeAlt2 } from 'react-icons/bi'
+import { MdOutlineTrackChanges } from 'react-icons/md'
+import { BiDumbbell } from 'react-icons/bi'
+import { SlCalender } from 'react-icons/sl'
+import { IoSettingsOutline } from 'react-icons/io5'
+import { CiLogout } from 'react-icons/ci'
+import 'bootstrap/dist/css/bootstrap.min.css'
 
 export default function AuthLayout({ children }: PropsWithChildren) {
-  const { url } = usePage();
+  const { url } = usePage()
 
-  const [openMenu, setOpenMenu] = useState(false);
-
-  
+  const [openMenu, setOpenMenu] = useState(false)
 
   return (
     <div className="h-full bg-[#e0eaf5] min-h-screen flex">
@@ -25,14 +22,13 @@ export default function AuthLayout({ children }: PropsWithChildren) {
         } lg:translate-x-0 lg:w-[250px] xl:w-[270px] lg:rounded-r-3xl`}
       >
         <div className="flex flex-col h-screen p-4">
-          <div className="mb-8 mt-4 hidden lg:flex col gap-2 items-center border-gray-500">        
+          <div className="mb-8 mt-4 hidden lg:flex col gap-2 items-center border-gray-500">
             <img src="/icons/logo.svg" alt="Logo" className="w-10 h-10" />
             <h5 className="text-white">MyfitnessBuddy</h5>
-          
           </div>
           <ul className="flex-grow space-y-4 font-bold">
             <NavItem href="/dashboard" icon={BiHomeAlt2} label="Dashboard" currentUrl={url} />
-            <NavItem href="/diet" icon={MdOutlineTrackChanges} label="Diet" currentUrl={url} />
+            <NavItem href="/diets" icon={MdOutlineTrackChanges} label="Diet" currentUrl={url} />
             <NavItem href="/calendar" icon={SlCalender} label="Calendar" currentUrl={url} />
             <NavItem href="/weight" icon={BiDumbbell} label="Weight" currentUrl={url} />
             <NavItem href="/settings" icon={IoSettingsOutline} label="Settings" currentUrl={url} />
@@ -96,11 +92,21 @@ export default function AuthLayout({ children }: PropsWithChildren) {
         <main className="w-full mx-auto">{children}</main>
       </div>
     </div>
-  );
+  )
 }
 
-function NavItem({ href, icon: Icon, label, currentUrl }) {
-  const isActive = currentUrl === href;
+function NavItem({
+  href,
+  icon: Icon,
+  label,
+  currentUrl,
+}: {
+  href: string
+  icon: React.ComponentType<{ className?: string }>
+  label: string
+  currentUrl: string
+}) {
+  const isActive = currentUrl === href
   return (
     <li>
       <Link
@@ -115,5 +121,5 @@ function NavItem({ href, icon: Icon, label, currentUrl }) {
         <span>{label}</span>
       </Link>
     </li>
-  );
+  )
 }

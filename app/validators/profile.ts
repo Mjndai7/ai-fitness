@@ -13,7 +13,7 @@ export const createProfileValidator = vine.compile(
     currentWeight: vine.number().min(0).optional(),
     targetWeight: vine.number().min(0).optional(),
     age: vine.number().min(0).nullable(),
-    activityLevel: vine.enum(activityLevels).nullable(),
+    activityLevel: vine.enum(activityLevels).nullable().optional(),
     hasEquipment: vine.enum(yesNoOptions).nullable(),
     doesExercise: vine.enum(yesNoOptions).nullable(),
     restrictions: vine.string().trim().escape().nullable(),

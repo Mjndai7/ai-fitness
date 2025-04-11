@@ -1,169 +1,300 @@
-import { Head } from '@inertiajs/react'
-import { useState, useEffect } from 'react'
-import { FitnessGoals } from '~/components/Exercise/02/components-fitness-goals'
-import AuthLayout from '~/layouts/auth'
-import ExerciseScheduler from '~/components/Exercise/02/ExerciseSchedule'
-import { format, addDays } from 'date-fns'
-import axios from 'axios'
-import { toast } from '~/components/ui/use-toast'
+import React, { useEffect, useState } from 'react'
+import {
+  getAllChallenges,
+  getChallenge,
+  createChallenge,
+  updateChallenge,
+  deleteChallenge,
+} from '~/utils/challenges-api'
 
-const API_BASE_URL = 'http://157.230.2.122:3333/api/v1/challenges'
+type PreferredExercise = 'cardio' | 'strength training' | 'flexibility' | 'balance'
 
-type Exercise = {
-  id: string
-  type: "cardio" | "strength"
-  name: string
-  duration?: number
-  calories?: number
-  sets?: number
-  reps?: number
-  weight?: number
-  date: Date
-  completed: boolean
-  bodyPart?: string
-  caloriesPerMinute?: number
+interface Challenge {
+  id: number
+  name: string | null
+  details: string | null
+  preferredExercise: PreferredExercise | null
+  bodyPart: string | null
+  duration: string | null
+  scheduledDay: string | null // Expected to be in YYYY-MM-DD format
+  scheduledTime: string | null // Expected to be HH:mm:ss (we trim seconds on display)
 }
 
-export default function Exercise({ user }: { user: { id: number; firstName: string } }) {
-  const [currentDate, setCurrentDate] = useState(new Date())
-  const [exercises, setExercises] = useState<Exercise[]>([])
+interface FormData {
+  name: string
+  details: string
+  preferredExercise: PreferredExercise
+  bodyPart?: string
+  duration: string
+  scheduledDay: string // YYYY-MM-DD
+  scheduledTime: string // HH:mm
+}
+
+export default function ChallengeManager() {
+  const [challenges, setChallenges] = useState<Challenge[]>([])
+  const [selectedChallengeId, setSelectedChallengeId] = useState<number | null>(null)
+  const [formData, setFormData] = useState<FormData>({
+    name: '',
+    details: '',
+    preferredExercise: 'cardio',
+    bodyPart: '',
+    duration: '',
+    scheduledDay: '',
+    scheduledTime: '',
+  })
+  const [isEditing, setIsEditing] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  // Load challenges on mount
+  const loadChallenges = async () => {
+    try {
+      const data = await getAllChallenges()
+      setChallenges(data)
+    } catch (err: any) {
+      setError(err.message || 'Failed to fetch challenges')
+    }
+  }
 
   useEffect(() => {
-    fetchExercises()
-  }, [currentDate])
+    loadChallenges()
+  }, [])
 
-  const fetchExercises = async () => {
-    try {
-      const response = await axios.get(`${API_BASE_URL}`, {
-        params: {
-          scheduledDay: format(currentDate, 'yyyy-MM-dd'),
-        },
-      })
-      const challenges = response.data.data
-      setExercises(challenges.map((challenge: any) => ({
-        id: challenge.id,
-        type: challenge.type || "cardio",
-        name: challenge.title,
-        duration: challenge.duration,
-        calories: challenge.calories,
-        sets: challenge.sets,
-        reps: challenge.reps,
-        weight: challenge.weight,
-        date: new Date(challenge.scheduledDay),
-        completed: challenge.completed,
-        bodyPart: challenge.bodyPart,
-      })))
-    } catch (error) {
-      console.error('Error fetching exercises:', error)
-      toast({ title: "Error", description: "Failed to fetch exercises" })
-    }
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
+    const { name, value } = e.target
+    setFormData((prev) => ({ ...prev, [name]: value }))
   }
 
-  const handleAddExercise = async (type: "cardio" | "strength", data: Partial<Exercise>) => {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
     try {
-      const response = await axios.post(`${API_BASE_URL}`, {
-        title: data.name,
-        description: `${type} exercise`,
-        scheduledDay: format(currentDate, 'yyyy-MM-dd'),
-        scheduledTime: data.duration ? `00:${data.duration}:00` : '00:00:00',
-        type,
-        duration: data.duration,
-        calories: data.calories,
-        sets: data.sets,
-        reps: data.reps,
-        weight: data.weight,
-        bodyPart: data.bodyPart,
-      })
-      const newExercise = {
-        id: response.data.id,
-        type,
-        name: response.data.title,
-        duration: response.data.duration,
-        calories: response.data.calories,
-        sets: response.data.sets,
-        reps: response.data.reps,
-        weight: response.data.weight,
-        date: new Date(response.data.scheduledDay),
-        completed: response.data.completed,
-        bodyPart: response.data.bodyPart,
+      if (isEditing && selectedChallengeId !== null) {
+        await updateChallenge(selectedChallengeId, formData)
+      } else {
+        await createChallenge(formData)
       }
-      setExercises([...exercises, newExercise])
-      toast({ title: "Success", description: "Exercise added successfully" })
-    } catch (error) {
-      console.error('Error adding exercise:', error)
-      toast({ title: "Error", description: "Failed to add exercise" })
+      // Clear the form
+      setFormData({
+        name: '',
+        details: '',
+        preferredExercise: 'cardio',
+        bodyPart: '',
+        duration: '',
+        scheduledDay: '',
+        scheduledTime: '',
+      })
+      setIsEditing(false)
+      setSelectedChallengeId(null)
+      loadChallenges()
+      setError(null)
+    } catch (err: any) {
+      setError(err.message || 'An error occurred')
     }
   }
 
-  const handleRemoveExercise = async (id: string) => {
+  const handleEdit = async (id: number) => {
     try {
-      await axios.delete(`${API_BASE_URL}/${id}`)
-      setExercises(exercises.filter(e => e.id !== id))
-      toast({ title: "Success", description: "Exercise removed successfully" })
-    } catch (error) {
-      console.error('Error removing exercise:', error)
-      toast({ title: "Error", description: "Failed to remove exercise" })
+      const challenge = await getChallenge(id)
+      setFormData({
+        name: challenge.name || '',
+        details: challenge.details || '',
+        preferredExercise: (challenge.preferredExercise as PreferredExercise) || 'cardio',
+        bodyPart: challenge.bodyPart || '',
+        duration: challenge.duration || '',
+        scheduledDay: challenge.scheduledDay || '',
+        // Assuming scheduledTime is stored as HH:mm:ss, we trim seconds for the input field.
+        scheduledTime: challenge.scheduledTime ? challenge.scheduledTime.substring(0, 5) : '',
+      })
+      setSelectedChallengeId(id)
+      setIsEditing(true)
+      setError(null)
+    } catch (err: any) {
+      setError(err.message || 'Failed to fetch challenge')
     }
   }
 
-  const handleToggleExerciseCompletion = async (id: string) => {
+  const handleDelete = async (id: number) => {
     try {
-      const exercise = exercises.find(e => e.id === id)
-      if (exercise) {
-        const response = await axios.put(`${API_BASE_URL}/${id}`, {
-          completed: !exercise.completed,
-        })
-        setExercises(exercises.map(e => e.id === id ? { ...e, completed: response.data.completed } : e))
-        toast({ title: "Success", description: "Exercise status updated" })
-      }
-    } catch (error) {
-      console.error('Error toggling exercise completion:', error)
-      toast({ title: "Error", description: "Failed to update exercise status" })
+      await deleteChallenge(id)
+      loadChallenges()
+    } catch (err: any) {
+      setError(err.message || 'Failed to delete challenge')
     }
   }
 
-  const handleChangeDate = (days: number) => {
-    setCurrentDate(prevDate => addDays(prevDate, days))
+  const handleCancelEdit = () => {
+    setIsEditing(false)
+    setSelectedChallengeId(null)
+    setFormData({
+      name: '',
+      details: '',
+      preferredExercise: 'cardio',
+      bodyPart: '',
+      duration: '',
+      scheduledDay: '',
+      scheduledTime: '',
+    })
+    setError(null)
   }
 
   return (
-    
-    <AuthLayout>
-      <Head title="Exercise" />
+    <div className="p-4 max-w-4xl mx-auto">
+      <h1 className="text-2xl font-bold mb-4">Challenge Manager</h1>
 
-      <main className="md:p-4">
-        <header className="lg:mb-4 p-4">
-          <div className="space-y-2">
-            <h1 className="text-2xl lg:text-3xl font-semibold">
-              💪 Welcome to Your Exercise Dashboard, {user.firstName}!
-            </h1>
-            <p className="text-base lg:text-lg text-white">Today is {format(currentDate, 'MMMM d, yyyy')}</p>
-          </div>
-        </header>
+      {error && <p className="text-red-500 mb-4">{error}</p>}
 
-        <div className="flex flex-col gap-6">
-          <div className="w-full mx-auto p-2 md:p-4">
-            <div className="max-w-8xl mx-auto flex flex-col lg:flex-row gap-8">
-              <div className="w-full max-w-7xl">
-                <div className="w-full pb-4">
-                  <ExerciseScheduler
-                    exercises={exercises}
-                    currentDate={currentDate}
-                    onChangeDate={handleChangeDate}
-                    onAddExercise={handleAddExercise}
-                    onRemoveExercise={handleRemoveExercise}
-                    onToggleExerciseCompletion={handleToggleExerciseCompletion}
-                  />
-                </div>
-                <div className="mb-4 flex col gap-4">
-                  <FitnessGoals userId={0} />
-                </div>
-              </div>
-            </div>
-          </div>
+      {/* Form for Create / Update */}
+      <form onSubmit={handleSubmit} className="mb-6 space-y-4 border p-4 rounded">
+        <div>
+          <label className="block">Name:</label>
+          <input
+            type="text"
+            name="name"
+            value={formData.name}
+            onChange={handleInputChange}
+            className="border rounded w-full p-2"
+            required
+          />
         </div>
-      </main>
-    </AuthLayout>
+        <div>
+          <label className="block">Details:</label>
+          <textarea
+            name="details"
+            value={formData.details}
+            onChange={handleInputChange}
+            className="border rounded w-full p-2"
+            required
+          />
+        </div>
+        <div>
+          <label className="block">Preferred Exercise:</label>
+          <select
+            name="preferredExercise"
+            value={formData.preferredExercise}
+            onChange={handleInputChange}
+            className="border rounded w-full p-2"
+          >
+            <option value="cardio">Cardio</option>
+            <option value="strength training">Strength Training</option>
+            <option value="flexibility">Flexibility</option>
+            <option value="balance">Balance</option>
+          </select>
+        </div>
+        <div>
+          <label className="block">Body Part:</label>
+          <input
+            type="text"
+            name="bodyPart"
+            value={formData.bodyPart}
+            onChange={handleInputChange}
+            className="border rounded w-full p-2"
+          />
+        </div>
+        <div>
+          <label className="block">Duration:</label>
+          <input
+            type="text"
+            name="duration"
+            value={formData.duration}
+            onChange={handleInputChange}
+            className="border rounded w-full p-2"
+            required
+          />
+        </div>
+        <div>
+          <label className="block">Scheduled Day:</label>
+          <input
+            type="date"
+            name="scheduledDay"
+            value={formData.scheduledDay}
+            onChange={handleInputChange}
+            className="border rounded w-full p-2"
+            required
+          />
+        </div>
+        <div>
+          <label className="block">Scheduled Time:</label>
+          <input
+            type="time"
+            name="scheduledTime"
+            value={formData.scheduledTime}
+            onChange={handleInputChange}
+            className="border rounded w-full p-2"
+            required
+          />
+        </div>
+        <div className="flex space-x-4">
+          <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded">
+            {isEditing ? 'Update Challenge' : 'Create Challenge'}
+          </button>
+          {isEditing && (
+            <button
+              type="button"
+              onClick={handleCancelEdit}
+              className="bg-gray-600 text-white px-4 py-2 rounded"
+            >
+              Cancel
+            </button>
+          )}
+        </div>
+      </form>
+
+      {/* List of challenges */}
+      <div>
+        <h2 className="text-xl font-bold mb-4">Existing Challenges</h2>
+        {challenges.length === 0 ? (
+          <p>No challenges available.</p>
+        ) : (
+          <ul className="space-y-4">
+            {challenges.map((challenge) => (
+              <li
+                key={challenge.id}
+                className="border p-4 rounded flex justify-between items-center"
+              >
+                <div>
+                  <p>
+                    <strong>Name:</strong> {challenge.name}
+                  </p>
+                  <p>
+                    <strong>Details:</strong> {challenge.details}
+                  </p>
+                  <p>
+                    <strong>Preferred Exercise:</strong> {challenge.preferredExercise}
+                  </p>
+                  <p>
+                    <strong>Body Part:</strong> {challenge.bodyPart}
+                  </p>
+                  <p>
+                    <strong>Duration:</strong> {challenge.duration}
+                  </p>
+                  <p>
+                    <strong>Scheduled Day:</strong> {challenge.scheduledDay}
+                  </p>
+                  <p>
+                    <strong>Scheduled Time:</strong>{' '}
+                    {challenge.scheduledTime ? challenge.scheduledTime.substring(0, 5) : ''}
+                  </p>
+                </div>
+                <div className="space-x-2">
+                  <button
+                    onClick={() => handleEdit(challenge.id)}
+                    className="text-blue-500 hover:underline"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => handleDelete(challenge.id)}
+                    className="text-red-500 hover:underline"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
   )
 }
-

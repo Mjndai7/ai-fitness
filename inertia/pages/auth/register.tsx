@@ -1,186 +1,168 @@
-"use client"
+'use client'
 
-import { useState } from "react"
-import { Head, Link, useForm } from "@inertiajs/react"
-import GuestLayout from "~/layouts/guest"
+import { useState } from 'react'
+import { Head, Link, useForm } from '@inertiajs/react'
+import GuestLayout from '~/layouts/guest'
+import { formSteps } from '~/context/formSteps'
+import FormInput from '~/components/formInput'
 
 export default function SignUp() {
-  const [step, setStep] = useState(1)
-  const [touched, setTouched] = useState({
-    firstName: false,
-    lastName: false,
-    email: false,
-    whatsapp: false,
-  })
+  const [step, setStep] = useState(0)
+  const [questionIndex, setQuestionIndex] = useState(0) // Tracks individual question in a step
+
+  // ✅ Ensure all fields exist in `useForm`
   const auth = useForm({
-    firstName: "",
-    lastName: "",
-    email: "",
-    whatsapp: "",
+    firstName: '',
+    lastName: '',
+    email: '',
+    whatsapp: '',
+    gender: '',
+    dob: '',
+    currentWeight: '',
+    targetWeight: '',
+    age: '',
+    activityLevel: '',
+    hasEquipment: '',
+    doesExercise: '',
+    foodAllergiesIntolerances: [],
+    dietaryPreferences: '',
+    nutritionChallenges: [],
+    preferredExercise: '',
+    primaryFocus: '',
+    termsAccepted: false,
+    privacyPolicyAccepted: false,
   })
 
-  const validateField = (field: keyof typeof touched) => {
-    if (touched[field] && !auth.data[field]) {
-      return `${field.charAt(0).toUpperCase() + field.slice(1)} is required`
-    }
-    return ""
-  }
+  const [touched, setTouched] = useState<Record<string, boolean>>({})
 
-  const handleBlur = (field: keyof typeof touched) => {
+  const handleBlur = (field: string) => {
     setTouched((prev) => ({ ...prev, [field]: true }))
   }
 
-  const validateStep = (currentStep: number) => {
-    if (currentStep === 1) {
-      return !!auth.data.firstName && !!auth.data.lastName
-    } else if (currentStep === 2) {
-      return !!auth.data.email && !!auth.data.whatsapp
-    }
-    return true
-  }
+  // ✅ Fix: Ensure all field types update correctly
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, type, value, checked, multiple } = e.target
 
-  const handleNext = () => {
-    if (validateStep(step)) {
-      setStep(step + 1)
+    if (multiple) {
+      const selectedValues = Array.from(
+        (e.target as HTMLSelectElement).selectedOptions,
+        (option) => option.value.toLowerCase() // ✅ Convert to lowercase
+      )
+      auth.setData(name, selectedValues)
+    } else if (type === 'checkbox') {
+      auth.setData(name, checked)
     } else {
-      setTouched({
-        ...touched,
-        firstName: true,
-        lastName: true,
-        email: true,
-        whatsapp: true,
-      })
+      auth.setData(name, value.toLowerCase()) // ✅ Ensure single value fields are lowercase
     }
   }
 
-  const handlePrevious = () => {
-    setStep(step - 1)
+  const validateField = (field: string) => {
+    const fieldConfig = formSteps.flatMap((step) => step.fields).find((f) => f.name === field)
+    if (fieldConfig?.required && touched[field] && !auth.data[field]) {
+      return `${fieldConfig.label} is required`
+    }
+    return ''
   }
 
+  const handleNextQuestion = () => {
+    const currentStepFields = formSteps[step].fields
+    if (questionIndex < currentStepFields.length - 1) {
+      setQuestionIndex(questionIndex + 1)
+    } else if (step < formSteps.length - 1) {
+      setStep(step + 1)
+      setQuestionIndex(0)
+    }
+  }
+
+  const handlePreviousQuestion = () => {
+    if (questionIndex > 0) {
+      setQuestionIndex(questionIndex - 1)
+    } else if (step > 0) {
+      setStep(step - 1)
+      setQuestionIndex(formSteps[step - 1].fields.length - 1)
+    }
+  }
+
+  // ✅ Fix: Ensure `auth.post` sends ALL data
   const registerUser = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (validateStep(2)) {
-      auth.post("/register", {
-        onFinish: () => {
-          alert("User registered")
-        },
-      })
-    } else {
-      setTouched({
-        firstName: true,
-        lastName: true,
-        email: true,
-        whatsapp: true,
-      })
-    }
+
+    console.log('Submitting Data:', auth.data) // ✅ Debugging before sending
+
+    auth.post('/register', {
+      preserveScroll: true,
+      onSuccess: () => alert('User registered successfully!'),
+      onError: (errors) => console.error('Submission Errors:', errors),
+    })
   }
+
+  const currentField = formSteps[step].fields[questionIndex]
 
   return (
     <GuestLayout>
-      <Head title="Create account" />
+      <Head title="Create Account" />
+      <form className="space-y-6 px-8 md:px-4 max-w-md mx-auto text-center" onSubmit={registerUser}>
+        <h1 className="text-3xl font-bold">{formSteps[step].title}</h1>
 
-      <form className="space-y-4 px-8 md:px-4 " onSubmit={registerUser} method="post">
-        <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold">Start your journey to wellness</h1>
+        {/* ✅ Progress Indicator */}
+        <div className="relative h-2 w-full bg-gray-300 rounded-full mt-4">
+          <div
+            className="absolute h-2 bg-orange-500 rounded-full"
+            style={{
+              width: `${
+                (step * 100) / formSteps.length +
+                (questionIndex * 100) / (formSteps[step].fields.length * formSteps.length)
+              }%`,
+            }}
+          />
         </div>
 
-        {step === 1 && (
-          <div className="space-y-4">
-            <div className="space-y-3">
-              <label htmlFor="firstName">Full name</label>
-              <div className="flex flex-col sm:flex-row">
-                <div className="w-full sm:w-1/2 sm:pr-2">
-                  <input
-                    type="text"
-                    name="firstName"
-                    id="firstName"
-                    placeholder="First name"
-                    value={auth.data.firstName}
-                    onChange={(e) => auth.setData("firstName", e.target.value)}
-                    onBlur={() => handleBlur("firstName")}
-                    className="w-full py-2 px-2 rounded-lg border border-orange-300 focus:border-orange-300 focus:ring-orange-300 focus:ring-1 focus:ring-opacity-75"
-                  />
-                  {validateField("firstName") && (
-                    <p className="text-red-500 text-sm mt-1">{validateField("firstName")}</p>
-                  )}
-                </div>
-                <div className="w-full sm:w-1/2 sm:pl-2 sm:mt-0">
-                  <input
-                    type="text"
-                    name="lastName"
-                    id="lastName"
-                    placeholder="Last name"
-                    value={auth.data.lastName}
-                    onChange={(e) => auth.setData("lastName", e.target.value)}
-                    onBlur={() => handleBlur("lastName")}
-                    className="w-full py-2 px-2 rounded-lg border border-orange-300 focus:border-orange-300 focus:ring-orange-300 focus:ring-1 focus:ring-opacity-75"
-                  />
-                  {validateField("lastName") && (
-                    <p className="text-red-500 text-sm mt-1">{validateField("lastName")}</p>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* ✅ Current Question */}
+        <FormInput
+          key={currentField.name}
+          name={currentField.name}
+          label={currentField.label}
+          type={currentField.type}
+          value={auth.data[currentField.name]}
+          options={currentField.options}
+          onChange={handleChange}
+          onBlur={() => handleBlur(currentField.name)}
+          error={validateField(currentField.name)}
+        />
 
-        {step === 2 && (
-          <div className="space-y-4">
-            <div className="space-y-3">
-              <label htmlFor="email">Email address</label>
-              <input
-                type="email"
-                name="email"
-                id="email"
-                value={auth.data.email}
-                onChange={(e) => auth.setData("email", e.target.value)}
-                onBlur={() => handleBlur("email")}
-                className="w-full py-2 px-2 rounded-lg border border-orange-300 focus:border-orange-300 focus:ring-orange-300 focus:ring-1 focus:ring-opacity-75"
-              />
-              {validateField("email") && <p className="text-red-500 text-sm mt-1">{validateField("email")}</p>}
-            </div>
-
-            <div className="space-y-3">
-              <label htmlFor="whatsapp">WhatsApp phone number</label>
-              <input
-                type="tel"
-                name="whatsapp"
-                id="whatsapp"
-                value={auth.data.whatsapp}
-                onChange={(e) => auth.setData("whatsapp", e.target.value)}
-                onBlur={() => handleBlur("whatsapp")}
-                className="w-full py-2 px-2 rounded-lg border border-orange-300 focus:border-orange-300 focus:ring-orange-300 focus:ring-1 focus:ring-opacity-75"
-              />
-              {validateField("whatsapp") && <p className="text-red-500 text-sm mt-1">{validateField("whatsapp")}</p>}
-            </div>
-          </div>
-        )}
-
+        {/* ✅ Navigation Buttons */}
         <div className="flex justify-between">
-          {step > 1 && (
+          {step > 0 || questionIndex > 0 ? (
             <button
               type="button"
-              onClick={handlePrevious}
+              onClick={handlePreviousQuestion}
               className="bg-white text-gray-700 font-bold py-2 px-4 rounded-lg"
             >
               Previous
             </button>
+          ) : (
+            <div></div>
           )}
-          {step < 2 ? (
+          {step === formSteps.length - 1 && questionIndex === formSteps[step].fields.length - 1 ? (
+            <button
+              type="submit"
+              className="bg-primary-500 text-white font-bold py-2 px-4 rounded-lg ml-auto"
+            >
+              Create Account
+            </button>
+          ) : (
             <button
               type="button"
-              onClick={handleNext}
+              onClick={handleNextQuestion}
               className="bg-primary-500 text-white font-bold py-2 px-5 rounded-lg ml-auto"
             >
               Next
             </button>
-          ) : (
-            <button type="submit" className="bg-primary-500 text-white font-bold py-2  px-4 rounded-lg ml-auto">
-              Create account
-            </button>
           )}
         </div>
-        <div className="flex items-center justify-between">
+
+        {/* ✅ Sign-in Link */}
+        <div className="flex items-center justify-center">
           <Link href="/login">
             Already registered? <span className="text-orange-300">Sign in</span>
           </Link>
@@ -189,4 +171,3 @@ export default function SignUp() {
     </GuestLayout>
   )
 }
-

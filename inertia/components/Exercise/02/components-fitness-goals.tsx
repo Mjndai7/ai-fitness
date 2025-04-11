@@ -1,14 +1,21 @@
 import React, { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '~/components/ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '~/components/ui/dialog'
 import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { PlusCircle, Edit, Trash2 } from 'lucide-react'
 import { Textarea } from '~/components/ui/textarea'
 import { Progress } from '~/components/ui/progress'
-import { toast } from '~/components/ui/use-toast'
+
 import { fetchUserGoals, createGoal, updateGoal, deleteGoal } from '~/lib/WeightApiHandler'
+import { toast } from 'sonner'
 
 interface Goal {
   id: number
@@ -42,7 +49,7 @@ export function FitnessGoals({ userId }: FitnessGoalsProps) {
       setGoals(response.data)
     } catch (error) {
       console.error('Error fetching goals:', error)
-      toast({ title: "Error", description: "Failed to fetch goals" })
+      toast({ title: 'Error', description: 'Failed to fetch goals' })
     }
   }
 
@@ -61,10 +68,10 @@ export function FitnessGoals({ userId }: FitnessGoalsProps) {
         setGoals([...goals, response.data])
         setNewGoal({ name: '', target: '', unit: '', duration: '' })
         setIsDialogOpen(false)
-        toast({ title: "Success", description: "Goal added successfully!" })
+        toast({ title: 'Success', description: 'Goal added successfully!' })
       } catch (error) {
         console.error('Error adding goal:', error)
-        toast({ title: "Error", description: "Failed to add goal" })
+        toast({ title: 'Error', description: 'Failed to add goal' })
       }
     }
   }
@@ -72,11 +79,11 @@ export function FitnessGoals({ userId }: FitnessGoalsProps) {
   const handleDeleteGoal = async (goalId: number) => {
     try {
       await deleteGoal(goalId)
-      setGoals(goals.filter(goal => goal.id !== goalId))
-      toast({ title: "Success", description: "Goal deleted!" })
+      setGoals(goals.filter((goal) => goal.id !== goalId))
+      toast({ title: 'Success', description: 'Goal deleted!' })
     } catch (error) {
       console.error('Error deleting goal:', error)
-      toast({ title: "Error", description: "Failed to delete goal" })
+      toast({ title: 'Error', description: 'Failed to delete goal' })
     }
   }
 
@@ -84,18 +91,20 @@ export function FitnessGoals({ userId }: FitnessGoalsProps) {
     e.preventDefault()
     if (selectedGoal && newLog.value) {
       try {
-        const logData = { 
+        const logData = {
           value: parseFloat(newLog.value),
           notes: newLog.notes,
         }
-        const response = await updateGoal(selectedGoal.id, { logs: [...selectedGoal.logs, logData] })
-        setGoals(goals.map(goal => goal.id === selectedGoal.id ? response.data : goal))
+        const response = await updateGoal(selectedGoal.id, {
+          logs: [...selectedGoal.logs, logData],
+        })
+        setGoals(goals.map((goal) => (goal.id === selectedGoal.id ? response.data : goal)))
         setNewLog({ value: '', notes: '' })
         setIsLogDialogOpen(false)
-        toast({ title: "Success", description: "Progress logged!" })
+        toast({ title: 'Success', description: 'Progress logged!' })
       } catch (error) {
         console.error('Error logging progress:', error)
-        toast({ title: "Error", description: "Failed to log progress" })
+        toast({ title: 'Error', description: 'Failed to log progress' })
       }
     }
   }
@@ -109,20 +118,54 @@ export function FitnessGoals({ userId }: FitnessGoalsProps) {
   return (
     <Card className="w-full">
       <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="text-xl bg-white p-3 rounded-xl font-bold text-gray-500">Fitness Goals</CardTitle>
+        <CardTitle className="text-xl bg-white p-3 rounded-xl font-bold text-gray-500">
+          Fitness Goals
+        </CardTitle>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button variant="outline" size="icon"><PlusCircle className="h-4 w-4" /></Button>
+            <Button variant="outline" size="icon">
+              <PlusCircle className="h-4 w-4" />
+            </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Add New Goal</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleAddGoal} className="space-y-4">
-              <div><Label htmlFor="goalName">Goal Name</Label><Input id="goalName" value={newGoal.name} onChange={(e) => setNewGoal({ ...newGoal, name: e.target.value })} /></div>
-              <div><Label htmlFor="goalTarget">Target</Label><Input id="goalTarget" type="number" value={newGoal.target} onChange={(e) => setNewGoal({ ...newGoal, target: e.target.value })} /></div>
-              <div><Label htmlFor="goalUnit">Unit</Label><Input id="goalUnit" value={newGoal.unit} onChange={(e) => setNewGoal({ ...newGoal, unit: e.target.value })} /></div>
-              <div><Label htmlFor="goalDuration">Duration (days)</Label><Input id="goalDuration" type="number" value={newGoal.duration} onChange={(e) => setNewGoal({ ...newGoal, duration: e.target.value })} /></div>
+              <div>
+                <Label htmlFor="goalName">Goal Name</Label>
+                <Input
+                  id="goalName"
+                  value={newGoal.name}
+                  onChange={(e) => setNewGoal({ ...newGoal, name: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label htmlFor="goalTarget">Target</Label>
+                <Input
+                  id="goalTarget"
+                  type="number"
+                  value={newGoal.target}
+                  onChange={(e) => setNewGoal({ ...newGoal, target: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label htmlFor="goalUnit">Unit</Label>
+                <Input
+                  id="goalUnit"
+                  value={newGoal.unit}
+                  onChange={(e) => setNewGoal({ ...newGoal, unit: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label htmlFor="goalDuration">Duration (days)</Label>
+                <Input
+                  id="goalDuration"
+                  type="number"
+                  value={newGoal.duration}
+                  onChange={(e) => setNewGoal({ ...newGoal, duration: e.target.value })}
+                />
+              </div>
               <Button type="submit">Add Goal</Button>
             </form>
           </DialogContent>
@@ -130,7 +173,9 @@ export function FitnessGoals({ userId }: FitnessGoalsProps) {
       </CardHeader>
       <CardContent className="flex flex-wrap justify-around gap-4">
         {goals.length === 0 ? (
-          <div className="flex items-center justify-center w-full h-32 text-gray-500">No goals yet. Click + to add a goal.</div>
+          <div className="flex items-center justify-center w-full h-32 text-gray-500">
+            No goals yet. Click + to add a goal.
+          </div>
         ) : (
           goals.map((goal) => (
             <Card key={goal.id} className="w-64">
@@ -141,11 +186,15 @@ export function FitnessGoals({ userId }: FitnessGoalsProps) {
                 <div className="mb-4">
                   <Progress value={calculateProgress(goal)} className="w-full" />
                   <p className="text-sm text-gray-500 mt-1">
-                    {goal.logs.length > 0 ? `${goal.logs[goal.logs.length - 1].value}` : '0'} / {goal.target} {goal.unit}
+                    {goal.logs.length > 0 ? `${goal.logs[goal.logs.length - 1].value}` : '0'} /{' '}
+                    {goal.target} {goal.unit}
                   </p>
                 </div>
                 <p className="text-xs text-gray-500 mb-2">
-                  {Math.ceil((new Date(goal.endDate).getTime() - new Date().getTime()) / (1000 * 3600 * 24))} days left
+                  {Math.ceil(
+                    (new Date(goal.endDate).getTime() - new Date().getTime()) / (1000 * 3600 * 24)
+                  )}{' '}
+                  days left
                 </p>
                 <div className="flex justify-between">
                   <Dialog open={isLogDialogOpen} onOpenChange={setIsLogDialogOpen}>
@@ -177,7 +226,9 @@ export function FitnessGoals({ userId }: FitnessGoalsProps) {
                             onChange={(e) => setNewLog({ ...newLog, notes: e.target.value })}
                           />
                         </div>
-                        <Button variant="outline" type="submit">Log Progress</Button>
+                        <Button variant="outline" type="submit">
+                          Log Progress
+                        </Button>
                       </form>
                     </DialogContent>
                   </Dialog>
@@ -193,4 +244,3 @@ export function FitnessGoals({ userId }: FitnessGoalsProps) {
     </Card>
   )
 }
-

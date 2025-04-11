@@ -1,295 +1,201 @@
 import type { HttpContext } from '@adonisjs/core/http';
-import { DateTime } from 'luxon';
 import Plan from '#models/plan';
-import User from '#models/user';
+import Profile from '#models/profile';
+import Diet from '#models/diet';
+import Goal from '#models/goal';
+import MealLog from '#models/meal_log';
+import ExerciseLog from '#models/exercise_log';
 import { createPlanValidator, updatePlanValidator } from '#validators/plan';
 
-export default class PlansInertiaController {
-  public async index({ request, auth, inertia }: HttpContext) {
+export default class PlansController {
+  public async index({ request, inertia, auth }: HttpContext) {
     try {
-      const user = (await auth.user) as User | undefined;
-      if (!user) {
-        return inertia.render('auth/login', { errors: { message: 'User not authenticated' } });
-      }
+      const user = await auth.authenticate();
+      const { page = 1, per = 10, sort = 'createdAt', order = 'desc' } = request.qs();
 
-      const { page = 1, perPage = 10 } = request.qs();
-      const plans = await user
-        .related('plans')
-        .query()
+      const plans = await Plan.query()
+        .where('user_id', user.id)
         .preload('profile')
         .preload('diet')
         .preload('allergy')
         .preload('goal')
         .preload('challenge')
-        .paginate(page, perPage);
+        .preload('mealLog')
+        .orderBy(sort, order)
+        .paginate(page, per);
 
       return inertia.render('plans/index', { plans });
     } catch (error) {
-      console.error('Error fetching plans:', error);
-      return inertia.render('plans/index', { errors: { message: 'Failed to fetch plans', detail: error.message } });
+      return inertia.render('errors/unauthorized', {
+        message: 'You must be logged in to view plans',
+      });
     }
   }
 
-  public async show({ params, auth, inertia }: HttpContext) {
+  public async store({ request, response, auth, inertia }: HttpContext) {
     try {
-      const user = (await auth.user) as User | undefined;
-      if (!user) {
-        return inertia.render('auth/login', { errors: { message: 'User not authenticated' } });
-      }
+      const user = await auth.authenticate();
+      const profile = await Profile.findByOrFail('user_id', user.id);
 
-      const plan = await user
-        .related('plans')
-        .query()
-        .where('id', params.id)
-        .preload('profile')
-        .preload('diet')
-        .preload('allergy')
-        .preload('goal')
-        .preload('challenge')
-        .firstOrFail();
+      const payload = await request.validateUsing(createPlanValidator);
 
-      return inertia.render('plans/show', { plan });
-    } catch (error) {
-      console.error('Error fetching plan:', error);
-      return inertia.render('plans/show', { errors: { message: 'Plan not found', detail: error.message } });
-    }
-  }
-
-  public async create({ inertia }: HttpContext) {
-    return inertia.render('plans/create');
-  }
-
-  public async store({ request, auth, response }: HttpContext) {
-    try {
-      const user = (await auth.user) as User | undefined;
-      if (!user) {
-        return response.redirect('/login');
-      }
-
-      const data = await request.validateUsing(createPlanValidator);
-      await user.load('profile');
-      await user.related('plans').create({
-        ...data,
-        profileId: data.profileId || user.profile?.id || null,
+      await Plan.create({
+        userId: user.id,
+        profileId: profile.id,
+        ...payload,
       });
 
       return response.redirect().toRoute('plans.index');
     } catch (error) {
-      console.error('Error creating plan:', error);
-      return response.redirect().back().withErrors({ message: 'Failed to create plan', detail: error.message });
+      return inertia.render('errors/unauthorized', {
+        message: 'You must be logged in to create a plan',
+      });
     }
   }
 
-  public async edit({ params, auth, inertia }: HttpContext) {
+  public async show({ params, inertia }: HttpContext) {
     try {
-      const user = (await auth.user) as User | undefined;
-      if (!user) {
-        return inertia.render('auth/login', { errors: { message: 'User not authenticated' } });
-      }
-
-      const plan = await user
-        .related('plans')
-        .query()
+      const plan = await Plan.query()
         .where('id', params.id)
-        .firstOrFail();
-
-      return inertia.render('plans/edit', { plan });
-    } catch (error) {
-      console.error('Error fetching plan for edit:', error);
-      return inertia.render('plans/edit', { errors: { message: 'Plan not found', detail: error.message } });
-    }
-  }
-
-  public async update({ request, params, auth, response }: HttpContext) {
-    try {
-      const user = (await auth.user) as User | undefined;
-      if (!user) {
-        return response.redirect('/login');
-      }
-
-      const data = await request.validateUsing(updatePlanValidator);
-      const plan = await user
-        .related('plans')
-        .query()
-        .where('id', params.id)
-        .firstOrFail();
-
-      await plan.merge(data).save();
-      return response.redirect().toRoute('plans.index');
-    } catch (error) {
-      console.error('Error updating plan:', error);
-      return response.redirect().back().withErrors({ message: 'Failed to update plan', detail: error.message });
-    }
-  }
-
-  public async destroy({ params, auth, response }: HttpContext) {
-    try {
-      const user = (await auth.user) as User | undefined;
-      if (!user) {
-        return response.redirect('/login');
-      }
-
-      const plan = await user
-        .related('plans')
-        .query()
-        .where('id', params.id)
-        .firstOrFail();
-
-      await plan.delete();
-      return response.redirect().toRoute('plans.index');
-    } catch (error) {
-      console.error('Error deleting plan:', error);
-      return response.redirect().back().withErrors({ message: 'Plan not found', detail: error.message });
-    }
-  }
-
-  public async analyzeMealLogsAgainstPlan({ request, auth, inertia }: HttpContext) {
-    try {
-      const user = (await auth.user) as User | undefined;
-      if (!user) {
-        return inertia.render('auth/login', { errors: { message: 'User not authenticated' } });
-      }
-
-      const dateInput = request.input('date', new Date().toISOString().split('T')[0]);
-      const date = DateTime.fromISO(dateInput);
-      if (!date.isValid) {
-        return inertia.render('plans/analyze_meal_logs', { errors: { message: 'Invalid date format. Use YYYY-MM-DD' } });
-      }
-
-      const plans = await user
-        .related('plans')
-        .query()
-        .where('type', 'meal')
+        .preload('profile')
         .preload('diet')
+        .preload('allergy')
         .preload('goal')
-        .orderBy('created_at', 'desc')
-        .limit(1);
+        .preload('challenge')
+        .preload('mealLog')
+        .firstOrFail();
 
-      if (!plans.length) {
-        return inertia.render('plans/analyze_meal_logs', { errors: { message: 'No meal plan found for user' } });
-      }
+      return inertia.render('plans/show', { plan });
+    } catch (error) {
+      return inertia.render('errors/notFound', {
+        message: 'Plan not found',
+      });
+    }
+  }
 
-      const goalId = plans[0].goalId;
-      const mealLogsQuery = user
-        .related('mealLogs')
-        .query()
-        .where('date', date.toISODate()!)
-        .preload('diet')
-        .preload('goal');
-      if (goalId) {
-        mealLogsQuery.where('goal_id', goalId);
-      }
-      const mealLogs = await mealLogsQuery;
+  public async update({ request, response, params, auth, inertia }: HttpContext) {
+    try {
+      await auth.authenticate();
+      const plan = await Plan.findOrFail(params.id);
+      const payload = await request.validateUsing(updatePlanValidator);
+
+      plan.merge(payload);
+      await plan.save();
+
+      return response.redirect().toRoute('plans.index');
+    } catch (error) {
+      return inertia.render('errors/unauthorized', {
+        message: 'You must be logged in to update a plan',
+      });
+    }
+  }
+
+  public async destroy({ params, response, inertia }: HttpContext) {
+    try {
+      const plan = await Plan.findOrFail(params.id);
+      await plan.delete();
+
+      return response.redirect().toRoute('plans.index');
+    } catch (error) {
+      return inertia.render('errors/notFound', {
+        message: 'Plan not found',
+      });
+    }
+  }
+
+  public async analyzeMealLogsAgainstPlan({ auth, inertia }: HttpContext) {
+    try {
+      const user = await auth.authenticate();
+      const diet = await Diet.query().where('user_id', user.id).firstOrFail();
+      const goal = await Goal.query().where('user_id', user.id).firstOrFail();
+      const mealLogs = await MealLog.query()
+        .where('user_id', user.id)
+        .where('date', new Date())
+        .exec();
 
       const totalCalories = mealLogs.reduce((sum, log) => sum + log.calories, 0);
       const totalProteins = mealLogs.reduce((sum, log) => sum + log.proteins, 0);
       const totalCarbs = mealLogs.reduce((sum, log) => sum + log.carbs, 0);
       const totalFats = mealLogs.reduce((sum, log) => sum + log.fats, 0);
 
-      const targetCalories = plans[0].goal?.targetCaloricIntake || 0;
-      const targetProteins = plans[0].diet?.proteins || 0;
-      const targetCarbs = plans[0].diet?.carbs || 0;
-      const targetFats = plans[0].diet?.fats || 0;
+      const targetCalories = goal.targetCaloricIntake || 0;
+      const targetProteins = diet.proteins ?? 0;
+      const targetCarbs = diet.carbs ?? 0;
+      const targetFats = diet.fats ?? 0;
 
       const progress = {
-        calories: targetCalories ? (totalCalories / targetCalories) * 100 : 0,
-        proteins: targetProteins ? (totalProteins / targetProteins) * 100 : 0,
-        carbs: targetCarbs ? (totalCarbs / targetCarbs) * 100 : 0,
-        fats: targetFats ? (totalFats / targetFats) * 100 : 0,
+        calories: (totalCalories / targetCalories) * 100 || 0,
+        proteins: (totalProteins / targetProteins) * 100 || 0,
+        carbs: (totalCarbs / targetCarbs) * 100 || 0,
+        fats: (totalFats / targetFats) * 100 || 0,
       };
 
       const recommendations = [
         `Your calorie intake is ${totalCalories} out of ${targetCalories} calories.`,
-        totalProteins > targetProteins ? 'You’ve exceeded your protein goal.' : 'Increase protein intake to meet your goal.',
-        totalCarbs > targetCarbs ? 'You’ve exceeded your carb goal.' : 'Increase carb intake to meet your goal.',
-        totalFats > targetFats ? 'You’ve exceeded your fat goal.' : 'Increase fat intake to meet your goal.',
+        totalProteins > targetProteins ? 'You have exceeded your daily protein goal.' : 'Increase your protein intake to meet your goal.',
+        totalCarbs > targetCarbs ? 'You have exceeded your daily carb goal.' : 'Increase your carb intake to meet your goal.',
+        totalFats > targetFats ? 'You have exceeded your daily fat goal.' : 'Increase your fat intake to meet your goal.',
       ];
 
-      return inertia.render('plans/analyze_meal_logs', {
-        plan: plans[0],
-        mealLogs,
-        totalCalories,
-        totalProteins,
-        totalCarbs,
-        totalFats,
-        targetCalories,
-        targetProteins,
-        targetCarbs,
-        targetFats,
-        progress,
-        recommendations,
+      return inertia.render('plans/analyze', {
+        dietPlan: diet,
+        goal: goal,
+        mealLogs: mealLogs,
+        totalCalories: totalCalories,
+        totalProteins: totalProteins,
+        totalCarbs: totalCarbs,
+        totalFats: totalFats,
+        targetCalories: targetCalories,
+        targetProteins: targetProteins,
+        targetCarbs: targetCarbs,
+        targetFats: targetFats,
+        progress: progress,
+        recommendations: recommendations,
       });
     } catch (error) {
-      console.error('Error analyzing meal logs against plan:', error);
-      return inertia.render('plans/analyze_meal_logs', { errors: { message: 'Failed to analyze meal logs', detail: error.message } }).flash('error', 'Failed to analyze meal logs');
+      return inertia.render('errors/unauthorized', {
+        message: 'You must be logged in to analyze meal logs against your plan',
+      });
     }
   }
 
-  public async analyzeExerciseLogsAgainstPlan({ request, auth, inertia }: HttpContext) {
+  public async analyzeExerciseLogsAgainstPlan({ auth, inertia }: HttpContext) {
     try {
-      const user = (await auth.user) as User | undefined;
-      if (!user) {
-        return inertia.render('auth/login', { errors: { message: 'User not authenticated' } });
-      }
-
-      const dateInput = request.input('date', new Date().toISOString().split('T')[0]);
-      const date = DateTime.fromISO(dateInput);
-      if (!date.isValid) {
-        return inertia.render('plans/analyze_exercise_logs', { errors: { message: 'Invalid date format. Use YYYY-MM-DD' } });
-      }
-
-      const plans = await user
-        .related('plans')
-        .query()
-        .where('type', 'exercise')
-        .preload('goal')
-        .orderBy('created_at', 'desc')
-        .limit(1);
-
-      if (!plans.length) {
-        return inertia.render('plans/analyze_exercise_logs', { errors: { message: 'No exercise plan found for user' } });
-      }
-
-      const goalId = plans[0].goalId;
-      const exerciseLogsQuery = user
-        .related('exerciseLogs')
-        .query()
-        .where('date', date.toISODate()!)
-        .preload('challenge')
-        .preload('goal');
-      if (goalId) {
-        exerciseLogsQuery.where('goal_id', goalId);
-      }
-      const exerciseLogs = await exerciseLogsQuery;
+      const user = await auth.authenticate();
+      const goal = await Goal.query().where('user_id', user.id).firstOrFail();
+      const exerciseLogs = await ExerciseLog.query()
+        .where('user_id', user.id)
+        .where('goal_id', goal.id)
+        .where('date', new Date())
+        .exec();
 
       const totalCaloriesBurnt = exerciseLogs.reduce((sum, log) => sum + log.caloriesBurnt, 0);
       const totalDuration = exerciseLogs.reduce((sum, log) => sum + log.durationMinutes, 0);
 
-      const targetCaloriesBurnt = plans[0].goal?.targetCaloricDeficit || 0;
+      const targetCaloriesBurnt = goal.targetCaloricDeficit || 0;
 
       const progress = {
-        caloriesBurnt: targetCaloriesBurnt ? (totalCaloriesBurnt / targetCaloriesBurnt) * 100 : 0,
+        caloriesBurnt: (totalCaloriesBurnt / targetCaloriesBurnt) * 100 || 0,
       };
 
       const recommendations = [
-        `You’ve burnt ${totalCaloriesBurnt} calories today. Your target is ${targetCaloriesBurnt} calories.`,
-        totalCaloriesBurnt < targetCaloriesBurnt
-          ? 'Increase exercise duration to meet your caloric deficit goal.'
-          : 'Great job! You’ve met or exceeded your caloric deficit goal.',
+        `You have burnt ${totalCaloriesBurnt} calories today. Your target is ${targetCaloriesBurnt} calories.`,
+        `Consider increasing your exercise duration to meet your caloric deficit goals.`,
       ];
 
-      return inertia.render('plans/analyze_exercise_logs', {
-        plan: plans[0],
-        exerciseLogs,
-        totalCaloriesBurnt,
-        totalDuration,
-        targetCaloriesBurnt,
-        progress,
-        recommendations,
+      return inertia.render('plans/analyzeExercise', {
+        goal: goal,
+        exerciseLogs: exerciseLogs,
+        totalCaloriesBurnt: totalCaloriesBurnt,
+        totalDuration: totalDuration,
+        targetCaloriesBurnt: targetCaloriesBurnt,
+        progress: progress,
+        recommendations: recommendations,
       });
     } catch (error) {
-      console.error('Error analyzing exercise logs against plan:', error);
-      return inertia.render('plans/analyze_exercise_logs', { errors: { message: 'Failed to analyze exercise logs', detail: error.message } }).flash('error', 'Failed to analyze exercise logs');
+      return inertia.render('errors/unauthorized', {
+        message: 'You must be logged in to analyze exercise logs against your plan',
+      });
     }
   }
 }

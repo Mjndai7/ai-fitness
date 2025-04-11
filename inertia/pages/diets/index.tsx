@@ -1,11 +1,13 @@
-export default function index(props: { allergies: PaginatedData<Alergy> }) {
+import React from 'react'
+import MealDashboard from '~/components/diets/diet-component'
+import AuthLayout from '~/layouts/auth'
+
+const Diet = () => {
   return (
-    <div>
-      {props.allergies.data.map((allergy) => (
-        <div key={allergy.id}>
-          <p>{allergy.name}</p>
-        </div>
-      ))}
-    </div>
+    <AuthLayout>
+      <MealDashboard />
+    </AuthLayout>
   )
 }
+
+export default Diet
