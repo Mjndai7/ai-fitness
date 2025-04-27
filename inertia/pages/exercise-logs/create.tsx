@@ -6,6 +6,7 @@ import { Button } from '~/components/ui/button'
 import { InputField, SelectField } from '~/components/meal-log-form'
 import { PageProps } from '@inertiajs/inertia/types/types'
 import { Challenge, Goal } from '~/types/exercise_logs'
+import AuthLayout from '~/layouts/auth'
 
 const exerciseLogSchema = z.object({
   date: z.string().min(1, 'Date is required'),
@@ -36,7 +37,7 @@ export default function Create({ challenges, goals }: CreateProps) {
   }
 
   return (
-    <>
+    <AuthLayout>
       <Head title="Create Exercise Log" />
       <div className="max-w-2xl mx-auto space-y-6 p-4">
         <h1 className="text-2xl font-semibold">Log Exercise</h1>
@@ -80,6 +81,6 @@ export default function Create({ challenges, goals }: CreateProps) {
           </Button>
         </form>
       </div>
-    </>
+    </AuthLayout>
   )
 }
