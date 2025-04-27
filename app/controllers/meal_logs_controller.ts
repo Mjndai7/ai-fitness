@@ -15,7 +15,7 @@ export default class MealLogsInertiaController {
       .preload('goal')
       .paginate(page, perPage)
 
-    return inertia.render('meal_logs/index', { mealLogs })
+    return inertia.render('meal-logs/index', { mealLogs })
   }
 
   public async show({ params, auth, inertia }: HttpContext) {
@@ -28,12 +28,35 @@ export default class MealLogsInertiaController {
       .preload('goal')
       .firstOrFail()
 
-    return inertia.render('meal_logs/show', { mealLog })
+    return inertia.render('meal-logs/show', { mealLog })
   }
 
-  public async create({ inertia }: HttpContext) {
-    return inertia.render('meal_logs/create')
-  }
+
+
+// In your controller
+public async create({ inertia }: HttpContext) {
+  // Keep existing diet query
+  const diets = await Diet.query()
+    .select('id', 'name', 'mealType', 'calories', 'proteins', 'carbs', 'fats')
+
+  // Extract dietIds from the fetched diets
+  const dietIds = diets.map((diet) => diet.id)
+
+  // Fetch goals related to those dietIds
+  const goals = await Goal.query()
+    .whereIn('diet_id', dietIds)
+    .select('id', 'diet_id', 'targetCaloricIntake') // Use correct column names
+
+      return inertia.render('meal-logs/create', {
+        diets,
+        goals: goals.map((goal) => ({
+          id: goal.id,
+          dietId: goal.dietId, // Ensure your Goal model has dietId as @column
+          label: `Goal ${goal.id} (${goal.targetCaloricIntake} kcal)` // ✅ Template literal used
+        }))
+      })
+    }
+
 
   public async store({ request, auth, response }: HttpContext) {
     const user = auth.user!
@@ -55,7 +78,7 @@ export default class MealLogsInertiaController {
       .where('id', params.id)
       .firstOrFail()
 
-    return inertia.render('meal_logs/edit', { mealLog })
+    return inertia.render('meal-logs/edit', { mealLog })
   }
 
   public async update({ request, params, auth, response }: HttpContext) {
@@ -107,7 +130,7 @@ export default class MealLogsInertiaController {
     const targetFats = diet.fats ?? 0
     const caloricDeficit = goal.targetCaloricDeficit || 0
 
-    return inertia.render('meal_logs/meal_plan', {
+    return inertia.render('meal-logs/meal-plan', {
       mealPlan: diet,
       mealLogs: mealLogs,
       totalCalories: totalCalories,
@@ -148,7 +171,7 @@ export default class MealLogsInertiaController {
     const totalCalcium = mealLogs.reduce((sum, log) => sum + log.calcium, 0)
     const totalIron = mealLogs.reduce((sum, log) => sum + log.iron, 0)
 
-    return inertia.render('meal_logs/nutrition_facts', {
+    return inertia.render('meal-logs/nutritionfacts', {
       totalCalories,
       totalProteins,
       totalCarbs,
@@ -195,7 +218,7 @@ export default class MealLogsInertiaController {
       totalFats > targetFats ? 'You have exceeded your daily fat goal.' : 'Increase your fat intake to meet your goal.'
     ]
 
-    return inertia.render('meal_logs/compare', {
+    return inertia.render('meal-logs/compare', {
       dietPlan: diet,
       goal: goal,
       mealLogs: mealLogs,

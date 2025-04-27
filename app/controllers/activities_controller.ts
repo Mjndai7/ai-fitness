@@ -2,92 +2,155 @@ import type { HttpContext } from '@adonisjs/core/http';
 import Activity from '#models/activity';
 import User from '#models/user';
 import { createActivityValidator, updateActivityValidator } from '#validators/activity';
+import Diet from '#models/diet';
+import Challenge from '#models/challenge';
+import { DateTime } from 'luxon'
+import db from '@adonisjs/lucid/services/db'
 
 export default class ActivitiesController {
-  public async index({ auth, request, response, inertia }: HttpContext) {
-    try {
-      const user = (await auth.user) as User | undefined;
-      if (!user) {
-        return response.redirect('/login');
-      }
+    public async index({ auth, request, inertia }: HttpContext) {
+    const user = await auth.authenticate()
 
-      const { page = 1, per = 10, sort = 'createdAt', order = 'desc' } = request.qs();
-      const activities = await user
-        .related('activities')
-        .query()
-        .orderBy(sort, order)
-        .paginate(page, per);
+    // — Pagination / sorting for the table —
+    const { page = 1, per = 10, sort = 'createdAt', order = 'desc' } = request.qs()
+    const activities = await user
+      .related('activities')
+      .query()
+      .orderBy(sort, order)
+      .paginate(page, per)
 
-      return inertia.render('activity/index', { activities });
-    } catch (error) {
-      console.error('Error fetching activities:', error);
-      return inertia.render('errors/500', { message: 'Failed to fetch activities' });
-    }
+    // — Dashboard Totals & Averages —
+    const today = DateTime.local().toISODate()
+    const weekAgo = DateTime.local().minus({ days: 6 }).toISODate()
+
+    const [{ count: allTimeCount }] = await Activity.query()
+      .where('user_id', user.id)
+      .count('* as count')
+    const [{ count: todayCount }] = await Activity.query()
+      .where('user_id', user.id)
+      .whereRaw('DATE(created_at) = ?', [today])
+      .count('* as count')
+   
+    const [{ count: weekCount }] = await Activity.query()
+      .where('user_id', user.id)
+      .whereRaw('DATE(created_at) >= ?', [weekAgo])
+      .count('* as count')
+    const averageDaily = Number(weekCount) / 7
+
+    const durationResult = await db.rawQuery(
+      `SELECT SUM((meta->>'durationMinutes')::int) AS total FROM activities WHERE user_id = ?`,
+      [user.id]
+    );
+
+      const totalDuration = durationResult.rows[0].total || 0;
+
+    // — Breakdowns —
+    const byCategory = await Activity.query()
+      .where('user_id', user.id)
+      .select('category')
+      .count('* as total')
+      .groupBy('category')
+
+    const byDiet = await Activity.query()
+      .where('user_id', user.id)
+      .preload('diet')
+      .select('diet_id')
+      .count('* as total')
+      .groupBy('diet_id')
+
+    const byChallenge = await Activity.query()
+      .where('user_id', user.id)
+      .preload('challenge')
+      .select('challenge_id')
+      .count('* as total')
+      .groupBy('challenge_id')
+
+    // — Last Activity —
+    const lastActivity = await Activity.query()
+      .where('user_id', user.id)
+      .orderBy('created_at', 'desc')
+      .first()
+
+    return inertia.render('activity/index', {
+      activities, 
+      stats: {
+          totalDuration,
+        },
+      // dashboard props
+      dashboard: {
+        totals: {
+          allTime: Number(allTimeCount),
+          today: Number(todayCount),
+          weekAvg: averageDaily.toFixed(1),
+        },
+        duration: {
+          allTime: Number(totalDuration) || 0,
+        },
+        breakdowns: {
+          byCategory,
+          byDiet: byDiet.map((b) => ({ name: b.diet?.name ?? 'Unknown', total: Number(b.total) })),
+          byChallenge: byChallenge.map((b) => ({ name: b.challenge?.name ?? 'Unknown', total: Number(b.total) })),
+        },
+        lastActivity,
+      },
+    })
   }
 
   public async create({ auth, response, inertia }: HttpContext) {
-    const user = (await auth.user) as User | undefined;
+  const user = await auth.user;
+  if (!user) {
+    return response.redirect('/login');
+  }
+
+  const diets = await Diet.all();
+  const challenges = await Challenge.all();
+
+  return inertia.render('activity/create', {
+    diets: diets.map((diet) => diet.serialize()),
+    challenges: challenges.map((challenge) => challenge.serialize()),
+  });
+}
+
+ public async store({ request, auth, response }: HttpContext) {
+  const user = auth.user!;
+  const payload = request.only(['category', 'details', 'meta', 'dietId', 'challengeId']);
+
+  const activity = await Activity.create({
+    ...payload,
+    userId: user.id, // ✅ explicitly set userId
+  });
+
+  return response.redirect().toRoute('activity.index');
+}
+
+
+public async show({ auth, request, response, inertia }: HttpContext) {
+  try {
+    const user = auth.user;
     if (!user) {
       return response.redirect('/login');
     }
 
-    return inertia.render('activity/create');
-  }
-
-  public async store({ auth, request, response, session }: HttpContext) {
-    try {
-      const user = (await auth.user) as User | undefined;
-      if (!user) {
-        return response.redirect('/login');
-      }
-
-      const payload = await request.validateUsing(createActivityValidator);
-
-      const activity = await user.related('activities').create({
-        userId: user.id,
-        category: payload.category,
-        details: payload.details,
-        meta: payload.meta || null,
-        dietId: payload.dietId || null,
-        challengeId: payload.challengeId || null,
-      });
-
-      session.flash('success', 'Activity added successfully');
-      return response.redirect('/activity');
-    } catch (error) {
-      if (error.code === 'E_VALIDATION_FAILURE') {
-        session.flash('errors', error.messages);
-        return response.redirect().back();
-      }
-      console.error('Error adding activity:', error);
-      session.flash('error', 'Failed to add activity');
-      return response.redirect().back();
+    const activityId = request.param('id');
+    if (!activityId || isNaN(Number(activityId))) {
+      return inertia.render('errors/400', { message: 'Valid activity ID is required in the URL' });
     }
-  }
 
-  public async show({ auth, request, response, inertia }: HttpContext) {
-    try {
-      const user = (await auth.user) as User | undefined;
-      if (!user) {
-        return response.redirect('/login');
-      }
+    const activity = await Activity.query()
+      .where('id', activityId)
+      .andWhere('userId', user.id)
+      .first();
 
-      const activityId = request.param('id');
-      if (!activityId || isNaN(Number(activityId))) {
-        return inertia.render('errors/400', { message: 'Valid activity ID is required in the URL' });
-      }
-
-      const activity = await user.related('activities').query().where('id', Number(activityId)).first();
-      if (!activity) {
-        return inertia.render('errors/404', { message: 'Activity not found for this user' });
-      }
-
-      return inertia.render('activity/show', { activity });
-    } catch (error) {
-      console.error('Error fetching activity:', error);
-      return inertia.render('errors/500', { message: 'Failed to fetch activity' });
+    if (!activity) {
+      return inertia.render('errors/404', { message: 'Activity not found for this user' });
     }
+
+    return inertia.render('activity/show', { activity });
+  } catch (error) {
+    console.error('Error fetching activity:', error);
+    return inertia.render('errors/500', { message: 'Failed to fetch activity' });
   }
+}
 
   public async edit({ auth, request, response, inertia }: HttpContext) {
     try {

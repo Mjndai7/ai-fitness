@@ -1,111 +1,127 @@
-import { useState } from 'react'
-import { useForm } from '@inertiajs/react'
-import { Button } from "~/components/ui/button"
-import { Input } from "~/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/components/ui/select"
-import { Textarea } from "~/components/ui/textarea"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card"
-
-interface FormData {
-  category: 'diet' | 'exercise' | 'calories'
-  details: string
-  meta: string
-}
+import { Link, useForm } from '@inertiajs/react'
+import { ActivityFormData } from '~/types/activity'
+import { useMemo } from 'react'
 
 interface ActivityFormProps {
-  onSubmit: (data: FormData) => void
+  initialData?: Partial<ActivityFormData>
+  diets: { id: number; name: string }[]
+  challenges: { id: number; name: string }[]
+  onSubmit: (data: ActivityFormData) => void
 }
 
-export function ActivityForm({ onSubmit }: ActivityFormProps) {
-  const [isLoading, setIsLoading] = useState(false)
-
-  const { data, setData, reset, errors } = useForm<FormData>({
-    category: 'diet',
-    details: '',
-    meta: '',
+export default function ActivityForm({
+  initialData = {},
+  diets,
+  challenges,
+  onSubmit,
+}: ActivityFormProps) {
+  const { data, setData, post, processing, errors } = useForm<ActivityFormData>({
+    category: initialData.category || 'food',
+    details: initialData.details || '',
+    meta: initialData.meta || '',
+    dietId: initialData.dietId || null,
+    challengeId: initialData.challengeId || null,
   })
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    setIsLoading(true)
-
-    let details = data.details
-    let meta = data.meta
-
-    // Move extra data to meta based on category
-    if (data.category === 'diet' && !data.details.toLowerCase().includes('first meal')) {
-      meta += `First meal: ${data.details}`
-      details = 'Planned first meal'
-    } else if (data.category === 'exercise' && !data.details.toLowerCase().includes('first exercise')) {
-      meta += `First exercise: ${data.details}`
-      details = 'Planned first exercise'
-    } else if (data.category === 'calories') {
-      meta += `Calories to burn: ${data.details}`
-      details = 'Set calorie burn goal'
-    }
-
-    onSubmit({ ...data, details, meta })
-    setIsLoading(false)
-    reset()
+    onSubmit(data)
   }
 
+  const isFood = data.category === 'food'
+  const isWorkout = data.category === 'workout'
+
   return (
-    <Card className="w-full max-w-md mx-auto">
-      <CardHeader>
-        <CardTitle>Record Your First Activity</CardTitle>
-        <CardDescription>Let's get started on your fitness journey!</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {/* Category is constant */}
+      <div>
+        <label className="block font-medium">Category</label>
+        <select
+          value={data.category}
+          onChange={(e) => setData('category', e.target.value as 'food' | 'workout')}
+          className="w-full border p-3 "
+        >
+          <option value="food">Food</option>
+          <option value="workout">Workout</option>
+        </select>
+        {errors.category && <div className="text-red-500">{errors.category}</div>}
+      </div>
+
+      {/* Details is constant */}
+      <div>
+        <label className="block font-medium">Details</label>
+        <textarea
+          value={data.details}
+          onChange={(e) => setData('details', e.target.value)}
+          className="w-full border  p-2"
+        />
+        {errors.details && <div className="text-red-500">{errors.details}</div>}
+      </div>
+
+      {/* Conditionally render based on category */}
+      {isFood && (
+        <div className="space-y-2">
           <div>
-            <label htmlFor="category" className="block text-sm font-medium text-gray-700">Activity Type</label>
-            <Select
-              value={data.category}
-              onValueChange={(value: 'diet' | 'exercise' | 'calories') => setData('category', value)}
+            <label className="block font-medium">Diet</label>
+            <select
+              value={data.dietId || ''}
+              onChange={(e) => setData('dietId', e.target.value ? Number(e.target.value) : null)}
+              className="w-full border p-3 "
             >
-              <SelectTrigger>
-                <SelectValue placeholder="Select an activity type" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="diet">Plan First Meal</SelectItem>
-                <SelectItem value="exercise">Set First Exercise</SelectItem>
-                <SelectItem value="calories">Set Calorie Burn Goal</SelectItem>
-              </SelectContent>
-            </Select>
-            {errors.category && <p className="mt-1 text-sm text-red-600">{errors.category}</p>}
+              <option value="">Select a diet</option>
+              {diets.map((diet) => (
+                <option key={diet.id} value={diet.id}>
+                  {diet.name}
+                </option>
+              ))}
+            </select>
+            {errors.dietId && <div className="text-red-500">{errors.dietId}</div>}
           </div>
+          <div className="text-sm text-gray-600">
+            Haven’t scheduled a diet today?
+            <Link href="/diets" className="text-white-600  ml-1">
+              Add one here
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {isWorkout && (
+        <div className="">
           <div>
-            <label htmlFor="details" className="block text-sm font-medium text-gray-700">Details</label>
-            <Textarea
-              id="details"
-              value={data.details}
-              onChange={e => setData('details', e.target.value)}
-              className="mt-1 block w-full"
-              rows={3}
-              placeholder={
-                data.category === 'diet' ? "Describe your planned first meal" :
-                data.category === 'exercise' ? "Describe your planned first exercise" :
-                "Enter the number of calories you aim to burn"
+            <label className="block font-medium">workout</label>
+            <select
+              value={data.challengeId || ''}
+              onChange={(e) =>
+                setData('challengeId', e.target.value ? Number(e.target.value) : null)
               }
-            />
-            {errors.details && <p className="mt-1 text-sm text-red-600">{errors.details}</p>}
+              className="w-full border p-3  "
+            >
+              <option value="">Select a workout</option>
+              {challenges.map((challenge) => (
+                <option key={challenge.id} value={challenge.id}>
+                  {challenge.name}
+                </option>
+              ))}
+            </select>
+            {errors.challengeId && <div className="text-red-500">{errors.challengeId}</div>}
           </div>
-          <div>
-            <label htmlFor="meta" className="block text-sm font-medium text-gray-700">Additional Information (Optional)</label>
-            <Input
-              id="meta"
-              value={data.meta}
-              onChange={e => setData('meta', e.target.value)}
-              className="mt-1 block w-full"
-              placeholder="Any extra details you'd like to add"
-            />
+          <div className="text-sm text-gray-600">
+            Haven’t scheduled a workout?
+            <Link href="/challenges" className="text-blue-600 underline ml-1">
+              Add one here
+            </Link>
           </div>
-          <Button type="submit" className="w-full" disabled={isLoading}>
-            {isLoading ? 'Submitting...' : 'Submit Activity'}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+        </div>
+      )}
+
+      <button
+        type="submit"
+        disabled={processing}
+        className="text-white bg-amber-500 w-full mt-4 py-3"
+      >
+        Save
+      </button>
+    </form>
   )
 }
-

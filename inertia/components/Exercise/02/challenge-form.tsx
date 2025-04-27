@@ -6,9 +6,9 @@ interface ChallengeFormProps {
     details?: string
     preferredExercise: string
     bodyPart?: string
-    duration?: string // HH:mm format
+    duration?: string
     scheduledDay?: string
-    scheduledTime?: string // HH:mm:ss format
+    scheduledTime?: string
   }
   setData: (key: string, value: any) => void
   processing: boolean
@@ -25,18 +25,28 @@ export default function ChallengeForm({
   submitLabel,
   errors = {},
 }: ChallengeFormProps) {
-  // Format time to HH:mm:ss if needed
-  const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value
-    const [hour, minute] = value.split(':')
-    const formatted = `${hour}:${minute}:00` // append seconds
-    setData('scheduledTime', formatted)
+  // Extract hours and minutes from the duration string (if available)
+  const [durationHours, durationMinutes] = (data.duration || '00:00').split(':')
+
+  // Handle duration hour change
+  const handleDurationHoursChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newHours = e.target.value.padStart(2, '0')
+    const minutes = durationMinutes || '00'
+    setData('duration', `${newHours}:${minutes}`)
+  }
+
+  // Handle duration minute change
+  const handleDurationMinutesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const hours = durationHours || '00'
+    const newMinutes = e.target.value.padStart(2, '0')
+    setData('duration', `${hours}:${newMinutes}`)
   }
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       {/* Name */}
       <div>
+        <label className="block mb-1 font-semibold">Name</label>
         <input
           className="w-full p-2 border rounded"
           placeholder="Name"
@@ -48,10 +58,11 @@ export default function ChallengeForm({
 
       {/* Details */}
       <div>
+        <label className="block mb-1 font-semibold">Details</label>
         <textarea
           className="w-full p-2 border rounded"
           placeholder="Details"
-          value={data.details}
+          value={data.details || ''}
           onChange={(e) => setData('details', e.target.value)}
         />
         {errors.details && <p className="text-red-600 text-sm">{errors.details}</p>}
@@ -59,6 +70,7 @@ export default function ChallengeForm({
 
       {/* Preferred Exercise */}
       <div>
+        <label className="block mb-1 font-semibold">Preferred Exercise</label>
         <select
           className="w-full p-2 border rounded"
           value={data.preferredExercise}
@@ -77,6 +89,7 @@ export default function ChallengeForm({
 
       {/* Body Part */}
       <div>
+        <label className="block mb-1 font-semibold">Body Part</label>
         <input
           className="w-full p-2 border rounded"
           placeholder="Body Part"
@@ -86,21 +99,47 @@ export default function ChallengeForm({
         {errors.bodyPart && <p className="text-red-600 text-sm">{errors.bodyPart}</p>}
       </div>
 
-      {/* Duration - HH:mm */}
+      {/* Duration */}
       <div>
-        <input
-          type="time"
-          className="w-full p-2 border rounded"
-          placeholder="Duration (HH:mm)"
-          step="60"
-          value={data.duration || ''}
-          onChange={(e) => setData('duration', e.target.value)}
-        />
+        <div className="flex space-x-4">
+          {/* Hours Input */}
+          <input
+            type="number"
+            min="0"
+            max="23"
+            className="w-full p-2 border rounded"
+            placeholder="Hours"
+            value={durationHours}
+            onChange={(e) => {
+              const paddedHours = String(
+                Math.min(23, Math.max(0, parseInt(e.target.value) || 0))
+              ).padStart(2, '0')
+              setData('duration', `${paddedHours}:${durationMinutes?.padStart(2, '0') || '00'}`)
+            }}
+          />
+
+          {/* Minutes Input */}
+          <input
+            type="number"
+            min="0"
+            max="59"
+            className="w-full p-2 border rounded"
+            placeholder="Minutes"
+            value={durationMinutes}
+            onChange={(e) => {
+              const paddedMinutes = String(
+                Math.min(59, Math.max(0, parseInt(e.target.value) || 0))
+              ).padStart(2, '0')
+              setData('duration', `${durationHours?.padStart(2, '0') || '00'}:${paddedMinutes}`)
+            }}
+          />
+        </div>
         {errors.duration && <p className="text-red-600 text-sm">{errors.duration}</p>}
       </div>
 
       {/* Scheduled Day */}
       <div>
+        <label className="block mb-1 font-semibold">Scheduled Day</label>
         <input
           type="date"
           className="w-full p-2 border rounded"
@@ -110,13 +149,14 @@ export default function ChallengeForm({
         {errors.scheduledDay && <p className="text-red-600 text-sm">{errors.scheduledDay}</p>}
       </div>
 
-      {/* Scheduled Time - HH:mm:ss */}
+      {/* Scheduled Time */}
       <div>
+        <label className="block mb-1 font-semibold">Scheduled Time (HH:mm)</label>
         <input
           type="time"
           className="w-full p-2 border rounded"
-          value={data.scheduledTime?.slice(0, 5) || ''} // show as HH:mm in UI
-          onChange={handleTimeChange}
+          value={data.scheduledTime || ''}
+          onChange={(e) => setData('scheduledTime', e.target.value)}
         />
         {errors.scheduledTime && <p className="text-red-600 text-sm">{errors.scheduledTime}</p>}
       </div>

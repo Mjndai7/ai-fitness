@@ -36,3 +36,17 @@ export interface PaginatedDiets {
   }
 }
 
+export interface DietFormData {
+  name?: string;
+  details?: string;
+  mealType?: string;
+  day?: string;
+  calories?: number;
+  fats?: number;
+  proteins?: number;
+  carbs?: number;
+  nutritionChallenge?: string;
+  dietaryPreference?: string;
+  waterIntake?: number;
+}
+

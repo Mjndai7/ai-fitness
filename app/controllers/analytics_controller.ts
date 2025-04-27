@@ -9,44 +9,33 @@ interface SumResult {
 }
 
 export default class AnalyticsController {
-  async analytics({ request, inertia }: HttpContext) {
-    const userId = request.input('user_id');
-    const period = request.input('period', 'day'); // Default to daily
-    const startDateInput = request.input('date', new Date().toISOString().split('T')[0]);
-    const startDate = DateTime.fromISO(startDateInput);
+  async analytics({ request, inertia, auth  }: HttpContext) {
+    try {
+      const userId = auth.user?.id;
+        if (!userId) {
+          return inertia.render('analytics/dashboard', {
+            errors: { message: 'Authentication required' },
+          });
+      }
 
-<<<<<<< HEAD
-    let endDate: DateTime;
-    switch (period) {
-      case 'week':
-        endDate = startDate.endOf('week');
-        break;
-      case 'month':
-        endDate = startDate.endOf('month');
-        break;
-      default:
-        endDate = startDate;
-=======
-      // Validate period
       const validPeriods = ['day', 'week', 'month'] as const;
       type Period = typeof validPeriods[number];
+
       const period = (request.input('period', 'day') as string).toLowerCase();
       if (!validPeriods.includes(period as Period)) {
-        return inertia.render('analytics', {
+        return inertia.render('analytics/dashboard', {
           errors: { message: 'Invalid period. Must be "day", "week", or "month"' },
         });
       }
 
-      // Parse and validate date
       const startDateInput = request.input('date', new Date().toISOString().split('T')[0]);
       const startDate = DateTime.fromISO(startDateInput);
       if (!startDate.isValid) {
-        return inertia.render('analytics', {
+        return inertia.render('analytics/dashboard', {
           errors: { message: 'Invalid date format. Use YYYY-MM-DD' },
         });
       }
 
-      // Calculate end date based on period
       let endDate: DateTime;
       switch (period) {
         case 'week':
@@ -62,23 +51,21 @@ export default class AnalyticsController {
       const startDateString = startDate.toISODate()!;
       const endDateString = endDate.toISODate()!;
 
-      // Fetch diet activities through many-to-many relationship
       const dietActivities = await Diet.query()
-        .join('user_diets', 'diets.id', 'user_diets.diet_id')
-        .where('user_diets.user_id', user.id)
-        .whereNotNull('diets.day')
-        .whereRaw('diets.day >= ?', [startDateString])
-        .whereRaw('diets.day <= ?', [endDateString]);
+        .whereHas('users', (builder) => {
+          builder.where('user_id', userId);
+        })
+        .andWhere('day', '>=', startDateString)
+        .andWhere('day', '<=', endDateString);
 
-      const caloriesConsumed = dietActivities.reduce((total, diet) => total + (diet.calories || 0), 0);
+      const caloriesConsumed = dietActivities.reduce((total, diet) => total + (diet.calories ?? 0), 0);
 
-      // Fetch challenge activities through many-to-many relationship
       const challengeActivities = await Challenge.query()
-        .join('user_challenges', 'challenges.id', 'user_challenges.challenge_id')
-        .where('user_challenges.user_id', user.id)
-        .whereNotNull('challenges.scheduled_day')
-        .whereRaw('challenges.scheduled_day >= ?', [startDateString])
-        .whereRaw('challenges.scheduled_day <= ?', [endDateString]);
+        .whereHas('users', (builder) => {
+          builder.where('user_id', userId);
+        })
+        .andWhere('scheduled_day', '>=', startDateString)
+        .andWhere('scheduled_day', '<=', endDateString);
 
       const caloriesBurnt = challengeActivities.reduce((total, challenge) => {
         const durationInMinutes = this.convertTimeToMinutes(challenge.duration);
@@ -86,10 +73,10 @@ export default class AnalyticsController {
         return total + (durationInMinutes * caloriesPerMinute);
       }, 0);
 
-      // Fetch active goal through many-to-many relationship (PostgreSQL-compatible)
       const goals = await Goal.query()
-        .join('user_goals', 'goals.id', 'user_goals.goal_id')
-        .where('user_goals.user_id', user.id)
+        .whereHas('users', (builder) => {
+          builder.where('user_id', userId);
+        })
         .where(q => {
           q.whereNull('goals.timeframe_days')
             .orWhereRaw("goals.created_at + INTERVAL '1 DAY' * goals.timeframe_days >= ?", [startDateString]);
@@ -105,10 +92,9 @@ export default class AnalyticsController {
         remainingCalories = targetCaloricIntake - (caloriesConsumed - caloriesBurnt);
       }
 
-      // Pagination for daily breakdown
       const page = Math.max(1, request.input('page', 1));
       const perPage = Math.max(1, request.input('perPage', 7));
-      const dailyBreakdown = await this.getDailyBreakdown(user, startDate, endDate, page, perPage);
+      const dailyBreakdown = await this.getDailyBreakdown(userId, startDate, endDate, page, perPage);
 
       const analytics = {
         period,
@@ -122,67 +108,20 @@ export default class AnalyticsController {
         dailyBreakdown,
       };
 
-      return inertia.render('analytics', {
-        analytics,
-      });
-    } catch (error) {
-      console.error('Error fetching analytics:', error);
-      return inertia.render('analytics', {
-        errors: { message: 'Failed to fetch analytics', detail: error.message },
-      }).flash('error', 'Failed to fetch analytics');
->>>>>>> a75c6ecc0600df424ea708fbc0f05bebe6f53aa3
-    }
+  return inertia.render('analytics/dashboard', {
+  analytics,
+});
+} catch (error) {
+  console.error('Error fetching analytics:', error);
+  return inertia.render('analytics/dashboard', {
+    errors: {
+      message: 'Failed to fetch analytics',
+      detail: error.message,
+      flash: 'Failed to fetch analytics', // You can access this in your frontend
+    },
+  });
+}
 
-    const startDateString = startDate.toISODate()!;
-    const endDateString = endDate.toISODate()!;
-
-    const dietActivities = await Diet.query()
-      .whereHas('users', (builder) => {
-        builder.where('user_id', userId);
-      })
-      .andWhere('day', '>=', startDateString)
-      .andWhere('day', '<=', endDateString);
-
-    const caloriesConsumed = dietActivities.reduce((total, diet) => total + (diet.calories ?? 0), 0);
-
-    const challengeActivities = await Challenge.query()
-      .whereHas('users', (builder) => {
-        builder.where('user_id', userId);
-      })
-      .andWhere('scheduled_day', '>=', startDateString)
-      .andWhere('scheduled_day', '<=', endDateString);
-
-    const caloriesBurnt = challengeActivities.reduce((total, challenge) => {
-      const durationInMinutes = this.convertTimeToMinutes(challenge.duration);
-      const caloriesPerMinute = this.getCaloriesPerMinute(challenge.preferredExercise);
-      return total + (durationInMinutes * caloriesPerMinute);
-    }, 0);
-
-    const goals = await Goal.query()
-      .whereHas('users', (builder) => {
-        builder.where('user_id', userId);
-      });
-
-    let targetCalories = 0;
-    let remainingCalories = 0;
-
-    if (goals.length > 0) {
-      targetCalories = goals[0].targetCaloricIntake || 0;
-      remainingCalories = targetCalories - (caloriesConsumed - caloriesBurnt);
-    }
-
-    const analytics = {
-      period,
-      startDate: startDateString,
-      endDate: endDateString,
-      targetCalories,
-      caloriesConsumed,
-      caloriesBurnt,
-      remainingCalories,
-      dailyBreakdown: await this.getDailyBreakdown(userId, startDate, endDate),
-    };
-
-    return inertia.render('analytics/dashboard', { analytics });
   }
 
   private convertTimeToMinutes(time: string | null): number {
@@ -206,7 +145,7 @@ export default class AnalyticsController {
     }
   }
 
-  private async getDailyBreakdown(userId: number, startDate: DateTime, endDate: DateTime) {
+  private async getDailyBreakdown(userId: number, startDate: DateTime, endDate: DateTime, page = 1, perPage = 7) {
     const dailyBreakdown = [];
     let currentDate = startDate;
 
@@ -243,6 +182,6 @@ export default class AnalyticsController {
       currentDate = currentDate.plus({ days: 1 });
     }
 
-    return dailyBreakdown;
+    return dailyBreakdown.slice((page - 1) * perPage, page * perPage);
   }
 }

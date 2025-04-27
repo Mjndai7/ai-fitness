@@ -30,7 +30,7 @@ export default function AuthLayout({ children }: PropsWithChildren) {
             <NavItem href="/dashboard" icon={BiHomeAlt2} label="Dashboard" currentUrl={url} />
             <NavItem href="/diets" icon={MdOutlineTrackChanges} label="Diet" currentUrl={url} />
             <NavItem href="/calendar" icon={SlCalender} label="Calendar" currentUrl={url} />
-            <NavItem href="/weight" icon={BiDumbbell} label="Weight" currentUrl={url} />
+            <NavItem href="/challenges" icon={BiDumbbell} label="Weight" currentUrl={url} />
             <NavItem href="/settings" icon={IoSettingsOutline} label="Settings" currentUrl={url} />
           </ul>
           <div className="">

@@ -3,6 +3,7 @@ import { useForm } from '@inertiajs/react'
 import type { PageProps } from '@inertiajs/inertia'
 import type { Challenge } from '~/utils/types'
 import ChallengeForm from '~/components/Exercise/02/challenge-form'
+import AuthLayout from '~/layouts/auth'
 
 interface EditPageProps extends PageProps {
   challenge: Challenge
@@ -14,7 +15,7 @@ export default function Edit({ challenge }: EditPageProps) {
     details: challenge.details || '',
     preferredExercise: challenge.preferredExercise || '',
     bodyPart: challenge.bodyPart || '',
-    duration: challenge.duration || '',
+    duration: String(challenge.duration || ''),
     scheduledDay: challenge.scheduledDay || '',
     scheduledTime: challenge.scheduledTime || '',
   })
@@ -25,16 +26,18 @@ export default function Edit({ challenge }: EditPageProps) {
   }
 
   return (
-    <div className="p-6 max-w-xl mx-auto">
-      <h1 className="text-2xl font-bold mb-4">Edit Challenge</h1>
-      <ChallengeForm
-        data={data}
-        setData={setData}
-        processing={processing}
-        onSubmit={handleSubmit}
-        submitLabel="Update"
-        errors={errors}
-      />
-    </div>
+    <AuthLayout>
+      <div className="p-6 max-w-xl mx-auto">
+        <h1 className="text-2xl font-bold mb-4">Edit Challenge</h1>
+        <ChallengeForm
+          data={data}
+          setData={setData}
+          processing={processing}
+          onSubmit={handleSubmit}
+          submitLabel="Update"
+          errors={errors}
+        />
+      </div>
+    </AuthLayout>
   )
 }

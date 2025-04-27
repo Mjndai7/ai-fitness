@@ -18,13 +18,13 @@ export default class DietsController {
 
     const { page = 1, per = 10, sort = 'createdAt', order = 'desc' } = request.qs();
     const diets = await user
-      .related('diets') // Removed 'as const'
+      .related('diets')
       .query()
       .orderBy(sort, order)
       .paginate(page, per);
 
     return inertia.render('diets/index', {
-      diets: diets.toJSON(), // Pass paginated diets as props
+      diets: diets.toJSON(),
     });
   }
 
@@ -82,7 +82,7 @@ export default class DietsController {
         waterIntake: payload.waterIntake || null,
       });
 
-      await user.related('diets').attach([diet.id]); // Removed 'as const'
+      await user.related('diets').attach([diet.id]);
 
       session.flash('success', 'Diet added successfully');
       return response.redirect().toRoute('diets.index');
@@ -121,7 +121,7 @@ export default class DietsController {
       }
 
       const diet = await user
-        .related('diets') // Removed 'as const'
+        .related('diets')
         .query()
         .where('diets.id', Number(dietId))
         .first();
@@ -133,7 +133,7 @@ export default class DietsController {
       }
 
       return inertia.render('diets/show', {
-        diet: diet.toJSON(), // Pass diet as props
+        diet: diet.toJSON(),
       });
     } catch (error) {
       console.error('Error fetching diet:', error);
@@ -163,7 +163,7 @@ export default class DietsController {
       }
 
       const diet = await user
-        .related('diets') // Removed 'as const'
+        .related('diets')
         .query()
         .where('diets.id', Number(dietId))
         .first();
@@ -175,7 +175,7 @@ export default class DietsController {
       }
 
       return inertia.render('diets/edit', {
-        diet: diet.toJSON(), // Pass diet as props for pre-filling form
+        diet: diet.toJSON(),
       });
     } catch (error) {
       console.error('Error fetching diet for edit:', error);
@@ -206,7 +206,7 @@ export default class DietsController {
       }
 
       const diet = await user
-        .related('diets') // Removed 'as const'
+        .related('diets')
         .query()
         .where('diets.id', Number(dietId))
         .first();
@@ -253,7 +253,7 @@ export default class DietsController {
         return inertia.render('diets/edit', {
           errors: error.messages,
           formData: request.all(),
-          diet: { id: request.param('id') }, // Pass diet ID to re-fetch on error
+          diet: { id: request.param('id') },
         });
       }
       console.error('Error updating diet:', error);
@@ -285,7 +285,7 @@ export default class DietsController {
       }
 
       const diet = await user
-        .related('diets') // Removed 'as const'
+        .related('diets')
         .query()
         .where('diets.id', Number(dietId))
         .first();
@@ -296,7 +296,7 @@ export default class DietsController {
         });
       }
 
-      await user.related('diets').detach([diet.id]); // Removed 'as const'
+      await user.related('diets').detach([diet.id]);
 
       session.flash('success', 'Diet removed successfully');
       return response.redirect().toRoute('diets.index');

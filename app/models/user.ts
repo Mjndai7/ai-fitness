@@ -1,19 +1,34 @@
 import { DateTime } from 'luxon';
 import hash from '@adonisjs/core/services/hash';
 import { compose } from '@adonisjs/core/helpers';
-import { BaseModel, column, hasOne, manyToMany } from '@adonisjs/lucid/orm';
+import {
+  BaseModel,
+  column,
+  hasMany,
+  hasOne,
+  manyToMany,
+} from '@adonisjs/lucid/orm';
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid';
 import { withAuthorizable } from 'adonis-lucid-permission';
 import { DbRememberMeTokensProvider } from '@adonisjs/auth/session';
 import { DbAccessTokensProvider } from '@adonisjs/auth/access_tokens';
+
 import Profile from './profile.js';
 import Allergy from './allergy.js';
+import Activity from './activity.js';
 import Diet from './diet.js';
 import Challenge from './challenge.js';
 import Goal from './goal.js';
+import ExerciseLog from './exercise_log.js';
 import { Filterable } from 'adonis-lucid-filter';
 import UserFilter from './filters/user_filter.js';
-import type { HasOne, ManyToMany } from '@adonisjs/lucid/types/relations';
+
+import type {
+  HasMany,
+  HasOne,
+  ManyToMany,
+} from '@adonisjs/lucid/types/relations';
+import Plan from './plan.js';
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
   uids: ['email', 'whatsapp'],
@@ -86,18 +101,9 @@ export default class User extends compose(BaseModel, AuthFinder, Filterable, Has
   @hasOne(() => Profile)
   declare profile: HasOne<typeof Profile>;
 
-<<<<<<< HEAD
-=======
-  @hasMany(() => MealLog)
-  declare mealLogs: HasMany<typeof MealLog>;
-
-  @hasMany(() => ExerciseLog)
-  declare exerciseLogs: HasMany<typeof ExerciseLog>;
-
   @hasMany(() => Plan)
   declare plans: HasMany<typeof Plan>;
 
->>>>>>> a75c6ecc0600df424ea708fbc0f05bebe6f53aa3
   @manyToMany(() => Allergy, {
     pivotTable: 'user_allergies',
   })
@@ -117,4 +123,10 @@ export default class User extends compose(BaseModel, AuthFinder, Filterable, Has
     pivotTable: 'user_challenges',
   })
   declare challenges: ManyToMany<typeof Challenge>;
+
+  @hasMany(() => Activity)
+  declare activities: HasMany<typeof Activity>;
+
+  @hasMany(() => ExerciseLog)
+  declare exerciseLogs: HasMany<typeof ExerciseLog>;
 }

@@ -62,9 +62,6 @@ export default class AnalyticsController {
         return total + (durationInMinutes * caloriesPerMinute);
       }, 0);
 
-<<<<<<< HEAD
-      const goals = await user.related('goals').query();
-=======
       // Fetch active goal through many-to-many relationship (PostgreSQL-compatible)
       const goals = await Goal.query()
         .join('user_goals', 'goals.id', 'user_goals.goal_id')
@@ -75,7 +72,6 @@ export default class AnalyticsController {
         })
         .andWhere('goals.created_at', '<=', endDateString)
         .orderBy('goals.created_at', 'desc');
->>>>>>> a75c6ecc0600df424ea708fbc0f05bebe6f53aa3
 
       let targetCalories = 0;
       let remainingCalories = 0;

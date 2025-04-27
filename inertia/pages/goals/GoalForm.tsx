@@ -105,27 +105,6 @@ export default function GoalForm({
     setData('category', activeTab)
   }, [activeTab, setData])
 
-  // Reset dependent fields when category changes
-  useEffect(() => {
-    if (data.category === 'diet') {
-      setData((prevData) => ({
-        ...prevData,
-        challenge_id: '',
-        target_reps: '',
-        target_distance_km: '',
-        primaryFocus: '',
-      }))
-    } else if (data.category === 'challenge') {
-      setData((prevData) => ({
-        ...prevData,
-        diet_id: '',
-        target_caloric_intake: '',
-        target_caloric_deficit: '',
-        primaryFocus: '',
-      }))
-    }
-  }, [data.category, setData])
-
   // Client-side validation
   const validateForm = (): boolean => {
     const errors: Record<string, string> = {}
@@ -179,12 +158,42 @@ export default function GoalForm({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    console.log('Form Data Before Validation:', data)
 
     if (!validateForm()) {
+      console.log('Form Validation Failed')
       return
     }
 
-    goal.id ? put(`/goals/${goal.id}`) : post('/goals')
+    // Transform and parse the data to match backend field names and types
+    const transformedData = {
+      category: data.category,
+      dietId: data.diet_id ? parseInt(data.diet_id) : null,
+      challengeId: data.challenge_id ? parseInt(data.challenge_id) : null,
+      primaryFocus: data.primaryFocus || null,
+      targetCaloricIntake: data.target_caloric_intake ? parseInt(data.target_caloric_intake) : null,
+      targetCaloricDeficit: data.target_caloric_deficit
+        ? parseInt(data.target_caloric_deficit)
+        : null,
+      targetReps: data.target_reps ? parseInt(data.target_reps) : null,
+      targetDistanceKm: data.target_distance_km ? parseFloat(data.target_distance_km) : null,
+      timeframeDays: data.timeframe_days ? parseInt(data.timeframe_days) : null,
+    }
+    console.log('Transformed Data:', transformedData)
+
+    // Remove any null values to prevent sending them
+    const cleanedData = Object.fromEntries(
+      Object.entries(transformedData).filter(([_, value]) => value !== null)
+    )
+    console.log('Cleaned Data (Being Sent to Backend):', cleanedData)
+
+    if (goal.id) {
+      console.log(`Updating Goal ${goal.id} with:`, cleanedData)
+      put(`/goals/${goal.id}`, cleanedData)
+    } else {
+      console.log('Creating New Goal with:', cleanedData)
+      post('/goals', cleanedData)
+    }
   }
 
   // Get focus options based on active tab

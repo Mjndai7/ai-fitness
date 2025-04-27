@@ -1,6 +1,7 @@
 
 import { router } from "@inertiajs/react";
-import { toast } from "~/components/ui/use-toast";
+import { toast } from "sonner";
+
 
 // Types
 export interface DietFormData {

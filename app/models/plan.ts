@@ -9,85 +9,71 @@ import Diet from '#models/diet';
 import Allergy from '#models/allergy';
 import Goal from '#models/goal';
 import Challenge from '#models/challenge';
-import MealLog from '#models/meal_log';
-import ExerciseLog from '#models/exercise_log'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations';
 
 export default class Plan extends compose(BaseModel, Filterable) {
-  static $filter = () => PlanFilter;
+ static $filter = () => PlanFilter;
 
-  @column({ isPrimary: true })
-  declare id: number;
+ @column({ isPrimary: true })
+ declare id: number;
 
-  @column()
-  declare userId: number;
+ @column()
+ declare userId: number;
 
-  @column()
-  declare profileId: number;
+ @column()
+ declare profileId: number;
 
-  @column()
-  declare type: string;
+ @column()
+ declare type: string;
 
-  @column()
-  declare name: string;
+ @column()
+ declare name: string;
 
-  @column()
-  declare details: string;
+ @column()
+ declare details: string;
 
-  @column()
-  declare duration: number;
+ @column()
+ declare duration: number;
 
-  @column()
-  declare hasHealthIssues: boolean;
+ @column()
+ declare hasHealthIssues: boolean;
 
-  @column()
-  declare healthIssuesDetails: string;
+ @column()
+ declare healthIssuesDetails: string;
 
-  @column()
-  declare dietId: number;
+ @column()
+ declare dietId: number;
 
-  @column()
-  declare allergyId: number;
+ @column()
+ declare allergyId: number;
 
-  @column()
-  declare goalId: number;
+ @column()
+ declare goalId: number;
 
-  @column()
-  declare challengeId: number;
+ @column()
+ declare challengeId: number;
 
-  @column()
-  declare mealLogId: number;
+ @column.dateTime({ autoCreate: true })
+ declare createdAt: DateTime;
 
-  @column()
-  declare exerciseLogId: number;
+ @column.dateTime({ autoCreate: true, autoUpdate: true })
+ declare updatedAt: DateTime;
 
-  @column.dateTime({ autoCreate: true })
-  declare createdAt: DateTime;
+ @belongsTo(() => User)
+ declare user: BelongsTo<typeof User>;
 
-  @column.dateTime({ autoCreate: true, autoUpdate: true })
-  declare updatedAt: DateTime;
+ @belongsTo(() => Profile)
+ declare profile: BelongsTo<typeof Profile>;
 
-  @belongsTo(() => User)
-  declare user: BelongsTo<typeof User>;
+ @belongsTo(() => Diet)
+ declare diet: BelongsTo<typeof Diet>;
 
-  @belongsTo(() => Profile)
-  declare profile: BelongsTo<typeof Profile>;
+ @belongsTo(() => Allergy)
+ declare allergy: BelongsTo<typeof Allergy>;
 
-  @belongsTo(() => Diet)
-  declare diet: BelongsTo<typeof Diet>;
+ @belongsTo(() => Goal)
+ declare goal: BelongsTo<typeof Goal>;
 
-  @belongsTo(() => Allergy)
-  declare allergy: BelongsTo<typeof Allergy>;
-
-  @belongsTo(() => Goal)
-  declare goal: BelongsTo<typeof Goal>;
-
-  @belongsTo(() => Challenge)
-  declare challenge: BelongsTo<typeof Challenge>;
-
-  @belongsTo(() => MealLog)
-  declare mealLog: BelongsTo<typeof MealLog>; 
-
-  @belongsTo(() => ExerciseLog)
-  declare exerciseLog: BelongsTo<typeof ExerciseLog>;
+ @belongsTo(() => Challenge)
+ declare challenge: BelongsTo<typeof Challenge>;
 }
