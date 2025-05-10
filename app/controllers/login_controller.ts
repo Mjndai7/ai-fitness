@@ -90,7 +90,7 @@ class LoginController {
       await auth.use('web').login(user);
 
       // Redirect to a protected route
-      return response.redirect('/dashboard');
+      return response.redirect('/analytics');
     } catch (error) {
       return response.status(401).send('Invalid credentials');
     }

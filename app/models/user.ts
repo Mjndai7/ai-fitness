@@ -78,7 +78,7 @@ export default class User extends compose(BaseModel, AuthFinder, Filterable, Has
   declare gender: 'male' | 'female';
 
   @column()
-  declare myBuddyRefer: 'social media' | 'community chat/forum' | 'search engine' | 'referral' | 'other';
+  declare myBuddyReferrer: 'social media' | 'community chat/forum' | 'search engine' | 'referral' | 'other';
 
   @column()
   declare termsAccepted: boolean;

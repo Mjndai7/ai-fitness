@@ -1,5 +1,5 @@
 import React from 'react'
-import { useForm } from '@inertiajs/react'
+import { router, useForm } from '@inertiajs/react'
 import type { PageProps } from '@inertiajs/inertia'
 import type { Challenge } from '~/utils/types'
 import ChallengeForm from '~/components/Exercise/02/challenge-form'
@@ -22,7 +22,7 @@ export default function Edit({ challenge }: EditPageProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    put(`/challenges/${challenge.id}`)
+    router.patch(`/challenges/${challenge.id}`, data)
   }
 
   return (

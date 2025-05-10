@@ -28,27 +28,13 @@ export default function ChallengeForm({
   // Extract hours and minutes from the duration string (if available)
   const [durationHours, durationMinutes] = (data.duration || '00:00').split(':')
 
-  // Handle duration hour change
-  const handleDurationHoursChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newHours = e.target.value.padStart(2, '0')
-    const minutes = durationMinutes || '00'
-    setData('duration', `${newHours}:${minutes}`)
-  }
-
-  // Handle duration minute change
-  const handleDurationMinutesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const hours = durationHours || '00'
-    const newMinutes = e.target.value.padStart(2, '0')
-    setData('duration', `${hours}:${newMinutes}`)
-  }
-
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       {/* Name */}
       <div>
         <label className="block mb-1 font-semibold">Name</label>
         <input
-          className="w-full p-2 border rounded"
+          className="w-full bg-gray-100 rounded-lg px-3 "
           placeholder="Name"
           value={data.name}
           onChange={(e) => setData('name', e.target.value)}
@@ -60,7 +46,7 @@ export default function ChallengeForm({
       <div>
         <label className="block mb-1 font-semibold">Details</label>
         <textarea
-          className="w-full p-2 border rounded"
+          className="w-full bg-gray-100 rounded-lg px-3 py-2"
           placeholder="Details"
           value={data.details || ''}
           onChange={(e) => setData('details', e.target.value)}
@@ -72,7 +58,7 @@ export default function ChallengeForm({
       <div>
         <label className="block mb-1 font-semibold">Preferred Exercise</label>
         <select
-          className="w-full p-2 border rounded"
+          className="w-full bg-gray-100 rounded-lg px-3 py-2"
           value={data.preferredExercise}
           onChange={(e) => setData('preferredExercise', e.target.value)}
         >
@@ -91,7 +77,7 @@ export default function ChallengeForm({
       <div>
         <label className="block mb-1 font-semibold">Body Part</label>
         <input
-          className="w-full p-2 border rounded"
+          className="w-full bg-gray-100 rounded-lg px-3 py-2"
           placeholder="Body Part"
           value={data.bodyPart || ''}
           onChange={(e) => setData('bodyPart', e.target.value)}
@@ -101,13 +87,14 @@ export default function ChallengeForm({
 
       {/* Duration */}
       <div>
+        <label className="block mb-1 font-semibold">Time set</label>
         <div className="flex space-x-4">
           {/* Hours Input */}
           <input
             type="number"
             min="0"
             max="23"
-            className="w-full p-2 border rounded"
+            className="w-full bg-gray-100 rounded-lg px-3 py-2"
             placeholder="Hours"
             value={durationHours}
             onChange={(e) => {
@@ -119,11 +106,12 @@ export default function ChallengeForm({
           />
 
           {/* Minutes Input */}
+
           <input
             type="number"
             min="0"
             max="59"
-            className="w-full p-2 border rounded"
+            className="w-full bg-gray-100 rounded-lg px-3 py-2"
             placeholder="Minutes"
             value={durationMinutes}
             onChange={(e) => {
@@ -142,7 +130,7 @@ export default function ChallengeForm({
         <label className="block mb-1 font-semibold">Scheduled Day</label>
         <input
           type="date"
-          className="w-full p-2 border rounded"
+          className="w-full bg-gray-100 rounded-lg px-3 py-2"
           value={data.scheduledDay || ''}
           onChange={(e) => setData('scheduledDay', e.target.value)}
         />
@@ -154,7 +142,7 @@ export default function ChallengeForm({
         <label className="block mb-1 font-semibold">Scheduled Time (HH:mm)</label>
         <input
           type="time"
-          className="w-full p-2 border rounded"
+          className="w-full bg-gray-100 rounded-lg px-3 py-2"
           value={data.scheduledTime || ''}
           onChange={(e) => setData('scheduledTime', e.target.value)}
         />
@@ -163,7 +151,7 @@ export default function ChallengeForm({
 
       {/* Submit */}
       <button
-        className="bg-blue-600 text-white px-4 py-2 rounded"
+        className="bg-gray-800 text-white px-4 py-2 rounded"
         disabled={processing}
         type="submit"
       >

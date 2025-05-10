@@ -12,9 +12,15 @@ const CreateDiet: React.FC = () => {
 
   return (
     <AuthLayout>
-      <div>
-        <h1>Create Diet</h1>
-        <DietForm onSubmit={handleSubmit} errors={errors} />
+      <div className="max-w-4xl mx-auto  py-10">
+        <div className="mb-6 mx-4">
+          <h1 className="text-2xl font-bold text-gray-800 mb-2">Schedule your Meal</h1>
+          <p className="text-gray-600">Fill in the details below to add a new diet entry.</p>
+        </div>
+
+        <div className="bg-white rounded-lg ">
+          <DietForm onSubmit={handleSubmit} errors={errors} />
+        </div>
       </div>
     </AuthLayout>
   )

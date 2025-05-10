@@ -5,6 +5,7 @@ export interface Macros {
 }
 
 export interface Diet {
+  time(time: any): number
   id: number
   name: string
   details?: string

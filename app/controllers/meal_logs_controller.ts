@@ -109,51 +109,45 @@ public async create({ inertia }: HttpContext) {
     return response.redirect().toRoute('meal_logs.index')
   }
 
-  public async getMealPlan({ auth, inertia }: HttpContext) {
+  public async getMealPlan({ params, auth, inertia }: HttpContext) {
     const user = auth.user!
-
-    const diet = await Diet.query().where('user_id', user.id).firstOrFail()
-    const goal = await Goal.query().where('user_id', user.id).firstOrFail()
+    const mealLogId = params.id
+  
+    // 1. Fetch specific MealLog
+    const mealLog = await MealLog.query()
+      .where('id', mealLogId)
+      .andWhere('user_id', user.id)
+      .firstOrFail()
+  
+    // 2. Fetch Goal and Diet using IDs from the MealLog
+    const goal = await Goal.findOrFail(mealLog.goalId)
+    const diet = await Diet.findOrFail(mealLog.dietId)
+  
+    // 3. Fetch meal logs for same day
     const mealLogs = await MealLog.query()
       .where('user_id', user.id)
-      .where('date', new Date())
+      .andWhere('date', mealLog.date)
       .exec()
-
+  
+    // 4. Compute nutrition totals
     const totalCalories = mealLogs.reduce((sum, log) => sum + log.calories, 0)
-    const totalProteins = mealLogs.reduce((sum, log) => sum + log.proteins, 0)
+    const totalProtein = mealLogs.reduce((sum, log) => sum + log.protein, 0)
     const totalCarbs = mealLogs.reduce((sum, log) => sum + log.carbs, 0)
     const totalFats = mealLogs.reduce((sum, log) => sum + log.fats, 0)
-
-    const targetCalories = goal.targetCaloricIntake || 0
-    const targetProteins = diet.proteins ?? 0
-    const targetCarbs = diet.carbs ?? 0
-    const targetFats = diet.fats ?? 0
-    const caloricDeficit = goal.targetCaloricDeficit || 0
-
+  
     return inertia.render('meal-logs/meal-plan', {
       mealPlan: diet,
-      mealLogs: mealLogs,
-      totalCalories: totalCalories,
-      totalProteins: totalProteins,
-      totalCarbs: totalCarbs,
-      totalFats: totalFats,
-      targetCalories: targetCalories,
-      caloricDeficit: caloricDeficit,
-      progress: {
-        calories: (totalCalories / targetCalories) * 100 || 0,
-        proteins: (totalProteins / targetProteins) * 100 || 0,
-        carbs: (totalCarbs / targetCarbs) * 100 || 0,
-        fats: (totalFats / targetFats) * 100 || 0
-      },
-      tips: [
-        `You have consumed ${totalCalories} calories today. Your target is ${targetCalories} calories.`,
-        `You have a caloric deficit of ${caloricDeficit} calories.`,
-        `Adjust your portions to meet your daily caloric goals.`,
-        `Ensure you're getting enough protein to meet your dietary needs.`
-      ]
+      mealLogs,
+      totalCalories,
+      totalProtein,
+      totalCarbs,
+      totalFats,
+      goalId: mealLog.goalId,
+      dietId: mealLog.dietId
     })
   }
-
+  
+  
   public async getNutritionFacts({ auth, inertia }: HttpContext) {
     const user = auth.user!
 
@@ -184,54 +178,69 @@ public async create({ inertia }: HttpContext) {
     })
   }
 
-  public async compareMealLogsWithDietPlan({ auth, inertia }: HttpContext) {
+  public async compareMealLogsWithDietPlan({ params, auth, inertia }: HttpContext) {
     const user = auth.user!
-
-    const diet = await Diet.query().where('user_id', user.id).firstOrFail()
-    const goal = await Goal.query().where('user_id', user.id).firstOrFail()
+    const mealLogId = params.id
+  
+    // 1. Fetch the selected MealLog
+    const mealLog = await MealLog.query()
+      .where('id', mealLogId)
+      .andWhere('user_id', user.id)
+      .firstOrFail()
+  
+    // 2. Fetch related Goal and Diet
+    const goal = await Goal.findOrFail(mealLog.goalId)
+    const diet = await Diet.findOrFail(mealLog.dietId)
+  
+    // 3. Fetch all meal logs for the same date
     const mealLogs = await MealLog.query()
       .where('user_id', user.id)
-      .where('date', new Date())
+      .andWhere('date', mealLog.date)
       .exec()
-
+  
+    // 4. Calculate totals
     const totalCalories = mealLogs.reduce((sum, log) => sum + log.calories, 0)
     const totalProteins = mealLogs.reduce((sum, log) => sum + log.proteins, 0)
     const totalCarbs = mealLogs.reduce((sum, log) => sum + log.carbs, 0)
     const totalFats = mealLogs.reduce((sum, log) => sum + log.fats, 0)
-
+  
+    // 5. Target values
     const targetCalories = goal.targetCaloricIntake || 0
     const targetProteins = diet.proteins ?? 0
     const targetCarbs = diet.carbs ?? 0
     const targetFats = diet.fats ?? 0
-
+  
     const progress = {
       calories: (totalCalories / targetCalories) * 100 || 0,
       proteins: (totalProteins / targetProteins) * 100 || 0,
       carbs: (totalCarbs / targetCarbs) * 100 || 0,
-      fats: (totalFats / targetFats) * 100 || 0
+      fats: (totalFats / targetFats) * 100 || 0,
     }
-
+  
     const recommendations = [
       `Your calorie intake is ${totalCalories} out of ${targetCalories} calories.`,
       totalProteins > targetProteins ? 'You have exceeded your daily protein goal.' : 'Increase your protein intake to meet your goal.',
       totalCarbs > targetCarbs ? 'You have exceeded your daily carb goal.' : 'Increase your carb intake to meet your goal.',
       totalFats > targetFats ? 'You have exceeded your daily fat goal.' : 'Increase your fat intake to meet your goal.'
     ]
-
+  
     return inertia.render('meal-logs/compare', {
       dietPlan: diet,
-      goal: goal,
-      mealLogs: mealLogs,
-      totalCalories: totalCalories,
-      totalProteins: totalProteins,
-      totalCarbs: totalCarbs,
-      totalFats: totalFats,
-      targetCalories: targetCalories,
-      targetProteins: targetProteins,
-      targetCarbs: targetCarbs,
-      targetFats: targetFats,
-      progress: progress,
-      recommendations: recommendations
+      goal,
+      mealLogs,
+      totalCalories,
+      totalProteins,
+      totalCarbs,
+      totalFats,
+      targetCalories,
+      targetProteins,
+      targetCarbs,
+      targetFats,
+      progress,
+      recommendations,
+      goalId: mealLog.goalId,
+      dietId: mealLog.dietId
     })
   }
+  
 }

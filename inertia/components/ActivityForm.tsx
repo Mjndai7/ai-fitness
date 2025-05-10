@@ -39,23 +39,12 @@ export default function ActivityForm({
         <select
           value={data.category}
           onChange={(e) => setData('category', e.target.value as 'food' | 'workout')}
-          className="w-full border p-3 "
+          className="w-full bg-gray-100 rounded-lg px-3 py-2"
         >
           <option value="food">Food</option>
           <option value="workout">Workout</option>
         </select>
         {errors.category && <div className="text-red-500">{errors.category}</div>}
-      </div>
-
-      {/* Details is constant */}
-      <div>
-        <label className="block font-medium">Details</label>
-        <textarea
-          value={data.details}
-          onChange={(e) => setData('details', e.target.value)}
-          className="w-full border  p-2"
-        />
-        {errors.details && <div className="text-red-500">{errors.details}</div>}
       </div>
 
       {/* Conditionally render based on category */}
@@ -66,7 +55,7 @@ export default function ActivityForm({
             <select
               value={data.dietId || ''}
               onChange={(e) => setData('dietId', e.target.value ? Number(e.target.value) : null)}
-              className="w-full border p-3 "
+              className="w-full bg-gray-100 rounded-lg px-3 py-2"
             >
               <option value="">Select a diet</option>
               {diets.map((diet) => (
@@ -79,7 +68,7 @@ export default function ActivityForm({
           </div>
           <div className="text-sm text-gray-600">
             Haven’t scheduled a diet today?
-            <Link href="/diets" className="text-white-600  ml-1">
+            <Link href="/diets" className="text-gray-600  ml-1">
               Add one here
             </Link>
           </div>
@@ -95,7 +84,7 @@ export default function ActivityForm({
               onChange={(e) =>
                 setData('challengeId', e.target.value ? Number(e.target.value) : null)
               }
-              className="w-full border p-3  "
+              className="w-full bg-gray-100 rounded-lg px-3 py-2"
             >
               <option value="">Select a workout</option>
               {challenges.map((challenge) => (
@@ -108,17 +97,27 @@ export default function ActivityForm({
           </div>
           <div className="text-sm text-gray-600">
             Haven’t scheduled a workout?
-            <Link href="/challenges" className="text-blue-600 underline ml-1">
+            <Link href="/challenges" className="text-gray-600 underline ml-1">
               Add one here
             </Link>
           </div>
         </div>
       )}
+      {/* Details is constant */}
+      <div>
+        <label className="block font-medium">Details</label>
+        <textarea
+          value={data.details}
+          onChange={(e) => setData('details', e.target.value)}
+          className="w-full bg-gray-100 rounded-lg px-3 py-2"
+        />
+        {errors.details && <div className="text-red-500">{errors.details}</div>}
+      </div>
 
       <button
         type="submit"
         disabled={processing}
-        className="text-white bg-amber-500 w-full mt-4 py-3"
+        className="text-white bg-gray-800 hover:bg-gray-900 px-3 mt-4 py-2 w-fit rounded"
       >
         Save
       </button>

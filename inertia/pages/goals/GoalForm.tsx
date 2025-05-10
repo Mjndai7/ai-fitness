@@ -10,31 +10,32 @@ import {
   validateDistance,
   validateTimeframe,
 } from './validation'
-import { Calendar, Dumbbell, Utensils, Target, AlertCircle } from 'lucide-react'
+import { MdRestaurant, MdErrorOutline } from 'react-icons/md'
+import { BiDumbbell } from 'react-icons/bi'
 
 interface Goal {
   id?: number
   category?: string
-  diet_id?: string
-  challenge_id?: string
+  dietId?: string | number
+  challengeId?: string | number
   primaryFocus?: string
-  target_caloric_intake?: string
-  target_caloric_deficit?: string
-  target_reps?: string
-  target_distance_km?: string
-  timeframe_days?: string
+  targetCaloricIntake?: string | number
+  targetCaloricDeficit?: string | number
+  targetReps?: string | number
+  targetDistanceKm?: string | number
+  timeframeDays?: string | number
 }
 
 interface FormData {
   category?: string
-  diet_id?: string
-  challenge_id?: string
+  dietId?: string | number
+  challengeId?: string | number
   primaryFocus?: string
-  target_caloric_intake?: string
-  target_caloric_deficit?: string
-  target_reps?: string
-  target_distance_km?: string
-  timeframe_days?: string
+  targetCaloricIntake?: string | number
+  targetCaloricDeficit?: string | number
+  targetReps?: string | number
+  targetDistanceKm?: string | number
+  timeframeDays?: string | number
 }
 
 // Diet options
@@ -84,17 +85,17 @@ export default function GoalForm({
     initialCategory as 'diet' | 'challenge'
   )
 
-  // Form state
+  // Form state - IMPORTANT: Using camelCase field names to match backend
   const { data, setData, post, put, processing, setError, clearErrors } = useForm({
     category: activeTab,
-    diet_id: formData.diet_id || goal.diet_id || '',
-    challenge_id: formData.challenge_id || goal.challenge_id || '',
+    dietId: formData.dietId || goal.dietId || '',
+    challengeId: formData.challengeId || goal.challengeId || '',
     primaryFocus: formData.primaryFocus || goal.primaryFocus || '',
-    target_caloric_intake: formData.target_caloric_intake || goal.target_caloric_intake || '',
-    target_caloric_deficit: formData.target_caloric_deficit || goal.target_caloric_deficit || '',
-    target_reps: formData.target_reps || goal.target_reps || '',
-    target_distance_km: formData.target_distance_km || goal.target_distance_km || '',
-    timeframe_days: formData.timeframe_days || goal.timeframe_days || '',
+    targetCaloricIntake: formData.targetCaloricIntake || goal.targetCaloricIntake || '',
+    targetCaloricDeficit: formData.targetCaloricDeficit || goal.targetCaloricDeficit || '',
+    targetReps: formData.targetReps || goal.targetReps || '',
+    targetDistanceKm: formData.targetDistanceKm || goal.targetDistanceKm || '',
+    timeframeDays: formData.timeframeDays || goal.timeframeDays || '',
   })
 
   // Local validation state
@@ -110,12 +111,12 @@ export default function GoalForm({
     const errors: Record<string, string> = {}
 
     // Required fields based on active tab
-    if (activeTab === 'diet' && !data.diet_id) {
-      errors.diet_id = 'Diet plan is required'
+    if (activeTab === 'diet' && !data.dietId) {
+      errors.dietId = 'Diet plan is required'
     }
 
-    if (activeTab === 'challenge' && !data.challenge_id) {
-      errors.challenge_id = 'Challenge is required'
+    if (activeTab === 'challenge' && !data.challengeId) {
+      errors.challengeId = 'Challenge is required'
     }
 
     if (!data.primaryFocus) {
@@ -124,32 +125,32 @@ export default function GoalForm({
 
     // Numeric validations
     if (activeTab === 'diet') {
-      const intakeValidation = validateCaloricIntake(data.target_caloric_intake)
+      const intakeValidation = validateCaloricIntake(data.targetCaloricIntake as string)
       if (!intakeValidation.isValid) {
-        errors.target_caloric_intake = intakeValidation.error || 'Invalid caloric intake'
-      }
-
-      const deficitValidation = validateCaloricDeficit(data.target_caloric_deficit)
-      if (!deficitValidation.isValid) {
-        errors.target_caloric_deficit = deficitValidation.error || 'Invalid caloric deficit'
+        errors.targetCaloricIntake = intakeValidation.error || 'Invalid caloric intake'
       }
     }
 
     if (activeTab === 'challenge') {
-      const repsValidation = validateReps(data.target_reps)
-      if (!repsValidation.isValid) {
-        errors.target_reps = repsValidation.error || 'Invalid repetitions'
+      const deficitValidation = validateCaloricDeficit(data.targetCaloricDeficit as string)
+      if (!deficitValidation.isValid) {
+        errors.targetCaloricDeficit = deficitValidation.error || 'Invalid caloric deficit'
       }
 
-      const distanceValidation = validateDistance(data.target_distance_km)
+      const repsValidation = validateReps(data.targetReps as string)
+      if (!repsValidation.isValid) {
+        errors.targetReps = repsValidation.error || 'Invalid repetitions'
+      }
+
+      const distanceValidation = validateDistance(data.targetDistanceKm as string)
       if (!distanceValidation.isValid) {
-        errors.target_distance_km = distanceValidation.error || 'Invalid distance'
+        errors.targetDistanceKm = distanceValidation.error || 'Invalid distance'
       }
     }
 
-    const timeframeValidation = validateTimeframe(data.timeframe_days)
+    const timeframeValidation = validateTimeframe(data.timeframeDays as string)
     if (!timeframeValidation.isValid) {
-      errors.timeframe_days = timeframeValidation.error || 'Invalid timeframe'
+      errors.timeframeDays = timeframeValidation.error || 'Invalid timeframe'
     }
 
     setValidationErrors(errors)
@@ -165,34 +166,41 @@ export default function GoalForm({
       return
     }
 
-    // Transform and parse the data to match backend field names and types
-    const transformedData = {
+    // Parse numeric values but keep field names in camelCase to match backend
+    const parsedData = {
       category: data.category,
-      dietId: data.diet_id ? parseInt(data.diet_id) : null,
-      challengeId: data.challenge_id ? parseInt(data.challenge_id) : null,
-      primaryFocus: data.primaryFocus || null,
-      targetCaloricIntake: data.target_caloric_intake ? parseInt(data.target_caloric_intake) : null,
-      targetCaloricDeficit: data.target_caloric_deficit
-        ? parseInt(data.target_caloric_deficit)
-        : null,
-      targetReps: data.target_reps ? parseInt(data.target_reps) : null,
-      targetDistanceKm: data.target_distance_km ? parseFloat(data.target_distance_km) : null,
-      timeframeDays: data.timeframe_days ? parseInt(data.timeframe_days) : null,
+      dietId: data.dietId ? Number.parseInt(data.dietId.toString()) : undefined,
+      challengeId: data.challengeId ? Number.parseInt(data.challengeId.toString()) : undefined,
+      primaryFocus: data.primaryFocus,
+      targetCaloricIntake: data.targetCaloricIntake
+        ? Number.parseInt(data.targetCaloricIntake.toString())
+        : undefined,
+      targetCaloricDeficit: data.targetCaloricDeficit
+        ? Number.parseInt(data.targetCaloricDeficit.toString())
+        : undefined,
+      targetReps: data.targetReps ? Number.parseInt(data.targetReps.toString()) : undefined,
+      targetDistanceKm: data.targetDistanceKm
+        ? Number.parseFloat(data.targetDistanceKm.toString())
+        : undefined,
+      timeframeDays: data.timeframeDays
+        ? Number.parseInt(data.timeframeDays.toString())
+        : undefined,
     }
-    console.log('Transformed Data:', transformedData)
 
-    // Remove any null values to prevent sending them
-    const cleanedData = Object.fromEntries(
-      Object.entries(transformedData).filter(([_, value]) => value !== null)
-    )
-    console.log('Cleaned Data (Being Sent to Backend):', cleanedData)
+    console.log('Parsed Data (Being Sent to Backend):', parsedData)
 
     if (goal.id) {
-      console.log(`Updating Goal ${goal.id} with:`, cleanedData)
-      put(`/goals/${goal.id}`, cleanedData)
+      console.log(`Updating Goal ${goal.id} with:`, parsedData)
+      put(`/goals/${goal.id}`, {
+        data: parsedData,
+        onSuccess: () => (window.location.href = '/goals'),
+      })
     } else {
-      console.log('Creating New Goal with:', cleanedData)
-      post('/goals', cleanedData)
+      console.log('Creating New Goal with:', parsedData)
+      post('/goals', {
+        ...parsedData,
+        onSuccess: () => (window.location.href = '/goals'),
+      })
     }
   }
 
@@ -212,36 +220,105 @@ export default function GoalForm({
 
     return (
       <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
-        <AlertCircle className="h-4 w-4" />
+        <MdErrorOutline className="h-4 w-4" />
         {errorMessage}
       </p>
     )
   }
 
-  // Common input styles
-  const inputStyles =
-    'block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 py-4 px-3 text-base'
-  const selectStyles =
-    'block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 py-4 px-3 pr-10 text-base'
+  // Styled input components
+  const InputField = ({
+    label,
+    name,
+    value,
+    onChange,
+    placeholder = 'optional',
+    type = 'text',
+    unit = null,
+    step = null,
+  }: {
+    label: string
+    name: string
+    value: string
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => void
+    placeholder?: string
+    type?: string
+    unit?: string | null
+    step?: string | null
+  }) => (
+    <div className="mb-4">
+      <label className="block text-gray-700 text-sm font-medium mb-2">{label}</label>
+      <div className="relative">
+        <input
+          type={type}
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder}
+          step={step ?? undefined}
+          className="w-full bg-gray-100 rounded-lg px-3 py-2"
+        />
+        {unit && (
+          <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+            <span className="text-gray-500 text-sm">{unit}</span>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+
+  const SelectField = ({
+    label,
+    name,
+    value,
+    onChange,
+    options,
+    placeholder = 'Select an option',
+  }: {
+    label: string
+    name: string
+    value: string
+    onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void
+    options: Array<{ value: string; label: string }>
+    placeholder?: string
+  }) => (
+    <div className="mb-4">
+      <label className="block text-gray-700 text-sm font-medium mb-2">{label}</label>
+      <div className="relative">
+        <select
+          value={value}
+          onChange={onChange}
+          className="w-full bg-gray-100 rounded-lg px-3 py-2"
+        >
+          <option value="">{placeholder}</option>
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500"></div>
+      </div>
+    </div>
+  )
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 w-full max-w-2xl">
+    <form onSubmit={handleSubmit} className="w-full max-w-2xl bg-white rounded-lg">
       {/* Tabbed Navigation */}
-      <div className="border-b border-gray-200">
+      <div className="border-b border-gray-200 mb-6">
         <nav className="flex -mb-px" aria-label="Tabs">
           <button
             type="button"
             onClick={() => setActiveTab('diet')}
-            className={`w-1/2 py-4 px-1 text-center border-b-2 font-medium text-sm ${
+            className={`w-1/2 py-3 px-1 text-center border-b-2 font-medium text-sm ${
               activeTab === 'diet'
-                ? 'border-blue-500 text-blue-600'
+                ? 'border-gray-800 text-gray-800'
                 : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
             } transition-colors`}
             aria-current={activeTab === 'diet' ? 'page' : undefined}
           >
             <div className="flex items-center justify-center gap-2">
-              <Utensils
-                className={`h-5 w-5 ${activeTab === 'diet' ? 'text-blue-500' : 'text-gray-400'}`}
+              <MdRestaurant
+                className={`h-5 w-5 ${activeTab === 'diet' ? 'text-gray-800' : 'text-gray-400'}`}
               />
               <span>Diet Plan</span>
             </div>
@@ -249,16 +326,16 @@ export default function GoalForm({
           <button
             type="button"
             onClick={() => setActiveTab('challenge')}
-            className={`w-1/2 py-4 px-1 text-center border-b-2 font-medium text-sm ${
+            className={`w-1/2 py-3 px-1 text-center border-b-2 font-medium text-sm ${
               activeTab === 'challenge'
-                ? 'border-blue-500 text-blue-600'
+                ? 'border-gray-800 text-gray-800'
                 : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
             } transition-colors`}
             aria-current={activeTab === 'challenge' ? 'page' : undefined}
           >
             <div className="flex items-center justify-center gap-2">
-              <Dumbbell
-                className={`h-5 w-5 ${activeTab === 'challenge' ? 'text-blue-500' : 'text-gray-400'}`}
+              <BiDumbbell
+                className={`h-5 w-5 ${activeTab === 'challenge' ? 'text-gray-800' : 'text-gray-400'}`}
               />
               <span>Challenge</span>
             </div>
@@ -266,273 +343,152 @@ export default function GoalForm({
         </nav>
       </div>
 
-      <div className="pt-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Diet Tab Content */}
-          {activeTab === 'diet' && (
-            <>
-              {/* Diet Selection */}
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
-                  <Utensils className="h-4 w-4 text-gray-500" />
-                  Diet Plan
-                </label>
-                <div className="relative">
-                  <select
-                    value={data.diet_id}
-                    onChange={(e) => setData('diet_id', e.target.value)}
-                    className={selectStyles}
-                  >
-                    <option value="">Select a diet plan</option>
-                    {DIET_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                  <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                    <svg
-                      className="h-4 w-4 fill-current"
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 20 20"
-                    >
-                      <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                    </svg>
-                  </div>
-                </div>
-                {showError('diet_id')}
-              </div>
+      <div className="px-4">
+        {/* Diet Tab Content */}
+        {activeTab === 'diet' && (
+          <div className="space-y-4">
+            <SelectField
+              label="Diet Plan"
+              name="dietId"
+              value={data.dietId as string}
+              onChange={(e) => setData('dietId', e.target.value)}
+              options={DIET_OPTIONS}
+              placeholder="Select a diet plan"
+            />
+            {showError('dietId')}
 
-              {/* Primary Focus for Diet */}
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
-                  <Target className="h-4 w-4 text-gray-500" />
-                  Primary Focus
-                </label>
-                <div className="relative">
-                  <select
-                    value={data.primaryFocus}
-                    onChange={(e) => setData('primaryFocus', e.target.value)}
-                    className={selectStyles}
-                  >
-                    <option value="">Select primary focus</option>
-                    {getFocusOptions().map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                  <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                    <svg
-                      className="h-4 w-4 fill-current"
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 20 20"
-                    >
-                      <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                    </svg>
-                  </div>
-                </div>
-                {showError('primaryFocus')}
-              </div>
+            <SelectField
+              label="Primary Focus"
+              name="primaryFocus"
+              value={data.primaryFocus as string}
+              onChange={(e) => setData('primaryFocus', e.target.value)}
+              options={getFocusOptions()}
+              placeholder="Select primary focus"
+            />
+            {showError('primaryFocus')}
 
-              {/* Diet-specific fields */}
+            <InputField
+              label="Target Caloric Intake"
+              name="targetCaloricIntake"
+              value={data.targetCaloricIntake as string}
+              onChange={(e) => setData('targetCaloricIntake', e.target.value)}
+              placeholder="Enter target calories"
+              type="number"
+              unit="kcal"
+            />
+            {showError('targetCaloricIntake')}
+          </div>
+        )}
+
+        {/* Challenge Tab Content */}
+        {activeTab === 'challenge' && (
+          <div className="space-y-4">
+            <SelectField
+              label="Challenge"
+              name="challengeId"
+              value={data.challengeId as string}
+              onChange={(e) => setData('challengeId', e.target.value)}
+              options={CHALLENGE_OPTIONS}
+              placeholder="Select a challenge"
+            />
+            {showError('challengeId')}
+
+            <SelectField
+              label="Primary Focus"
+              name="primaryFocus"
+              value={data.primaryFocus as string}
+              onChange={(e) => setData('primaryFocus', e.target.value)}
+              options={getFocusOptions()}
+              placeholder="Select primary focus"
+            />
+            {showError('primaryFocus')}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Target Caloric Intake
-                </label>
-                <div className="mt-1 relative rounded-md shadow-sm">
-                  <input
-                    type="number"
-                    value={data.target_caloric_intake}
-                    onChange={(e) => setData('target_caloric_intake', e.target.value)}
-                    className={inputStyles + ' pr-12'}
-                    placeholder="2000"
-                  />
-                  <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                    <span className="text-gray-500 sm:text-sm">kcal</span>
-                  </div>
-                </div>
-                {showError('target_caloric_intake')}
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Target Caloric Deficit
-                </label>
-                <div className="mt-1 relative rounded-md shadow-sm">
-                  <input
-                    type="number"
-                    value={data.target_caloric_deficit}
-                    onChange={(e) => setData('target_caloric_deficit', e.target.value)}
-                    className={inputStyles + ' pr-12'}
-                    placeholder="500"
-                  />
-                  <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                    <span className="text-gray-500 sm:text-sm">kcal</span>
-                  </div>
-                </div>
-                {showError('target_caloric_deficit')}
-              </div>
-            </>
-          )}
-
-          {/* Challenge Tab Content */}
-          {activeTab === 'challenge' && (
-            <>
-              {/* Challenge Selection */}
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
-                  <Dumbbell className="h-4 w-4 text-gray-500" />
-                  Challenge
-                </label>
-                <div className="relative">
-                  <select
-                    value={data.challenge_id}
-                    onChange={(e) => setData('challenge_id', e.target.value)}
-                    className={selectStyles}
-                  >
-                    <option value="">Select a challenge</option>
-                    {CHALLENGE_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                  <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                    <svg
-                      className="h-4 w-4 fill-current"
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 20 20"
-                    >
-                      <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                    </svg>
-                  </div>
-                </div>
-                {showError('challenge_id')}
-              </div>
-
-              {/* Primary Focus for Challenge */}
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
-                  <Target className="h-4 w-4 text-gray-500" />
-                  Primary Focus
-                </label>
-                <div className="relative">
-                  <select
-                    value={data.primaryFocus}
-                    onChange={(e) => setData('primaryFocus', e.target.value)}
-                    className={selectStyles}
-                  >
-                    <option value="">Select primary focus</option>
-                    {getFocusOptions().map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                  <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                    <svg
-                      className="h-4 w-4 fill-current"
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 20 20"
-                    >
-                      <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                    </svg>
-                  </div>
-                </div>
-                {showError('primaryFocus')}
-              </div>
-
-              {/* Challenge-specific fields */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Target Repetitions
-                </label>
-                <input
+                <InputField
+                  label="Target Repetitions"
+                  name="targetReps"
+                  value={data.targetReps as string}
+                  onChange={(e) => setData('targetReps', e.target.value)}
+                  placeholder="Enter target reps"
                   type="number"
-                  value={data.target_reps}
-                  onChange={(e) => setData('target_reps', e.target.value)}
-                  className={inputStyles}
-                  placeholder="100"
                 />
-                {showError('target_reps')}
+                {showError('targetReps')}
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Target Distance
-                </label>
-                <div className="mt-1 relative rounded-md shadow-sm">
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={data.target_distance_km}
-                    onChange={(e) => setData('target_distance_km', e.target.value)}
-                    className={inputStyles + ' pr-10'}
-                    placeholder="5.0"
-                  />
-                  <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                    <span className="text-gray-500 sm:text-sm">km</span>
-                  </div>
-                </div>
-                {showError('target_distance_km')}
-              </div>
-            </>
-          )}
-
-          {/* Timeframe - Always visible in both tabs */}
-          <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
-              <Calendar className="h-4 w-4 text-gray-500" />
-              Timeframe
-            </label>
-            <div className="mt-1 relative rounded-md shadow-sm">
-              <input
-                type="number"
-                value={data.timeframe_days}
-                onChange={(e) => setData('timeframe_days', e.target.value)}
-                className={inputStyles + ' pr-12'}
-                placeholder="30"
-              />
-              <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                <span className="text-gray-500 sm:text-sm">days</span>
+                <InputField
+                  label="Target Distance (Km)"
+                  name="targetDistanceKm"
+                  value={data.targetDistanceKm as string}
+                  onChange={(e) => setData('targetDistanceKm', e.target.value)}
+                  placeholder="Enter distance"
+                  type="number"
+                  step="0.1"
+                  unit="km"
+                />
+                {showError('targetDistanceKm')}
               </div>
             </div>
-            {showError('timeframe_days')}
-          </div>
-        </div>
-      </div>
 
-      <div className="pt-4">
-        <button
-          type="submit"
-          disabled={processing}
-          className="w-full md:w-auto bg-blue-600 text-white px-6 py-3 rounded-md hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 flex items-center justify-center gap-2 font-medium"
-        >
-          {processing ? (
-            <svg
-              className="animate-spin h-5 w-5 text-white"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-              ></circle>
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              ></path>
-            </svg>
-          ) : null}
-          {goal.id ? 'Update Goal' : 'Create Goal'}
-        </button>
+            <InputField
+              label="Target Caloric Deficit (g)"
+              name="targetCaloricDeficit"
+              value={data.targetCaloricDeficit as string}
+              onChange={(e) => setData('targetCaloricDeficit', e.target.value)}
+              placeholder="Enter caloric deficit"
+              type="number"
+              unit="kcal"
+            />
+            {showError('targetCaloricDeficit')}
+          </div>
+        )}
+
+        {/* Timeframe - Always visible in both tabs */}
+        <div className="mt-6 mb-8">
+          <InputField
+            label="Timeframe (Days)"
+            name="timeframeDays"
+            value={data.timeframeDays as string}
+            onChange={(e) => setData('timeframeDays', e.target.value)}
+            placeholder="Enter days"
+            type="number"
+            unit="days"
+          />
+          {showError('timeframeDays')}
+        </div>
+
+        <div className="py-4 border-t border-gray-100">
+          <button
+            type="submit"
+            disabled={processing}
+            className="w-full bg-gray-800 text-white w-fit px-6 py-2 rounded-lg hover:bg-gray-900 rounded transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 flex items-center justify-center gap-2 font-medium"
+          >
+            {processing ? (
+              <svg
+                className="animate-spin h-5 w-5 text-white"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                ></circle>
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
+              </svg>
+            ) : null}
+            {goal.id ? 'Update Goal' : 'Create Goal'}
+          </button>
+        </div>
       </div>
     </form>
   )

@@ -1,42 +1,59 @@
 'use client'
 
 import { useState } from 'react'
-import { Link } from '@inertiajs/react'
+import { Link, router } from '@inertiajs/react'
 import type { PageProps } from '@inertiajs/inertia'
 import type { Challenge } from '~/utils/types'
 import AuthLayout from '~/layouts/auth'
 import {
-  Trophy,
-  Plus,
-  Calendar,
-  Clock,
-  Target,
-  Dumbbell,
-  Eye,
-  Edit,
-  Search,
-  Info,
-  ArrowUpDown,
-} from 'lucide-react'
+  MdEmojiEvents as TrophyIcon,
+  MdAdd as PlusIcon,
+  MdSearch as SearchIcon,
+  MdFilterList as FilterIcon,
+  MdChevronLeft as ChevronLeftIcon,
+  MdChevronRight as ChevronRightIcon,
+  MdMoreVert as MoreVertIcon,
+  MdVisibility as EyeIcon,
+  MdEdit as EditIcon,
+  MdDelete as DeleteIcon,
+  MdViewList as ListView,
+  MdGridView as GridView,
+} from 'react-icons/md'
 import { Button } from '~/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '~/components/ui/card'
-import { Badge } from '~/components/ui/badge'
 import { Input } from '~/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger } from '~/components/ui/select'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs'
-import { Progress } from '~/components/ui/progress'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '~/components/ui/select'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '~/components/ui/dropdown-menu'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '~/components/ui/alert-dialog'
 
 interface IndexPageProps extends PageProps {
   challenges: {
     data: Challenge[]
-    meta: any
+    meta: {
+      current_page: number
+      last_page: number
+      per_page: number
+      total: number
+    }
   }
 }
 
@@ -44,6 +61,13 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
   const [searchTerm, setSearchTerm] = useState('')
   const [filterBy, setFilterBy] = useState('all')
   const [sortBy, setSortBy] = useState('date')
+  const [currentPage, setCurrentPage] = useState(challenges.meta.current_page || 1)
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list')
+  const totalPages = challenges.meta.last_page || 1
+
+  // Delete confirmation dialog state
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [challengeToDelete, setChallengeToDelete] = useState<Challenge | null>(null)
 
   // Get current date for comparison
   const currentDate = new Date()
@@ -78,7 +102,6 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
   const filteredChallenges = enhancedChallenges.filter((challenge) => {
     const matchesSearch =
       challenge.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      false ||
       challenge.details?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       false
 
@@ -94,24 +117,36 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
         new Date(`${a.scheduledDay} ${a.scheduledTime}`).getTime()
       )
     } else if (sortBy === 'name') {
-      return a.name.localeCompare(b.name)
+      return (a.name ?? '').localeCompare(b.name ?? '')
     } else if (sortBy === 'duration') {
-      return b.duration - a.duration
+      return (b.duration ?? 0) - (a.duration ?? 0)
     }
     return 0
   })
 
-  // Get status badge color
+  // Pagination logic
+  const itemsPerPage = challenges.meta.per_page || 9
+  const paginatedChallenges = sortedChallenges.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  )
+
+  const handlePageChange = (page: number) => {
+    if (page < 1 || page > totalPages) return
+    setCurrentPage(page)
+  }
+
+  // Get status color
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'upcoming':
-        return 'bg-blue-100 text-blue-800'
+        return '#90CAF9' // light blue
       case 'in-progress':
-        return 'bg-amber-100 text-amber-800'
+        return '#FFE082' // light amber
       case 'completed':
-        return 'bg-green-100 text-green-800'
+        return '#A5D6A7' // light green
       default:
-        return 'bg-gray-100 text-gray-800'
+        return '#E0E0E0' // light gray
     }
   }
 
@@ -129,177 +164,339 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
     }
   }
 
+  // Open delete confirmation dialog
+  const confirmDelete = (challenge: Challenge) => {
+    setChallengeToDelete(challenge)
+    setDeleteDialogOpen(true)
+  }
+
+  // Handle delete challenge
+  const handleDeleteChallenge = () => {
+    if (!challengeToDelete) return
+
+    // Use Inertia router to call the destroy endpoint
+    router.delete(`/challenges/${challengeToDelete.id}`, {
+      onSuccess: () => {
+        // Reset state after successful deletion
+        setDeleteDialogOpen(false)
+        setChallengeToDelete(null)
+
+        // Check if we need to adjust current page after deletion
+        const remainingItems = filteredChallenges.length - 1
+        const maxPage = Math.max(1, Math.ceil(remainingItems / itemsPerPage))
+        if (currentPage > maxPage && currentPage > 1) {
+          setCurrentPage(maxPage)
+        }
+      },
+      onError: (errors) => {
+        console.error('Failed to delete challenge:', errors)
+        setDeleteDialogOpen(false)
+        setChallengeToDelete(null)
+      },
+    })
+  }
+
   return (
     <AuthLayout>
-      <div className="max-w-6xl mx-auto p-6 space-y-8">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="max-w-6xl mx-auto md:p-6 space-y-6">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b">
           <div>
-            <h1 className="text-3xl font-bold flex items-center gap-2">
-              <Trophy className="h-8 w-8 text-amber-500" />
-              Fitness Challenges
+            <h1 className="text-2xl font-semibold flex items-center gap-2">
+              <TrophyIcon className="h-6 w-6 text-amber-500" />
+              Challenges
             </h1>
-            <p className="text-gray-600 mt-1">
-              Setting specific fitness challenges helps you stay motivated and track your progress
-              over time.
-            </p>
+            <p className="text-sm text-gray-500 mt-1">Track your fitness goals and progress</p>
           </div>
-          <a href="/challenges/create">
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white self-start md:self-auto">
-              <Plus className="mr-2 h-4 w-4" />
-              Create Challenge
-            </Button>
-          </a>
         </div>
 
-        <Tabs defaultValue="all" className="w-full">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-            <TabsList className="bg-gray-100">
-              <TabsTrigger value="all" onClick={() => setFilterBy('all')}>
-                All
-              </TabsTrigger>
-              <TabsTrigger value="upcoming" onClick={() => setFilterBy('upcoming')}>
-                Upcoming
-              </TabsTrigger>
-              <TabsTrigger value="in-progress" onClick={() => setFilterBy('in-progress')}>
-                In Progress
-              </TabsTrigger>
-              <TabsTrigger value="completed" onClick={() => setFilterBy('completed')}>
-                Completed
-              </TabsTrigger>
-            </TabsList>
-
-            <div className="flex gap-2 w-full sm:w-auto">
-              <div className="relative flex-1 sm:w-64">
-                <Input
-                  placeholder="Search challenges..."
-                  className="pl-10"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-              </div>
-              <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-[180px]">
-                  <div className="flex items-center">
-                    <ArrowUpDown className="mr-2 h-3.5 w-3.5" />
-                    <span>Sort by</span>
-                  </div>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="date">Date</SelectItem>
-                  <SelectItem value="name">Name</SelectItem>
-                  <SelectItem value="duration">Duration</SelectItem>
-                </SelectContent>
-              </Select>
+        {/* Search and Filter */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div className="flex col justisfy-between items center">
+            <div className="relative flex-1 max-w-md">
+              <SearchIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Input
+                placeholder="Search challenges..."
+                className="pl-10 border-gray-200 rounded-full"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
             </div>
+            <a href="/challenges/create" className="no-underline">
+              <Button className="bg-black hover:bg-gray-800 text-white self-start md:self-auto rounded-full">
+                <PlusIcon className="mr-2 h-5 w-5" />
+                Create
+              </Button>
+            </a>
           </div>
 
-          <TabsContent value="all" className="mt-0">
-            {renderChallenges()}
-          </TabsContent>
-          <TabsContent value="upcoming" className="mt-0">
-            {renderChallenges()}
-          </TabsContent>
-          <TabsContent value="in-progress" className="mt-0">
-            {renderChallenges()}
-          </TabsContent>
-          <TabsContent value="completed" className="mt-0">
-            {renderChallenges()}
-          </TabsContent>
-        </Tabs>
-      </div>
-    </AuthLayout>
-  )
+          <div className="flex gap-2 w-full sm:w-auto">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" className="border-gray-200 rounded-full">
+                  <FilterIcon className="h-5 w-5 mr-2" />
+                  {filterBy === 'all' ? 'All' : getStatusLabel(filterBy)}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => setFilterBy('all')}>All</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setFilterBy('upcoming')}>
+                  Upcoming
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setFilterBy('in-progress')}>
+                  In Progress
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setFilterBy('completed')}>
+                  Completed
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
 
-  function renderChallenges() {
-    if (sortedChallenges.length === 0) {
-      return (
-        <div className="text-center py-12 px-4">
-          <div className="bg-gray-100 inline-flex rounded-full p-4 mb-4">
-            <Trophy className="h-8 w-8 text-gray-400" />
-          </div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No challenges found</h3>
-          <p className="text-gray-500 max-w-md mx-auto mb-6">
-            {searchTerm || filterBy !== 'all'
-              ? "Try adjusting your search or filter settings to find what you're looking for."
-              : "You haven't created any fitness challenges yet. Create your first challenge to start tracking your fitness goals."}
-          </p>
-          {!searchTerm && filterBy === 'all' && (
-            <Button asChild className="bg-blue-600 hover:bg-blue-700 text-white">
-              <Link href="/challenges/create">
-                <Plus className="mr-2 h-4 w-4" />
-                Create Your First Challenge
-              </Link>
-            </Button>
-          )}
-        </div>
-      )
-    }
+            <Select value={sortBy} onValueChange={setSortBy}>
+              <SelectTrigger className="w-[140px] border-gray-200 rounded-full">
+                <SelectValue placeholder="Sort by" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="date">Date</SelectItem>
+                <SelectItem value="name">Name</SelectItem>
+                <SelectItem value="duration">Duration</SelectItem>
+              </SelectContent>
+            </Select>
 
-    return (
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {sortedChallenges.map((challenge) => (
-          <Card key={challenge.id} className="overflow-hidden transition-all hover:shadow-md">
-            <CardHeader className="pb-2">
-              <div className="flex justify-between items-start">
-                <CardTitle className="text-xl">{challenge.name}</CardTitle>
-                <Badge className={getStatusColor(challenge.status)}>
-                  {getStatusLabel(challenge.status)}
-                </Badge>
-              </div>
-              <CardDescription className="line-clamp-2">{challenge.details}</CardDescription>
-            </CardHeader>
-            <CardContent className="pb-2">
-              <div className="grid grid-cols-2 gap-y-2 text-sm mb-4">
-                <div className="flex items-center gap-1.5">
-                  <Dumbbell className="h-4 w-4 text-gray-500" />
-                  <span>{challenge.preferredExercise}</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Target className="h-4 w-4 text-gray-500" />
-                  <span>{challenge.bodyPart}</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Clock className="h-4 w-4 text-gray-500" />
-                  <span>{challenge.duration} mins</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Calendar className="h-4 w-4 text-gray-500" />
-                  <span>{challenge.scheduledDay}</span>
-                </div>
-              </div>
-
-              {challenge.status !== 'upcoming' && (
-                <div className="space-y-1 mb-2">
-                  <div className="flex justify-between text-xs">
-                    <span>Progress</span>
-                    <span>{challenge.progress}%</span>
-                  </div>
-                  <Progress value={challenge.progress} className="h-2" />
-                </div>
-              )}
-            </CardContent>
-            <CardFooter className="flex justify-between pt-2 pb-4">
-              <Button variant="outline" size="sm" asChild>
-                <Link href={`/challenges/${challenge.id}`}>
-                  <Eye className="h-3.5 w-3.5 mr-1" />
-                  View
-                </Link>
+            <div className="flex border border-gray-200 rounded-full">
+              <Button
+                variant="ghost"
+                size="icon"
+                className={`rounded-l-full ${viewMode === 'list' ? 'bg-gray-100' : ''}`}
+                onClick={() => setViewMode('list')}
+              >
+                <ListView className="h-5 w-5" />
               </Button>
               <Button
-                variant="outline"
-                size="sm"
-                asChild
-                className="text-amber-600 border-amber-200 hover:bg-amber-50"
+                variant="ghost"
+                size="icon"
+                className={`rounded-r-full ${viewMode === 'grid' ? 'bg-gray-100' : ''}`}
+                onClick={() => setViewMode('grid')}
               >
-                <Link href={`/challenges/${challenge.id}/edit`}>
-                  <Edit className="h-3.5 w-3.5 mr-1" />
-                  Edit
+                <GridView className="h-5 w-5" />
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Challenge List */}
+        {paginatedChallenges.length === 0 ? (
+          <div className="text-center py-12 px-4 bg-gray-50 rounded-lg">
+            <div className="bg-white inline-flex rounded-full p-4 mb-4 shadow-sm">
+              <TrophyIcon className="h-8 w-8 text-gray-300" />
+            </div>
+            <h3 className="text-lg font-medium text-gray-900 mb-2">No challenges found</h3>
+            <p className="text-gray-500 max-w-md mx-auto mb-6">
+              {searchTerm || filterBy !== 'all'
+                ? "Try adjusting your search or filter settings to find what you're looking for."
+                : "You haven't created any fitness challenges yet. Create your first challenge to start tracking your fitness goals."}
+            </p>
+            {!searchTerm && filterBy === 'all' && (
+              <Button asChild className="bg-black hover:bg-gray-800 text-white rounded-full">
+                <Link href="/challenges/create">
+                  <PlusIcon className="mr-2 h-5 w-5" />
+                  Create Your First Challenge
                 </Link>
               </Button>
-            </CardFooter>
-          </Card>
-        ))}
+            )}
+          </div>
+        ) : viewMode === 'list' ? (
+          <div className="bg-white rounded-lg h-screen overflow-hidden">
+            <div className="divide-y">
+              {paginatedChallenges.map((challenge) => (
+                <div key={challenge.id} className="flex items-center py-2 px-4 hover:bg-gray-50">
+                  <div
+                    className="w-4 h-4 rounded-full mr-4 flex-shrink-0"
+                    style={{ backgroundColor: getStatusColor(challenge.status) }}
+                  />
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-base font-medium text-gray-900 truncate">
+                      {challenge.name}
+                    </h3>
+                    <p className="text-sm text-gray-500 truncate">
+                      {challenge.preferredExercise} • {challenge.duration} mins •{' '}
+                      {challenge.scheduledDay}
+                    </p>
+                  </div>
+                  <div className="text-lg font-semibold mr-4">{challenge.progress}%</div>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                        <MoreVertIcon className="h-5 w-5" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem asChild>
+                        <Link href={`/challenges/${challenge.id}`} className="flex items-center">
+                          <EyeIcon className="h-4 w-4 mr-2" />
+                          View
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link
+                          href={`/challenges/${challenge.id}/edit`}
+                          className="flex items-center"
+                        >
+                          <EditIcon className="h-4 w-4 mr-2" />
+                          Edit
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        className="flex items-center text-red-600"
+                        onSelect={(e) => {
+                          e.preventDefault()
+                          confirmDelete(challenge)
+                        }}
+                      >
+                        <DeleteIcon className="h-4 w-4 mr-2" />
+                        Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {paginatedChallenges.map((challenge) => (
+              <div
+                key={challenge.id}
+                className="bg-white rounded-lg p-5 shadow-sm hover:shadow-md transition-all"
+              >
+                <div className="flex items-start">
+                  <div
+                    className="w-4 h-4 rounded-full mr-3 mt-1.5"
+                    style={{ backgroundColor: getStatusColor(challenge.status) }}
+                  />
+                  <div className="flex-1">
+                    <h3 className="text-xl font-medium mb-1">{challenge.name}</h3>
+                    <p className="text-gray-500 text-sm">
+                      {challenge.preferredExercise} • {challenge.duration} mins
+                    </p>
+                  </div>
+                  <div className="text-lg font-semibold">{challenge.progress}%</div>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0 ml-2">
+                        <MoreVertIcon className="h-5 w-5" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem asChild>
+                        <Link href={`/challenges/${challenge.id}`} className="flex items-center">
+                          <EyeIcon className="h-4 w-4 mr-2" />
+                          View
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link
+                          href={`/challenges/${challenge.id}/edit`}
+                          className="flex items-center"
+                        >
+                          <EditIcon className="h-4 w-4 mr-2" />
+                          Edit
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        className="flex items-center text-red-600"
+                        onSelect={(e) => {
+                          e.preventDefault()
+                          confirmDelete(challenge)
+                        }}
+                      >
+                        <DeleteIcon className="h-4 w-4 mr-2" />
+                        Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+                <p className="text-sm text-gray-500 mt-4">
+                  {challenge.status === 'completed'
+                    ? 'Completed'
+                    : challenge.status === 'in-progress'
+                      ? `In progress - ${challenge.scheduledDay}`
+                      : `Scheduled for ${challenge.scheduledDay}`}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Pagination */}
+        {filteredChallenges.length > itemsPerPage && (
+          <div className="flex justify-center items-center gap-2 pt-4">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+              className="rounded-full border-gray-200"
+            >
+              <ChevronLeftIcon className="h-5 w-5" />
+            </Button>
+
+            <div className="flex items-center gap-1">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                <Button
+                  key={page}
+                  variant={currentPage === page ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => handlePageChange(page)}
+                  className={`rounded-full min-w-[2.5rem] ${
+                    currentPage === page
+                      ? 'bg-black hover:bg-gray-800 text-white'
+                      : 'border-gray-200'
+                  }`}
+                >
+                  {page}
+                </Button>
+              ))}
+            </div>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              className="rounded-full border-gray-200"
+            >
+              <ChevronRightIcon className="h-5 w-5" />
+            </Button>
+
+            <span className="text-sm text-gray-500 ml-2">
+              Page {currentPage} of {totalPages}
+            </span>
+          </div>
+        )}
       </div>
-    )
-  }
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure you want to delete this challenge?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the challenge "
+              {challengeToDelete?.name}" and remove it from your list.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-600 hover:bg-red-700 text-white"
+              onClick={handleDeleteChallenge}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </AuthLayout>
+  )
 }

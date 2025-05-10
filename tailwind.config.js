@@ -29,6 +29,7 @@ export default {
           DEFAULT: 'hsl(var(--primary))',
           foreground: 'hsl(var(--primary-foreground))',
         },
+        brand:'#95E792',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

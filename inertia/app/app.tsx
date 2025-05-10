@@ -19,7 +19,7 @@ const loadPage = (pageName: string) => {
 }
 
 createInertiaApp({
-  progress: { color: '#5468FF' },
+  progress: { color: '#95E792' },
 
   title: (title) => `${title} - ${appName}`,
 

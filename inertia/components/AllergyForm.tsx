@@ -59,7 +59,7 @@ export default function AllergyForm({ allergy }: Props) {
       <select
         value={data.foodAllergiesIntolerances[0] || ''}
         onChange={(e) => setData('foodAllergiesIntolerances', [e.target.value])}
-        className="w-full border rounded p-2"
+        className="w-full bg-gray-100 rounded-lg px-3 py-2"
       >
         <option value="">-- Choose an allergy --</option>
         {allergyOptions.map((type) => (
@@ -74,7 +74,7 @@ export default function AllergyForm({ allergy }: Props) {
       <button
         type="submit"
         disabled={processing}
-        className="bg-blue-500 text-white px-4 py-2 rounded"
+        className="w-full bg-gray-100 rounded-lg px-3 py-2"
       >
         {allergy ? 'Update Allergy' : 'Add Allergy'}
       </button>

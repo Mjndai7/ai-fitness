@@ -46,7 +46,7 @@ const ShowDiet: React.FC = () => {
           {/* Nutritional Information */}
           <div className="p-6 bg-gray-50 border-b border-gray-200">
             <h2 className="text-lg font-medium text-gray-800 mb-4">Nutritional Information</h2>
-            <div className="grid grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               <div className="bg-white p-4 rounded-lg border border-gray-200 text-center">
                 <div className="text-sm text-gray-500 mb-1">Calories</div>
                 <div className="text-2xl font-bold text-gray-800">{diet.calories}</div>

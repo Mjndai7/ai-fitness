@@ -141,22 +141,24 @@ router
       .prefix('plans');
 
     // Meal Logs
-router
-  .group(() => {
-    router.get('meal-plan', '#controllers/meal_logs_controller.getMealPlan').as('meal_logs.meal_plan');
-    router.get('nutrition-facts', '#controllers/meal_logs_controller.getNutritionFacts').as('meal_logs.nutrition_facts');
-    router.get('compare', '#controllers/meal_logs_controller.compareMealLogsWithDietPlan').as('meal_logs.compare'); // <--- Add compare if not already
-    router.get('create', '#controllers/meal_logs_controller.create').as('meal_logs.create');
-    router.get('', '#controllers/meal_logs_controller.index').as('meal_logs.index');
-    router.post('', '#controllers/meal_logs_controller.store').as('meal_logs.store');
-
-    // Dynamic routes come last
-    router.get(':id', '#controllers/meal_logs_controller.show').as('meal_logs.show');
-    router.get(':id/edit', '#controllers/meal_logs_controller.edit').as('meal_logs.edit');
-    router.patch(':id', '#controllers/meal_logs_controller.update').as('meal_logs.update');
-    router.delete(':id', '#controllers/meal_logs_controller.destroy').as('meal_logs.destroy');
-  })
-  .prefix('meal-logs');
+    router
+    .group(() => {
+      router.get('meal-plan/:id', '#controllers/meal_logs_controller.getMealPlan').as('meal_logs.meal_plan');
+      router.get('nutrition-facts', '#controllers/meal_logs_controller.getNutritionFacts').as('meal_logs.nutrition_facts');
+      router.get('compare/:id', '#controllers/meal_logs_controller.compareMealLogsWithDietPlan').as('meal_logs.compare');
+  
+      router.get('create', '#controllers/meal_logs_controller.create').as('meal_logs.create');
+      router.get('', '#controllers/meal_logs_controller.index').as('meal_logs.index');
+      router.post('', '#controllers/meal_logs_controller.store').as('meal_logs.store');
+  
+      // Dynamic routes come last
+      router.get(':id', '#controllers/meal_logs_controller.show').as('meal_logs.show');
+      router.get(':id/edit', '#controllers/meal_logs_controller.edit').as('meal_logs.edit');
+      router.patch(':id', '#controllers/meal_logs_controller.update').as('meal_logs.update');
+      router.delete(':id', '#controllers/meal_logs_controller.destroy').as('meal_logs.destroy');
+    })
+    .prefix('meal-logs');
+  
 
 
     // Exercise Logs
@@ -185,6 +187,7 @@ router
     router.on('diet').renderInertia('diet').as('diet');
     router.on('exercise').renderInertia('exercise').as('exercise');
     router.on('dashboard').renderInertia('dashboard').as('dashboard');
+    router.on ('features').renderInertia('features').as('features');  
 
     router.post('logout', '#controllers/auth_controller.logout').as('logout');
   })

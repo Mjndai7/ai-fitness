@@ -33,30 +33,20 @@ export default function ChallengeShow({ challenge }: ShowPageProps) {
 
   return (
     <AuthLayout>
-      <div className="max-w-4xl mx-auto p-6 space-y-6">
-        <div className="flex items-center justify-between">
-          <Button asChild variant="outline">
-            <Link href="/challenges">
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back
-            </Link>
-          </Button>
-          <Button asChild className="bg-blue-600 hover:bg-blue-700 text-white">
-            <Link href={`/challenges/${challenge.id}/edit`}>
-              <Edit className="h-4 w-4 mr-2" />
-              Edit Challenge
-            </Link>
-          </Button>
-        </div>
-
+      <div className="max-w-4xl mx-auto p-6 space-y-6 bg-white h-screen">
         <Card>
-          <CardHeader>
-            <CardTitle className="text-2xl font-bold">{challenge.name}</CardTitle>
+          <CardHeader className="mb-1">
+            <div className="flex col gap-2 items-center text-xl font-semibold w-fit">
+              <Link href="/challenges" className="no-underline w-fit">
+                <ArrowLeft className="h-4 w-4 mr-2" />
+              </Link>
+              {challenge.name}
+            </div>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-6">
             <p className="text-gray-600">{challenge.details}</p>
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              <div className="flex items-center gap-2">
+            <div className="space-y-2 gap-4 text-sm">
+              <div className="flex items-center gap-2 ">
                 <Dumbbell className="h-4 w-4 text-gray-500" />
                 {challenge.preferredExercise}
               </div>
@@ -83,6 +73,15 @@ export default function ChallengeShow({ challenge }: ShowPageProps) {
                 <Progress value={progress} className="h-2" />
               </div>
             )}
+            <div className="flex items-center justify-between ">
+              <Button asChild variant="outline" className="p-2 no-border"></Button>
+              <Button asChild className="bg-gray-800 hover:bg-gray-900 text-white rounded">
+                <Link href={`/challenges/${challenge.id}/edit`} className="no-underline">
+                  <Edit className="h-4 w-4 mr-2 " />
+                  Edit Challenge
+                </Link>
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
