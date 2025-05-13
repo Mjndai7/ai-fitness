@@ -30,10 +30,10 @@ export const formSteps = [
       },
       {
         name: "whatsapp",
-        label: "What is your WhatsApp number? (Include country code)",
+        label: "What is your WhatsApp number? ",
         type: "tel",
         required: true,
-        helperText: "For quick updates and motivation messages",
+        helperText: "Include your country code (e.g., +1 for USA)",
       },
     ],
   },

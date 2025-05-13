@@ -40,7 +40,7 @@ const FormInput: React.FC<FormInputProps> = ({
   helperText,
 }) => {
   const inputClass =
-    'w-full py-2.5 px-3 rounded-md border border-gray-200 focus:border-gray-400 focus:ring-0 focus:outline-none transition-all duration-200 text-sm'
+    'w-full py-2.5 px-3 rounded-md border bg-gray-100 border-gray-100 focus:border-brand focus:ring-0 focus:outline-none transition-all duration-200 text-sm'
 
   const handleCheckboxChange = () => {
     onChange({ target: { name, value: !value } })

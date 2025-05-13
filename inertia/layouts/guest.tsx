@@ -1,19 +1,29 @@
 import { PropsWithChildren } from 'react'
-import { GalleryVerticalEnd } from 'lucide-react'
+
+import Footer from '~/components/footer'
 
 export default function GuestLayout({ children }: PropsWithChildren) {
   return (
     <div className="flex flex-col min-h-screen bg-white ">
       {/* Header */}
-      <header className="  h-[70px] z-30 w-full flex justify-center content-center max-w-6xl mx-auto">
-        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-          <div className="flex items-center">
-            <a href="/" className="flex col gap-2">
-              <img src="/icons/logo.svg" alt="Logo" className="w-10 h-10" />
-              <span className="text-[#2e77ae] ml-2 text-xl font-bold hidden md:block">
-                MyFitnessBuddy
+      <header className="  h-[70px] z-30 w-full flex justify-center content-center max-w-6xl mt-4">
+        <div className="w-full mx-4  flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className=" ">
+              <img
+                src="/icons/aura.png"
+                alt="MyFitnessBuddy Logo"
+                className="object-cover h-[35px] w-[45px] lg:h-[55px] lg:w-[75px] "
+              />
+            </div>
+            <div className="font-bold text:2xl lg:text-3xl tracking-tighter leading-none text-gray-900">
+              MYFITNESS
+              <br />
+              <span className="text-[#95E792]">
+                BUDDY
+                <sup className="text-xs md:align-super ml-0.5 ">©</sup>
               </span>
-            </a>
+            </div>
           </div>
         </div>
       </header>
@@ -53,23 +63,8 @@ export default function GuestLayout({ children }: PropsWithChildren) {
       </main>
 
       {/* Footer */}
-      <footer className="bg-gray-100 py-4">
-        <div className="container mx-auto px-4 text-center text-sm text-gray-600">
-          <nav className="space-x-4">
-            <a href="/terms" className="hover:text-gray-900">
-              Terms and Conditions
-            </a>
-            <a href="/privacy" className="hover:text-gray-900">
-              Privacy Policy
-            </a>
-            <a href="/data-protection" className="hover:text-gray-900">
-              Data Protection
-            </a>
-          </nav>
-          <p className="mt-2">
-            &copy; {new Date().getFullYear()} MyFitnessBuddy. All rights reserved.
-          </p>
-        </div>
+      <footer className="mx-2 md:mx-4 mb-2 md:mb-4">
+        <Footer />
       </footer>
     </div>
   )

@@ -184,7 +184,7 @@ export default function SignUp() {
   return (
     <GuestLayout>
       <Head title="Create Account" />
-      <div className="max-w-md mx-auto bg-white rounded-md shadow-sm overflow-hidden">
+      <div className="max-w-md mx-auto bg-white rounded-md overflow-hidden">
         <div className="border-b pb-3 pt-5 px-5">
           <h1 className="text-xl font-medium text-center text-gray-800">{formSteps[step].title}</h1>
           <div className="w-full bg-gray-100 h-1 rounded-full mt-4">

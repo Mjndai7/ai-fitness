@@ -8,24 +8,25 @@ export default function Home() {
       {/* Header with Progress Bar */}
       <header className="w-full px-4 flex items-center justify-center bg-white/90 backdrop-blur-sm  top-0 z-50">
         <div className="w-full mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className=" ">
-              <img
-                src="/icons/aura.png"
-                alt="MyFitnessBuddy Logo"
-                className="object-cover h-[35px] w-[45px] lg:h-[55px] lg:w-[75px] "
-              />
+          <a href="/">
+            <div className="flex items-center gap-2">
+              <div className=" ">
+                <img
+                  src="/icons/aura.png"
+                  alt="MyFitnessBuddy Logo"
+                  className="object-cover h-[35px] w-[45px] lg:h-[55px] lg:w-[75px] "
+                />
+              </div>
+              <div className="font-bold text:2xl lg:text-3xl tracking-tighter leading-none text-gray-900">
+                MYFITNESS
+                <br />
+                <span className="text-[#95E792]">
+                  BUDDY
+                  <sup className="text-xs md:align-super ml-0.5">©</sup>
+                </span>
+              </div>
             </div>
-            <div className="font-bold text:2xl lg:text-3xl tracking-tighter leading-none text-gray-900">
-              MYFITNESS
-              <br />
-              <span className="text-[#95E792]">
-                BUDDY
-                <sup className="text-xs align-super ml-0.5">©</sup>
-              </span>
-            </div>
-          </div>
-
+          </a>
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium">
             <a href="/register">
               <div className="rounded bg-brand hover:bg-gray-900 text-md text-black hover:text-white py-0.5 pl-0.5 pr-4 gap-2 w-fit flex items-center">
