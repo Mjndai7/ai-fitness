@@ -132,7 +132,7 @@ const DietsIndex = () => {
 
   return (
     <AuthLayout>
-      <div className="max-w-md md:max-w-3xl mx-auto bg-white min-h-screen">
+      <div className="max-w-8xl mx-auto bg-white min-h-screen">
         {/* Header */}
         <header className="flex items-center justify-between p-4 border-b">
           <div className="flex items-center gap-2">
@@ -164,7 +164,7 @@ const DietsIndex = () => {
         </header>
 
         {/* Date Navigation */}
-        <div className="flex items-center justify-between px-4 py-2 bg-gray-50">
+        <div className="flex items-center justify-between px-4 py-3 bg-gray-50">
           <button
             onClick={() => navigateDate('prev')}
             className="p-1 rounded-full hover:bg-gray-200"
@@ -292,12 +292,13 @@ const DietsIndex = () => {
 
         {/* Diet List */}
         {diets.data.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 text-center">
+          <div className="flex flex-col items-center bg-gray-50  justify-center py-12 text-center">
             <p className="text-gray-500 mb-4">No meals found</p>
             <Link
               href="/diets/create"
-              className="inline-flex items-center px-4 py-2 bg-black text-white rounded-full"
+              className="inline-flex items-center px-4 py-2 bg-black text-white rounded-full no-underline"
             >
+              <BiPlusCircle className="w-4 h-4 mr-2 rotate-180" />
               Add your first meal
             </Link>
           </div>

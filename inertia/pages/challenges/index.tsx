@@ -18,6 +18,8 @@ import {
   MdDelete as DeleteIcon,
   MdViewList as ListView,
   MdGridView as GridView,
+  MdSort as SortIcon,
+  MdCalendarMonth as CalendarIcon,
 } from 'react-icons/md'
 import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
@@ -44,6 +46,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '~/components/ui/alert-dialog'
+import { BiPlusCircle } from 'react-icons/bi'
 
 interface IndexPageProps extends PageProps {
   challenges: {
@@ -64,6 +67,30 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
   const [currentPage, setCurrentPage] = useState(challenges.meta.current_page || 1)
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('list')
   const totalPages = challenges.meta.last_page || 1
+
+  // Date selection state
+  const [selectedDate, setSelectedDate] = useState(new Date())
+  const [selectedMealType, setSelectedMealType] = useState('all')
+
+  // Format date for display
+  const formatDate = (date: Date) => {
+    return date.toLocaleDateString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    })
+  }
+
+  // Navigate to previous/next day
+  const navigateDate = (direction: 'prev' | 'next') => {
+    const newDate = new Date(selectedDate)
+    if (direction === 'prev') {
+      newDate.setDate(newDate.getDate() - 1)
+    } else {
+      newDate.setDate(newDate.getDate() + 1)
+    }
+    setSelectedDate(newDate)
+  }
 
   // Delete confirmation dialog state
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
@@ -200,116 +227,149 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
     <AuthLayout>
       <div className="max-w-6xl mx-auto md:p-6 space-y-6">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b">
+        <div className="flex mx-4 mt-4 flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b">
           <div>
-            <h1 className="text-2xl font-semibold flex items-center gap-2">
-              <TrophyIcon className="h-6 w-6 text-amber-500" />
-              Challenges
-            </h1>
+            <h1 className="text-xl font-semibold flex items-center gap-2">Challenges</h1>
             <p className="text-sm text-gray-500 mt-1">Track your fitness goals and progress</p>
           </div>
         </div>
 
-        {/* Search and Filter */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="flex col justisfy-between items center">
-            <div className="relative flex-1 max-w-md">
-              <SearchIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <Input
-                placeholder="Search challenges..."
-                className="pl-10 border-gray-200 rounded-full"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
+        {/* Date Search Interface - NEW */}
+        <div className="bg-white rounded-lg shadow-sm ">
+          {/* Date Navigation */}
+          <div className="flex bg-gray-50 items-center justify-between px-4 py-3">
+            <button
+              onClick={() => navigateDate('prev')}
+              className="p-2 text-gray-600 hover:text-gray-900"
+            >
+              <ChevronLeftIcon className="h-5 w-5" />
+            </button>
+
+            <div className="flex items-center">
+              <CalendarIcon className="h-5 w-5 mr-2 text-gray-500" />
+              <span className="text-base font-medium">{formatDate(selectedDate)}</span>
             </div>
-            <a href="/challenges/create" className="no-underline">
-              <Button className="bg-black hover:bg-gray-800 text-white self-start md:self-auto rounded-full">
-                <PlusIcon className="mr-2 h-5 w-5" />
-                Create
-              </Button>
-            </a>
+
+            <button
+              onClick={() => navigateDate('next')}
+              className="p-2 text-gray-600 hover:text-gray-900"
+            >
+              <ChevronRightIcon className="h-5 w-5" />
+            </button>
           </div>
 
-          <div className="flex gap-2 w-full sm:w-auto">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="border-gray-200 rounded-full">
-                  <FilterIcon className="h-5 w-5 mr-2" />
-                  {filterBy === 'all' ? 'All' : getStatusLabel(filterBy)}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setFilterBy('all')}>All</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setFilterBy('upcoming')}>
-                  Upcoming
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setFilterBy('in-progress')}>
-                  In Progress
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setFilterBy('completed')}>
-                  Completed
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+          {/* Title */}
+          <div className="text-center pb-2">
+            <h2 className="text-lg font-medium">My workouts</h2>
+          </div>
 
-            <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger className="w-[140px] border-gray-200 rounded-full">
-                <SelectValue placeholder="Sort by" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="date">Date</SelectItem>
-                <SelectItem value="name">Name</SelectItem>
-                <SelectItem value="duration">Duration</SelectItem>
-              </SelectContent>
-            </Select>
+          {/* Green Line Separator */}
+          <div className="h-1 bg-green-500"></div>
 
-            <div className="flex border border-gray-200 rounded-full">
-              <Button
-                variant="ghost"
-                size="icon"
-                className={`rounded-l-full ${viewMode === 'list' ? 'bg-gray-100' : ''}`}
+          {/* Meal Type Filters */}
+          <div className="flex overflow-x-auto px-2 py-2 border-b">
+            <button
+              className={`px-4 py-2 rounded-full text-sm font-medium mx-1 whitespace-nowrap ${
+                selectedMealType === 'all' ? 'bg-black text-white' : 'bg-white text-gray-700'
+              }`}
+              onClick={() => setSelectedMealType('all')}
+            >
+              All
+            </button>
+            <button
+              className={`px-4 py-2 rounded-full text-sm font-medium mx-1 whitespace-nowrap ${
+                selectedMealType === 'morning' ? 'bg-black text-white' : 'bg-white text-gray-700'
+              }`}
+              onClick={() => setSelectedMealType('morning')}
+            >
+              Morning
+            </button>
+            <button
+              className={`px-4 py-2 rounded-full text-sm font-medium mx-1 whitespace-nowrap ${
+                selectedMealType === 'afternoon' ? 'bg-black text-white' : 'bg-white text-gray-700'
+              }`}
+              onClick={() => setSelectedMealType('afternoon')}
+            >
+              Afternoon
+            </button>
+            <button
+              className={`px-4 py-2 rounded-full text-sm font-medium mx-1 whitespace-nowrap ${
+                selectedMealType === 'evening' ? 'bg-black text-white' : 'bg-white text-gray-700'
+              }`}
+              onClick={() => setSelectedMealType('evening')}
+            >
+              Evening
+            </button>
+            <button
+              className={`px-4 py-2 rounded-full text-sm font-medium mx-1 whitespace-nowrap ${
+                selectedMealType === 'anytime' ? 'bg-black text-white' : 'bg-white text-gray-700'
+              }`}
+              onClick={() => setSelectedMealType('anytime')}
+            >
+              Anytime
+            </button>
+          </div>
+
+          {/* View Controls */}
+          <div className="flex justify-between items-center px-4 py-2">
+            <div className="flex space-x-2">
+              <button
+                className={`p-2 rounded ${viewMode === 'list' ? 'bg-gray-100' : ''}`}
                 onClick={() => setViewMode('list')}
               >
                 <ListView className="h-5 w-5" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className={`rounded-r-full ${viewMode === 'grid' ? 'bg-gray-100' : ''}`}
+              </button>
+              <button
+                className={`p-2 rounded ${viewMode === 'grid' ? 'bg-gray-100' : ''}`}
                 onClick={() => setViewMode('grid')}
               >
                 <GridView className="h-5 w-5" />
-              </Button>
+              </button>
             </div>
+
+            <Button
+              className="bg-gray-900 hover:bg-black text-white rounded-full px-5 py-2"
+              asChild
+            >
+              <a href="/challenges/create" className="no-underline flex items-center">
+                <span className="mr-1">Create</span>
+              </a>
+            </Button>
           </div>
         </div>
 
         {/* Challenge List */}
         {paginatedChallenges.length === 0 ? (
-          <div className="text-center py-12 px-4 bg-gray-50 rounded-lg">
+          <div className="text-center pb-12 pt-4 px-4 bg-gray-50 rounded-lg">
             <div className="bg-white inline-flex rounded-full p-4 mb-4 shadow-sm">
               <TrophyIcon className="h-8 w-8 text-gray-300" />
             </div>
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No challenges found</h3>
+            <h3 className="text-lg font-medium text-gray-900 mb-2">No workouts found</h3>
             <p className="text-gray-500 max-w-md mx-auto mb-6">
               {searchTerm || filterBy !== 'all'
                 ? "Try adjusting your search or filter settings to find what you're looking for."
-                : "You haven't created any fitness challenges yet. Create your first challenge to start tracking your fitness goals."}
+                : 'Create your first challenge to start tracking your fitness goals.'}
             </p>
             {!searchTerm && filterBy === 'all' && (
-              <Button asChild className="bg-black hover:bg-gray-800 text-white rounded-full">
-                <Link href="/challenges/create">
-                  <PlusIcon className="mr-2 h-5 w-5" />
+              <Button
+                asChild
+                className="bg-black hover:bg-gray-800 text-white rounded-3xl py-6 px-4"
+              >
+                <Link href="/challenges/create" className="no-underline ">
+                  <BiPlusCircle className="mr-2 h-5 w-5" />
                   Create Your First Challenge
                 </Link>
               </Button>
             )}
           </div>
         ) : viewMode === 'list' ? (
-          <div className="bg-white rounded-lg h-screen overflow-hidden">
+          <div className="bg-white rounded-lg overflow-hidden shadow-sm">
             <div className="divide-y">
               {paginatedChallenges.map((challenge) => (
-                <div key={challenge.id} className="flex items-center py-2 px-4 hover:bg-gray-50">
+                <div
+                  key={challenge.id}
+                  className="flex items-center py-4 px-6 hover:bg-gray-50 transition-colors"
+                >
                   <div
                     className="w-4 h-4 rounded-full mr-4 flex-shrink-0"
                     style={{ backgroundColor: getStatusColor(challenge.status) }}
@@ -331,7 +391,7 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem asChild>
+                      <DropdownMenuItem asChild className="bg-white">
                         <Link href={`/challenges/${challenge.id}`} className="flex items-center">
                           <EyeIcon className="h-4 w-4 mr-2" />
                           View
@@ -387,7 +447,7 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
                         <MoreVertIcon className="h-5 w-5" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
+                    <DropdownMenuContent align="end" className="bg-white">
                       <DropdownMenuItem asChild>
                         <Link href={`/challenges/${challenge.id}`} className="flex items-center">
                           <EyeIcon className="h-4 w-4 mr-2" />
@@ -436,7 +496,7 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
               size="sm"
               onClick={() => handlePageChange(currentPage - 1)}
               disabled={currentPage === 1}
-              className="rounded-full border-gray-200"
+              className="rounded-xl border-gray-200"
             >
               <ChevronLeftIcon className="h-5 w-5" />
             </Button>
@@ -448,7 +508,7 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
                   variant={currentPage === page ? 'default' : 'outline'}
                   size="sm"
                   onClick={() => handlePageChange(page)}
-                  className={`rounded-full min-w-[2.5rem] ${
+                  className={`rounded-xl min-w-[2.5rem] ${
                     currentPage === page
                       ? 'bg-black hover:bg-gray-800 text-white'
                       : 'border-gray-200'
@@ -464,7 +524,7 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
               size="sm"
               onClick={() => handlePageChange(currentPage + 1)}
               disabled={currentPage === totalPages}
-              className="rounded-full border-gray-200"
+              className="rounded-xl border-gray-200"
             >
               <ChevronRightIcon className="h-5 w-5" />
             </Button>
@@ -478,7 +538,7 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className="max-w-sm bg-white rounded">
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure you want to delete this challenge?</AlertDialogTitle>
             <AlertDialogDescription>

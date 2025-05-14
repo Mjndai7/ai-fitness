@@ -7,7 +7,7 @@ import { Head, Link, useForm } from '@inertiajs/react'
 import GuestLayout from '~/layouts/guest'
 import { formSteps } from '~/context/formSteps'
 import FormInput from '~/components/formInput'
-import { ChevronLeft, ChevronRight, Check } from 'lucide-react'
+import { ChevronLeft, Check } from 'lucide-react'
 
 export default function SignUp() {
   const [step, setStep] = useState(0)
@@ -21,15 +21,22 @@ export default function SignUp() {
     whatsapp: '',
     gender: '',
     dob: '',
+    age: '',
+    currentWeight: '',
+    targetWeight: '',
+    activityLevel: '',
     hasEquipment: '',
     doesExercise: '',
     preferredExercise: '',
     primaryFocus: '',
-    hasRestrictions: false,
-    restrictionDetails: '',
-    myBuddyRefer: '',
-    termsAccepted: false,
+    dietaryPreference: '',
+    nutritionChallenge: [],
+    foodAllergiesIntolerances: [],
+    restrictions: '',
+    notes: '',
+    myBuddyReferrer: '',
     privacyPolicyAccepted: false,
+    termsAccepted: false,
   })
 
   const [touched, setTouched] = useState<Record<string, boolean>>({})
@@ -44,10 +51,13 @@ export default function SignUp() {
   ) => {
     const { name, type, value, checked } = e.target as HTMLInputElement
 
-    if (name === 'restrictionDetails') {
-      auth.setData('restrictionDetails', value)
-    } else if (type === 'checkbox') {
-      auth.setData(name, checked)
+    if (type === 'checkbox') {
+      // Handle multi-select checkboxes (arrays)
+      if (Array.isArray(value)) {
+        auth.setData(name, value)
+      } else {
+        auth.setData(name, checked)
+      }
 
       // Special handling for restrictions checkbox
       if (name === 'hasRestrictions' && !checked) {
@@ -60,10 +70,10 @@ export default function SignUp() {
       )
       auth.setData(name, selectedValues)
     } else {
-      // Important: For myBuddyRefer, we preserve the exact value without any transformation
-      if (name === 'myBuddyRefer') {
+      // Important: For myBuddyReferrer, we preserve the exact value without any transformation
+      if (name === 'myBuddyReferrer') {
         auth.setData(name, value)
-        console.log(`Setting myBuddyRefer to: "${value}"`) // Debug log
+        console.log(`Setting myBuddyReferrer to: "${value}"`) // Debug log
       } else {
         auth.setData(name, value.toLowerCase())
       }
@@ -152,10 +162,22 @@ export default function SignUp() {
     // Log the data being submitted for debugging
     console.log('Submitting Data:', auth.data)
 
+    // Map form data to match backend expectations
+    const formData = {
+      ...auth.data,
+      // Add any specific transformations needed for the backend
+    }
+
     auth.post('/register', {
       preserveScroll: true,
-      onSuccess: () => alert('User registered successfully!'),
-      onError: (errors) => logErrorDetails(errors),
+      onSuccess: () => {
+        console.log('Registration successful!')
+        alert('User registered successfully!')
+      },
+      onError: (errors) => {
+        console.error('Registration failed:', errors)
+        logErrorDetails(errors)
+      },
     })
   }
 
@@ -184,8 +206,8 @@ export default function SignUp() {
   return (
     <GuestLayout>
       <Head title="Create Account" />
-      <div className="max-w-md mx-auto bg-white rounded-md overflow-hidden">
-        <div className="border-b pb-3 pt-5 px-5">
+      <div className="w-full mx-auto bg-white rounded-md overflow-hidden">
+        <div className=" pb-3 pt-5 px-5">
           <h1 className="text-xl font-medium text-center text-gray-800">{formSteps[step].title}</h1>
           <div className="w-full bg-gray-100 h-1 rounded-full mt-4">
             <div
@@ -201,16 +223,11 @@ export default function SignUp() {
         <form className=" space-y-5" onSubmit={registerUser}>
           {/* Current Question */}
           <FormInput
-            key={currentField.name}
-            name={currentField.name}
-            label={currentField.label}
-            type={currentField.type}
+            field={currentField}
             value={auth.data[currentField.name]}
-            options={currentField.options}
             onChange={handleChange}
             onBlur={() => handleBlur(currentField.name)}
             error={validateField(currentField.name)}
-            helperText={currentField.helperText}
           />
 
           {/* Navigation Buttons */}
@@ -233,15 +250,29 @@ export default function SignUp() {
                 type="submit"
                 className="flex items-center gap-1 bg-gray-800 hover:bg-gray-700 text-white font-normal py-2 px-3 rounded-md transition-colors text-sm"
               >
-                Create Account <Check className="h-3.5 w-3.5" />
+                <div className="rounded">
+                  <img
+                    src="/icons/btn-white.svg?height=5&width=5"
+                    alt="Person lifting weights"
+                    className="object-cover w-8 h-6 opacity-80 rounded"
+                  />
+                </div>
+                Create Account
               </button>
             ) : (
               <button
                 type="button"
                 onClick={handleNextQuestion}
-                className="flex items-center gap-1 bg-gray-800 hover:bg-gray-700 text-white font-normal py-2 px-3 rounded-md transition-colors text-sm"
+                className="flex items-center gap-1 bg-gray-800 hover:bg-gray-700 text-white font-normal py-1 pl-1 pr-3 rounded transition-colors text-md hover:text-brand"
               >
-                Next <ChevronRight className="h-3.5 w-3.5" />
+                <div className="rounded">
+                  <img
+                    src="/icons/btn.svg?height=5&width=5"
+                    alt="Person lifting weights"
+                    className="object-cover w-8 h-6 opacity-80 rounded mr-2"
+                  />
+                </div>
+                Next
               </button>
             )}
           </div>

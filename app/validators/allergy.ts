@@ -1,6 +1,5 @@
-import vine from '@vinejs/vine';
+import vine from '@vinejs/vine'
 
-// Enum values
 const allergyTypes = [
   'none',
   'dairy',
@@ -10,20 +9,17 @@ const allergyTypes = [
   'wheat',
   'shellfish',
   'gluten',
-  'lactose'
+  'lactose',
 ] as const;
 
-/**
- * Validates the allergy's creation action
- */
 export const createAllergyValidator = vine.compile(
   vine.object({
-    foodAllergiesIntolerances: vine.array(vine.enum(allergyTypes)).optional(),
+    foodAllergiesIntolerances: vine.enum(allergyTypes).optional(),
   })
 );
 
 export const updateAllergyValidator = vine.compile(
   vine.object({
-    foodAllergiesIntolerances: vine.array(vine.enum(allergyTypes)).optional(),
+    foodAllergiesIntolerances: vine.enum(allergyTypes).optional(),
   })
 );

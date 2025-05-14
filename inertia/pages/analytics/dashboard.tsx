@@ -437,7 +437,7 @@ const Dashboard: React.FC = () => {
 
   return (
     <AuthLayout>
-      <div className="flex flex-col bg-gray-50 max-w-5xl mx-auto w-full bg-white min-h-screen">
+      <div className="flex flex-col bg-gray-50 max-w-4xl mx-auto w-full bg-white min-h-screen">
         {/* Header with user greeting */}
         <div className="p-4 bg-gray-50/80">
           <div className="w-10 h-10 rounded-full bg-brand flex items-center justify-center my-2">
@@ -466,7 +466,7 @@ const Dashboard: React.FC = () => {
               variant={selectedPeriod === 'day' ? 'default' : 'outline'}
               size="sm"
               onClick={() => handlePeriodChange('day')}
-              className="text-xs h-7 px-3 rounded-xl"
+              className="text-xs h-7 px-4 rounded-xl"
             >
               Day
             </Button>
@@ -474,7 +474,7 @@ const Dashboard: React.FC = () => {
               variant={selectedPeriod === 'week' ? 'default' : 'outline'}
               size="sm"
               onClick={() => handlePeriodChange('week')}
-              className="text-xs h-7 px-3 rounded-xl"
+              className="text-xs h-7 px-4 rounded-xl"
             >
               Week
             </Button>
@@ -482,14 +482,14 @@ const Dashboard: React.FC = () => {
               variant={selectedPeriod === 'month' ? 'default' : 'outline'}
               size="sm"
               onClick={() => handlePeriodChange('month')}
-              className="text-xs h-7 px-3 rounded-xl"
+              className="text-xs h-7 px-4 rounded-xl"
             >
               Month
             </Button>
           </div>
 
           {/* Calendar Navigation */}
-          <div className="flex items-center justify-between p-2">
+          <div className="flex items-center justify-between p-3">
             <button className="p-2 rounded-full hover:bg-gray-100" onClick={goToPreviousPeriod}>
               <MdKeyboardArrowLeft className="h-5 w-5" />
             </button>
@@ -504,7 +504,7 @@ const Dashboard: React.FC = () => {
                   <div
                     className={`flex items-center justify-center w-7 h-7 mt-1 rounded-full ${
                       day.isSelected
-                        ? 'bg-purple-500 text-white'
+                        ? 'bg-gray-700 text-white'
                         : day.isToday
                           ? 'border border-purple-500'
                           : ''
@@ -540,7 +540,7 @@ const Dashboard: React.FC = () => {
             Object.entries(mealsByType).map(([type, data], index) => (
               <div key={type} className="bg-white p-3 rounded-3xl border border-gray-100">
                 <div className="flex items-start mb-2">
-                  <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-green-100 flex items-center justify-center">
+                  <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-brand flex items-center justify-center">
                     {getIconForType(type)}
                   </div>
                 </div>
@@ -557,12 +557,9 @@ const Dashboard: React.FC = () => {
           ) : (
             <>
               {['Breakfast', 'Lunch', 'Dinner'].map((label) => (
-                <div
-                  key={label}
-                  className="bg-white p-4 rounded-lg border border-gray-100 shadow-sm"
-                >
+                <div key={label} className="bg-white py-3 px-4 border rounded-3xl border-gray-100 ">
                   <div className="flex items-start mb-2">
-                    <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-yellow-100 flex items-center justify-center">
+                    <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-full bg-brand flex items-center justify-center">
                       {getIconForType(label)}
                     </div>
                   </div>
@@ -579,7 +576,7 @@ const Dashboard: React.FC = () => {
             </>
           )}
         </div>
-        <div className="md:flex col gap-4 px-4">
+        <div className="md:flex col max-w-screen gap-4 px-4">
           {/* Food Log Focus */}
           <div className="w-full py-4">
             <div className="px-4 border border-gray-200 rounded-3xl p-4 ">
@@ -636,8 +633,8 @@ const Dashboard: React.FC = () => {
               <div className="grid grid-cols-3 gap-4 mt-4">
                 <div className="text-center">
                   <div className="flex items-center justify-center">
-                    <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center">
-                      <span className="text-red-600 text-xs font-medium">P</span>
+                    <div className="w-8 h-8 rounded-full bg-brand flex items-center justify-center">
+                      <span className="text-white  text-xs font-medium">P</span>
                     </div>
                   </div>
                   <div className="mt-1">
@@ -653,8 +650,8 @@ const Dashboard: React.FC = () => {
 
                 <div className="text-center">
                   <div className="flex items-center justify-center">
-                    <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
-                      <span className="text-blue-600 text-xs font-medium">C</span>
+                    <div className="w-8 h-8 rounded-full bg-brand flex items-center justify-center">
+                      <span className="text-white text-xs font-medium">C</span>
                     </div>
                   </div>
                   <div className="mt-1">
@@ -670,8 +667,8 @@ const Dashboard: React.FC = () => {
 
                 <div className="text-center">
                   <div className="flex items-center justify-center">
-                    <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
-                      <span className="text-green-600 text-xs font-medium">F</span>
+                    <div className="w-8 h-8 rounded-full bg-brand flex items-center justify-center">
+                      <span className="text-white text-xs font-medium">F</span>
                     </div>
                   </div>
                   <div className="mt-1">
@@ -685,7 +682,7 @@ const Dashboard: React.FC = () => {
               </div>
             </div>
           </div>
-          <div className="w-full lg:w-[1800px] h-auto ">
+          <div className="w-full lg:w-[1200px] h-auto ">
             {/* Calorie Chart */}
             {chartData.length > 0 && (
               <div className="px-4 mt-4 border border-gray-200 rounded-3xl p-4">
@@ -720,14 +717,12 @@ const Dashboard: React.FC = () => {
         </div>
 
         {/* Recent Activities - Tabbed Interface */}
-        <div className="px-4 mt-4 pb-20">
+        <div className="px-4 mt-4 pb-20 h-[200px] lg:h-[350px]">
           {/* Tab Navigation */}
           <div className="flex border-b mb-2">
             <button
               className={`flex-1 py-2 text-center text-sm font-medium ${
-                activeTab === 'meals'
-                  ? 'text-purple-500 border-b-2 border-purple-500'
-                  : 'text-gray-500'
+                activeTab === 'meals' ? 'text-gray-800 border-b-2 border-gray-800' : 'text-gray-500'
               }`}
               onClick={() => setActiveTab('meals')}
             >
@@ -739,7 +734,7 @@ const Dashboard: React.FC = () => {
             <button
               className={`flex-1 py-2 text-center text-sm font-medium ${
                 activeTab === 'workouts'
-                  ? 'text-purple-500 border-b-2 border-purple-500'
+                  ? 'text-gray-800  border-b-2 border-gray-800 '
                   : 'text-gray-500'
               }`}
               onClick={() => setActiveTab('workouts')}

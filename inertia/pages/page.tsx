@@ -6,7 +6,7 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col w-full p-4 pt-2 mx-auto bg-white">
       {/* Header with Progress Bar */}
-      <header className="w-full px-4 flex items-center justify-center bg-white/90 backdrop-blur-sm  top-0 z-50">
+      <header className="w-full px-4 my-2 flex items-center justify-center bg-white/90 backdrop-blur-sm  top-0 z-50">
         <div className="w-full mx-auto flex items-center justify-between">
           <a href="/">
             <div className="flex items-center gap-2">
@@ -44,7 +44,7 @@ export default function Home() {
         </div>
       </header>
       {/* Hero Section */}
-      <main className="flex-1 mt-2 h-screen  mb-8 rounded-3xl bg-gray-900/50 ">
+      <main className="flex-1 mt-2 h-[600px] md:h-screen  mb-8 rounded-3xl bg-gray-900/50 ">
         <div className="relative w-full h-screen overflow-hidden rounded-3xl">
           {/* Hero Background Image */}
           <div className="absolute inset-0 z-0">
@@ -57,7 +57,7 @@ export default function Home() {
           <div className="absolute inset-0 bg-gradient-to-b from-black/0 via-black/30 to-black/50" />
           {/* Content Overlay */}
           <div className="relative z-10 h-full flex flex-col justify-end w-full px-2 ">
-            <div className="w-full container   pb-16 grid md:flex col gap-4 items-end">
+            <div className="w-full container pl-4 md:pl-0  pb-16 grid md:flex col gap-4 items-end">
               <div className="space-y-6 md:flex col  ">
                 <div className="space-y-1 min-w-[150px] md:pt-7">
                   <h2 className="text-white font-bold text-sm ">LIVE SMART </h2>

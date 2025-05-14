@@ -136,9 +136,8 @@ export default class RegisterController {
         await auth.use('web').login(user);
 
         // Redirect to a protected route (e.g., dashboard)
-        return response.redirect('/dashboard');
-      } catch (error) {
-        if (error.messages) {
+        return response.redirect('/analytics', true);
+      } catch (error) {        if (error.messages) {
           // Log validation errors and re-render the form with errors
           console.error('Validation errors:', error.messages);
           return inertia.render('auth/register', {

@@ -33,7 +33,7 @@ export const formSteps = [
         label: "What is your WhatsApp number? ",
         type: "tel",
         required: true,
-        helperText: "Include your country code (e.g., +1 for USA)",
+        helperText: "Include country code, e.g., +1 for USA",
       },
     ],
   },
@@ -162,15 +162,16 @@ export const formSteps = [
       {
         name: "nutritionChallenge",
         label: "What is your biggest nutrition challenge?",
-        type: "checkbox", // or use "multi-select" if supported
-        options: ["Portion Control", "Emotional Eating", "Snacking", "Meal Planning", "Time for Cooking"],
+        type: "radio", // or use "multi-select" if supported
+        options: ['weight loss', 'muscle gain', 'maintain weight', 'increase fiber', 'low sodium',
+          'low sugar', 'increase iron'],
         required: true,
-        helperText: "We'll provide strategies to overcome this challenge",
+        helperText: "choose any challenges applicable to you",
       },
       {
         name: "foodAllergiesIntolerances",
         label: "Do you have any food allergies or intolerances?",
-        type: "checkbox", // or use "multi-select" if supported
+        type: "radio", // or use "multi-select" if supported
         options: ['none','dairy','eggs', 'nuts', 'soy', 'wheat', 'shellfish', 'gluten', 'lactose'],
         required: false,
         helperText: "Please list any foods you need to avoid"
