@@ -25,7 +25,7 @@ class LoginController {
         const emailPort = env.get('EMAIL_PORT');
         const emailUser = env.get('EMAIL_USER');
         const emailPass = env.get('EMAIL_PASS');
-        const emailUseSSL = env.get('EMAIL_USE_SSL');
+        const emailUseTLS = env.get('EMAIL_USE_TLS', 'false') === 'true';
         const emailFrom = env.get('EMAIL_FROM');
 
         if (!emailHost || !emailPort || !emailUser || !emailPass || !emailFrom) {
@@ -35,15 +35,17 @@ class LoginController {
         const transporter = nodemailer.createTransport({
           host: emailHost,
           port: parseInt(emailPort, 10),
-          secure: emailUseSSL === 'true',
+          secure: false, // Use STARTTLS, not SSL
           auth: {
             user: emailUser,
             pass: emailPass,
           },
           tls: {
-            rejectUnauthorized: false,
-            ciphers: 'SSLv3',
+            // Use TLS if EMAIL_USE_TLS is true
+            secureProtocol: emailUseTLS ? 'TLSv1_2_method' : undefined,
           },
+          logger: true, // Enable logging
+          debug: true,  // Show debug output
         });
 
         const mailOptions = {
@@ -53,18 +55,30 @@ class LoginController {
           text: `Your OTP code is ${otp}. It is valid for 5 minutes.`,
         };
 
-        // Send the OTP to the user's email address
-        await transporter.sendMail(mailOptions);
-        console.log('Email sent:', `OTP sent to ${user.email}`);
+        // Retry logic for Nodemailer
+        const sendMailWithRetry = async (transporter, mailOptions, retries = 3, delay = 1000) => {
+          for (let i = 0; i < retries; i++) {
+            try {
+              await transporter.sendMail(mailOptions);
+              return;
+            } catch (error) {
+              if (i === retries - 1) throw error;
+              await new Promise(resolve => setTimeout(resolve, delay));
+            }
+          }
+        };
 
-        // Send the OTP to the user's WhatsApp number
+        await sendMailWithRetry(transporter, mailOptions);
+        console.log('Email sent via Nodemailer:', `OTP sent to ${user.email}`);
+
+        // Send OTP via WhatsApp
         await ElloeService.sendOTP(user.whatsapp, otp, user.firstName, user.email);
         console.log('WhatsApp OTP sent:', `OTP sent to ${user.whatsapp}`);
 
         return response.redirect(`/login/otp?email=${email}`);
       } catch (error) {
         console.error('Error sending OTP:', error);
-        return response.badRequest('Unable to send OTP. Please try again.');
+        return response.badRequest('Unable to send OTP via email. Please check WhatsApp for your OTP or try again.');
       }
     } else {
       return inertia.render('auth/login');
