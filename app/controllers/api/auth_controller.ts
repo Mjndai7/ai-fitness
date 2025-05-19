@@ -13,7 +13,8 @@ import { createAllergyValidator } from '#validators/allergy';
 import { dietValidator } from '#validators/diet';
 import { createChallengeValidator } from '#validators/challenge';
 import { createGoalValidator } from '#validators/goal';
-import nodemailer, { SentMessageInfo } from 'nodemailer';
+import nodemailer from 'nodemailer';
+import sendgrid from '@sendgrid/mail';
 import env from '#start/env';
 import { DateTime } from 'luxon';
 import { parsePhoneNumberWithError } from 'libphonenumber-js';
@@ -33,7 +34,6 @@ export default class AuthController {
       const dietPayload = await request.validateUsing(dietValidator);
       const challengePayload = await request.validateUsing(createChallengeValidator);
       const goalPayload = await request.validateUsing(createGoalValidator);
-
 
       console.log('All incoming payloads:', request.all()); // Log raw request body
       
@@ -150,11 +150,9 @@ export default class AuthController {
       });
     } catch (error) {
       if (error.messages) {
-        // Log detailed validation errors
         console.error('Validation errors:', error.messages);
         return response.status(400).json({ message: 'Validation failure', errors: error.messages });
       }
-      // Handle other types of errors
       console.error('Unexpected error:', error);
       return response.status(500).json({ message: 'Internal server error' });
     }
@@ -180,11 +178,45 @@ export default class AuthController {
   }
 
   async sendOTPEmail(email: string, otp: string) {
+    const sendGridApiKey = env.get('SENDGRID_API_KEY');
+    const sendGridEmailFrom = env.get('SENDGRID_EMAIL_FROM');
+
+    if (sendGridApiKey && sendGridEmailFrom) {
+      sendgrid.setApiKey(sendGridApiKey);
+      const msg = {
+        to: email,
+        from: sendGridEmailFrom,
+        subject: 'Your OTP Code',
+        text: `Your OTP code is ${otp}. It is valid for 5 minutes.`,
+      };
+
+      const sendGridWithRetry = async (msg: any, retries = 3, delay = 1000) => {
+        for (let i = 0; i < retries; i++) {
+          try {
+            await sendgrid.send(msg);
+            console.log('Email sent via SendGrid:', `OTP sent to ${email}`);
+            return;
+          } catch (error) {
+            if (i === retries - 1) throw error;
+            await new Promise(resolve => setTimeout(resolve, delay));
+          }
+        }
+      };
+
+      try {
+        await sendGridWithRetry(msg);
+        return;
+      } catch (error) {
+        console.error('Error sending OTP via SendGrid:', error);
+      }
+    }
+
+    // Fallback to Nodemailer
     const emailHost = env.get('EMAIL_HOST');
     const emailPort = env.get('EMAIL_PORT');
     const emailUser = env.get('EMAIL_USER');
     const emailPass = env.get('EMAIL_PASS');
-    const emailUseSSL = env.get('EMAIL_USE_SSL');
+    const emailUseTLS = env.get('EMAIL_USE_TLS', 'false') === 'true';
     const emailFrom = env.get('EMAIL_FROM');
 
     if (!emailHost || !emailPort || !emailUser || !emailPass || !emailFrom) {
@@ -194,15 +226,16 @@ export default class AuthController {
     const transporter = nodemailer.createTransport({
       host: emailHost,
       port: parseInt(emailPort, 10),
-      secure: emailUseSSL === 'true',
+      secure: false,
       auth: {
         user: emailUser,
         pass: emailPass,
       },
       tls: {
-        rejectUnauthorized: false,
-        ciphers: 'SSLv3',
+        secureProtocol: emailUseTLS ? 'TLSv1_2_method' : undefined,
       },
+      logger: true,
+      debug: true,
     });
 
     const mailOptions = {
@@ -212,9 +245,21 @@ export default class AuthController {
       text: `Your OTP code is ${otp}. It is valid for 5 minutes.`,
     };
 
+    const sendMailWithRetry = async (transporter: nodemailer.Transporter, mailOptions: nodemailer.SendMailOptions, retries = 3, delay = 1000) => {
+      for (let i = 0; i < retries; i++) {
+        try {
+          const emailInfo = await transporter.sendMail(mailOptions);
+          console.log('Email sent via Nodemailer:', emailInfo.response);
+          return;
+        } catch (error) {
+          if (i === retries - 1) throw error;
+          await new Promise(resolve => setTimeout(resolve, delay));
+        }
+      }
+    };
+
     try {
-      const emailInfo: SentMessageInfo = await transporter.sendMail(mailOptions);
-      console.log('Email sent:', emailInfo.response);
+      await sendMailWithRetry(transporter, mailOptions);
     } catch (error) {
       console.error('Error sending OTP via email:', error);
       throw new Error('Unable to send OTP via email.');
