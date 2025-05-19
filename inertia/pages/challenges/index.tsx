@@ -7,9 +7,6 @@ import type { Challenge } from '~/utils/types'
 import AuthLayout from '~/layouts/auth'
 import {
   MdEmojiEvents as TrophyIcon,
-  MdAdd as PlusIcon,
-  MdSearch as SearchIcon,
-  MdFilterList as FilterIcon,
   MdChevronLeft as ChevronLeftIcon,
   MdChevronRight as ChevronRightIcon,
   MdMoreVert as MoreVertIcon,
@@ -18,18 +15,9 @@ import {
   MdDelete as DeleteIcon,
   MdViewList as ListView,
   MdGridView as GridView,
-  MdSort as SortIcon,
   MdCalendarMonth as CalendarIcon,
 } from 'react-icons/md'
 import { Button } from '~/components/ui/button'
-import { Input } from '~/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '~/components/ui/select'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -47,6 +35,10 @@ import {
   AlertDialogTitle,
 } from '~/components/ui/alert-dialog'
 import { BiPlusCircle } from 'react-icons/bi'
+
+// 1. Add import for the calendar component
+import { Calendar } from '~/components/ui/calendar'
+import { Popover, PopoverContent, PopoverTrigger } from '~/components/ui/popover'
 
 interface IndexPageProps extends PageProps {
   challenges: {
@@ -71,6 +63,9 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
   // Date selection state
   const [selectedDate, setSelectedDate] = useState(new Date())
   const [selectedMealType, setSelectedMealType] = useState('all')
+
+  // 2. Add state for calendar visibility
+  const [calendarOpen, setCalendarOpen] = useState(false)
 
   // Format date for display
   const formatDate = (date: Date) => {
@@ -126,14 +121,29 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
   })
 
   // Filter challenges
+  // 4. Update the filteredChallenges logic to filter by selected date
   const filteredChallenges = enhancedChallenges.filter((challenge) => {
+    // Check if the challenge date matches the selected date
+    const challengeDate = new Date(challenge.scheduledDay)
+    const selectedDateString = selectedDate.toISOString().split('T')[0]
+    const challengeDateString = challengeDate.toISOString().split('T')[0]
+    const dateMatches = challengeDateString === selectedDateString
+
+    // Apply meal type filter if not "all"
+    const mealTypeMatches =
+      selectedMealType === 'all' ||
+      (challenge.timeOfDay && challenge.timeOfDay.toLowerCase() === selectedMealType.toLowerCase())
+
+    // Apply search term filter
     const matchesSearch =
       challenge.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       challenge.details?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       false
 
-    if (filterBy === 'all') return matchesSearch
-    return matchesSearch && challenge.status === filterBy
+    // Apply status filter if not "all"
+    const statusMatches = filterBy === 'all' || challenge.status === filterBy
+
+    return dateMatches && mealTypeMatches && matchesSearch && statusMatches
   })
 
   // Sort challenges
@@ -237,6 +247,7 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
         {/* Date Search Interface - NEW */}
         <div className="bg-white rounded-lg shadow-sm ">
           {/* Date Navigation */}
+          {/* 3. Replace the date navigation section with this updated version that includes a calendar */}
           <div className="flex bg-gray-50 items-center justify-between px-4 py-3">
             <button
               onClick={() => navigateDate('prev')}
@@ -245,10 +256,27 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
               <ChevronLeftIcon className="h-5 w-5" />
             </button>
 
-            <div className="flex items-center">
-              <CalendarIcon className="h-5 w-5 mr-2 text-gray-500" />
-              <span className="text-base font-medium">{formatDate(selectedDate)}</span>
-            </div>
+            <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+              <PopoverTrigger asChild>
+                <button className="flex items-center px-3 py-1 rounded-md hover:bg-gray-100">
+                  <CalendarIcon className="h-5 w-5 mr-2 text-gray-500" />
+                  <span className="text-base font-medium">{formatDate(selectedDate)}</span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="p-0 w-auto" align="center">
+                <Calendar
+                  mode="single"
+                  selected={selectedDate}
+                  onSelect={(date) => {
+                    if (date) {
+                      setSelectedDate(date)
+                      setCalendarOpen(false)
+                    }
+                  }}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
 
             <button
               onClick={() => navigateDate('next')}
@@ -363,15 +391,15 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
             )}
           </div>
         ) : viewMode === 'list' ? (
-          <div className="bg-white rounded-lg overflow-hidden shadow-sm">
+          <div className="bg-white flex items-start rounded-lg overflow-hidden border-b ">
             <div className="divide-y">
               {paginatedChallenges.map((challenge) => (
                 <div
                   key={challenge.id}
-                  className="flex items-center py-4 px-6 hover:bg-gray-50 transition-colors"
+                  className="flex items-start p-2 md:px-4 hover:bg-gray-50 transition-colors"
                 >
                   <div
-                    className="w-4 h-4 rounded-full mr-4 flex-shrink-0"
+                    className="w-4 h-4 rounded-full mr-4 flex-shrink-0 mt-1.5"
                     style={{ backgroundColor: getStatusColor(challenge.status) }}
                   />
                   <div className="flex-1 min-w-0">
@@ -379,11 +407,10 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
                       {challenge.name}
                     </h3>
                     <p className="text-sm text-gray-500 truncate">
-                      {challenge.preferredExercise} • {challenge.duration} mins •{' '}
-                      {challenge.scheduledDay}
+                      {challenge.preferredExercise} • {challenge.duration} mins
                     </p>
                   </div>
-                  <div className="text-lg font-semibold mr-4">{challenge.progress}%</div>
+                  <div className="text-xs font-semibold mt-2">status:{challenge.progress}%</div>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
@@ -392,28 +419,31 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem asChild className="bg-white">
-                        <Link href={`/challenges/${challenge.id}`} className="flex items-center">
-                          <EyeIcon className="h-4 w-4 mr-2" />
+                        <Link
+                          href={`/challenges/${challenge.id}`}
+                          className="flex items-center no-underline text-gray-700 hover:text-brand"
+                        >
+                          <EyeIcon className="h-4 w-4 mr-1" />
                           View
                         </Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem asChild>
                         <Link
                           href={`/challenges/${challenge.id}/edit`}
-                          className="flex items-center"
+                          className="flex items-center no-underline text-gray-700 hover:text-brand"
                         >
-                          <EditIcon className="h-4 w-4 mr-2" />
+                          <EditIcon className="h-4 w-4 mr-1" />
                           Edit
                         </Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem
-                        className="flex items-center text-red-600"
+                        className="flex items-center no-underline text-gray-700 hover:text-brand"
                         onSelect={(e) => {
                           e.preventDefault()
                           confirmDelete(challenge)
                         }}
                       >
-                        <DeleteIcon className="h-4 w-4 mr-2" />
+                        <DeleteIcon className="h-4 w-4 mr-1" />
                         Delete
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -440,24 +470,24 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
                       {challenge.preferredExercise} • {challenge.duration} mins
                     </p>
                   </div>
-                  <div className="text-lg font-semibold">{challenge.progress}%</div>
+                  <div className="text-md font-semibold text-gray-700">{challenge.progress}%</div>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0 ml-2">
+                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0 ">
                         <MoreVertIcon className="h-5 w-5" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="bg-white">
-                      <DropdownMenuItem asChild>
+                      <DropdownMenuItem asChild className="bg-white">
                         <Link href={`/challenges/${challenge.id}`} className="flex items-center">
                           <EyeIcon className="h-4 w-4 mr-2" />
                           View
                         </Link>
                       </DropdownMenuItem>
-                      <DropdownMenuItem asChild>
+                      <DropdownMenuItem asChild className="bg-white">
                         <Link
                           href={`/challenges/${challenge.id}/edit`}
-                          className="flex items-center"
+                          className="flex items-center no-underline"
                         >
                           <EditIcon className="h-4 w-4 mr-2" />
                           Edit
@@ -549,7 +579,7 @@ export default function ChallengeIndex({ challenges }: IndexPageProps) {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-red-600 hover:bg-red-700 text-white"
+              className="bg-red-600 hover:bg-red-700 text-white mt-2"
               onClick={handleDeleteChallenge}
             >
               Delete

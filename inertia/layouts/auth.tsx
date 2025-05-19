@@ -48,7 +48,7 @@ export default function AuthLayout({ children }: PropsWithChildren) {
               </div>
             </div>
           </div>
-          <ul className="flex-grow space-y-2 text-md font-bold">
+          <ul className="flex-grow space-y-2 text-md font-bold mt-8">
             <NavItem href="/analytics" icon={BiHomeAlt2} label="Dashboard" currentUrl={url} />
             <NavItem href="/diets" icon={MdRestaurant} label="Diet" currentUrl={url} />
             <NavItem href="/challenges" icon={BiDumbbell} label="Weight" currentUrl={url} />
@@ -175,19 +175,19 @@ function DropdownNavItem({ label, currentUrl }: { label: string; currentUrl: str
         <ul className="pl-10 flex flex-col space-y-2 pt-2 text-white">
           <Link
             href="/meal-logs"
-            className={`hover:text-[#4ade80] ${currentUrl === '/meal-logs' ? 'text-[#4ade80]' : ''}`}
+            className={`hover:text-[#4ade80] ${currentUrl === '/meal-logs' ? 'text-white' : 'text-white'} no-underline`}
           >
             Meal Logs
           </Link>
           <Link
             href="/exercise-logs"
-            className={`hover:text-[#4ade80] ${currentUrl === '/exercise-logs' ? 'text-[#4ade80]' : ''}`}
+            className={`hover:text-[#4ade80] ${currentUrl === '/exercise-logs' ? 'text-[#4ade80]' : 'text-white'} no-underline`}
           >
             Exercise Logs
           </Link>
           <Link
             href="/plans"
-            className={`hover:text-[#4ade80] ${currentUrl === '/plans' ? 'text-[#4ade80]' : ''}`}
+            className={`hover:text-[#4ade80] ${currentUrl === '/plans' ? 'text-[#4ade80]' : 'text-white'} no-underline`}
           >
             Plans
           </Link>

@@ -319,7 +319,7 @@ const Dashboard: React.FC = () => {
   const getExerciseTypeColor = (exerciseType: string | null) => {
     switch (exerciseType?.toLowerCase()) {
       case 'cardio':
-        return 'bg-red-100'
+        return 'bg-brand-100'
       case 'strength training':
         return 'bg-blue-100'
       case 'flexibility':

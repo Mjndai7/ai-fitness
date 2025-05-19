@@ -63,7 +63,7 @@ export default function Otp(props: {
             <img
               src="/icons/btn.svg?height=5&width=5 pl-1 mr-4"
               alt="Person lifting weights"
-              className="object-cover w-12 h-10 opacity-80 rounded"
+              className="object-cover w-10 h-8 opacity-80 rounded"
             />
           </div>
           {isLoading ? (

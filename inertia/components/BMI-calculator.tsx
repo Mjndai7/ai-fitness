@@ -135,9 +135,6 @@ export default function BMICalculator() {
                   <p className="text-center">
                     Your BMI: <span className="font-bold">{bmiResult}</span>
                   </p>
-                  <p className="text-center">
-                    Category: <span className="font-bold">{bmiCategory}</span>
-                  </p>
                 </CardContent>
               </Card>
             )}

@@ -109,16 +109,16 @@ export default function Login() {
               <img
                 src="/icons/btn.svg?height=5&width=5 pl-1 mr-4"
                 alt="Person lifting weights"
-                className="object-cover w-12 h-10 opacity-80 rounded"
+                className="object-cover w-10 h-8 opacity-80 rounded"
               />
             </div>
             {isLoading ? (
               <>
-                <Loader2 className="mx-2 h-4 w-4 animate-spin" />
+                <Loader2 className="mx-2 text-md h-4 w-4 animate-spin" />
                 Sending OTP...
               </>
             ) : (
-              <div className="ml-2 hover:text-brand">Get OTP</div>
+              <div className="ml-2 text-md hover:text-brand">Get OTP</div>
             )}
           </Button>
         </div>

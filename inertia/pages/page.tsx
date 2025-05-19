@@ -1,12 +1,13 @@
 import BMICalculator from '~/components/BMI-calculator'
 import FeatureGrid from '~/components/feature-grid'
 import Footer from '~/components/footer'
+import { BiUser } from 'react-icons/bi'
 
 export default function Home() {
   return (
     <div className="min-h-screen flex flex-col w-full p-4 pt-2 mx-auto bg-white">
       {/* Header with Progress Bar */}
-      <header className="w-full px-4 my-2 flex items-center justify-center bg-white/90 backdrop-blur-sm  top-0 z-50">
+      <header className="w-full md:px-4 my-2 flex items-center justify-center bg-white/90 backdrop-blur-sm top-0 z-50">
         <div className="w-full mx-auto flex items-center justify-between">
           <a href="/">
             <div className="flex items-center gap-2">
@@ -27,17 +28,17 @@ export default function Home() {
               </div>
             </div>
           </a>
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium">
-            <a href="/register">
-              <div className="rounded bg-brand hover:bg-gray-900 text-md text-black hover:text-white py-0.5 pl-0.5 pr-4 gap-2 w-fit flex items-center">
+          <nav className=" md:flex items-center gap-4 font-medium">
+            <a href="/login">
+              <div className="rounded bg-brand hover:bg-gray-900 text-sm md:text-md text-black hover:text-white py-0.5 pl-0.5 pr-4 gap-2 w-fit flex items-center">
                 <div className="rounded">
                   <img
                     src="/icons/btn-white.svg?height=5&width=5"
                     alt="Person lifting weights"
-                    className="object-cover w-12 h-10 opacity-80 rounded"
+                    className="object-cover w-8 h-6 lg:w-14 lg:h-10 opacity-80 rounded"
                   />
                 </div>
-                GET STARTED
+                <span className="px-2"> LOGIN</span>
               </div>
             </a>
           </nav>
@@ -49,9 +50,9 @@ export default function Home() {
           {/* Hero Background Image */}
           <div className="absolute inset-0 z-0">
             <img
-              src="/images/hero.png?height=1080&width=1920"
+              src="/images/hero.png"
               alt="Person exercising at sunset"
-              className="object-cover w-full h-full rounded-3xl"
+              className="object-cover w-full h-full rounded-3xl h-[600px] md:h-screen "
             />
           </div>
           <div className="absolute inset-0 bg-gradient-to-b from-black/0 via-black/30 to-black/50" />
@@ -88,7 +89,10 @@ export default function Home() {
                 <h1 className="text-white text-4xl md:text-8xl font-bold tracking-tight">
                   MyFitness
                   <br />
-                  <span className="text-[#95E792]">Buddy</span>
+                  <span className="text-[#95E792]">
+                    Buddy
+                    <sup className="text-[22px] md:align-super ml-1">©</sup>
+                  </span>
                 </h1>
               </div>
             </div>
